@@ -1,0 +1,7 @@
+<svg width="800px" height="800px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- FPS Game Mode asset: a rule sheet with a flag -->
+  <path d="M6 3h9l4 4v14H6z"/>
+  <path d="M15 3v4h4"/>
+  <path d="M9.5 18V10"/>
+  <path d="M9.5 10.5h5l-1.2 1.75 1.2 1.75h-5"/>
+</svg>

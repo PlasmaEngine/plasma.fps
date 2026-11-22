@@ -1,0 +1,5 @@
+<svg width="800px" height="800px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- FPS Weapon asset: a rifle seen from the side -->
+  <path d="M2.5 9.5h17l2 -1.5v3.5h-6l-1.5 1.5h-3l-1.5 5h-3l1.2 -5h-5.2z"/>
+  <line x1="6" y1="9.5" x2="6" y2="7"/>
+</svg>

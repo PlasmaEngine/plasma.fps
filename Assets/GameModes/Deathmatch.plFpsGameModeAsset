@@ -1,0 +1,114 @@
+HeaderV2
+{
+o
+{
+	Uuid %id{u4{11547869425236897211,5189454384059109090}}
+	s %t{"plAssetDocumentInfo"}
+	u3 %v{2}
+	s %n{"Header"}
+	p
+	{
+		s %AssetType{"FpsGameMode"}
+		VarArray %Dependencies{}
+		Uuid %DocumentID{u4{11547869425236897211,5189454384059109090}}
+		u4 %Hash{2594187730549613088}
+		VarArray %MetaInfo{}
+		VarArray %Outputs{}
+		VarArray %PackageDeps{}
+		VarArray %References{}
+	}
+}
+}
+Objects
+{
+o
+{
+	Uuid %id{u4{16479631391313661345,5648080496952935816}}
+	s %t{"plFpsGameModeData"}
+	u3 %v{1}
+	p
+	{
+		s %BasedOn{""}
+		s %Description{"Every player for themselves: first to the score limit wins."}
+		s %DisplayName{"Deathmatch"}
+		Uuid %Mode{u4{13339341982600183977,4769181679554830452}}
+		VarArray %OverriddenProperties{}
+	}
+}
+o
+{
+	Uuid %id{u4{13339341982600183977,4769181679554830452}}
+	s %t{"plFpsDeathmatchMode"}
+	u3 %v{1}
+	p
+	{
+		b %SpawnPlayers{1}
+		s %SpawnSelection{"plFpsSpawnSelection::FarthestFromEnemy"}
+		Time %RespawnDelay{d{0x0000000000000040}}
+		Time %TimeLimit{d{0x0000000000C08240}}
+		Time %Warmup{d{0x0000000000002440}}
+		u3 %ScoreLimit{20}
+		VarArray %Difficulties
+		{
+			Uuid{u4{12272754272963313024,5434138537112236591}}
+			Uuid{u4{7567119390685417863,5102994330921763111}}
+			Uuid{u4{794492719958532007,5460182982538126717}}
+		}
+		s %DefaultDifficulty{"Normal"}
+	}
+}
+o
+{
+	Uuid %id{u4{12272754272963313024,5434138537112236591}}
+	s %t{"plFpsDifficulty"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"Easy"}
+		f %PlayerDamageScale{0x0000003F}
+		f %EnemyAimErrorScale{0xCDCCCC3F}
+		f %EnemyReactionScale{0x3333B33F}
+	}
+}
+o
+{
+	Uuid %id{u4{7567119390685417863,5102994330921763111}}
+	s %t{"plFpsDifficulty"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"Normal"}
+	}
+}
+o
+{
+	Uuid %id{u4{794492719958532007,5460182982538126717}}
+	s %t{"plFpsDifficulty"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"Hard"}
+		f %PlayerDamageScale{0x0000C03F}
+		f %EnemyAimErrorScale{0x9A99193F}
+		f %EnemyReactionScale{0x3333333F}
+		f %EnemyAimLagScale{0x3333333F}
+	}
+}
+o
+{
+	Uuid %id{u4{18096612296587978288,6449934965513159559}}
+	s %t{"plDocumentRoot"}
+	u3 %v{1}
+	s %n{"ObjectTree"}
+	p
+	{
+		VarArray %Children
+		{
+			Uuid{u4{16479631391313661345,5648080496952935816}}
+		}
+	}
+}
+}
+Types
+{
+}

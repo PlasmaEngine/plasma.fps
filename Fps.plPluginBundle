@@ -1,0 +1,19 @@
+// for a description of the options see:
+// Code/EditorPlugins/Assets/EditorPluginAssets/Assets.plPluginBundle
+
+PluginInfo
+{
+	string %DisplayName{"FPS Framework"}
+	string %Category{"Gameplay"}
+	string %MinEngineVersion{"0.12.0"}
+	string %MaxEngineVersion{""}
+	string %Description{"First person shooter framework: FPS character, health and damage, weapons, inventory, pickups, interaction, viewmodel, HUD and game modes."}
+	string %EditorPlugins{"plEditorPluginFps"}
+	string %EditorEnginePlugins{"plEnginePluginFps"}
+	string %RuntimePlugins{"plFpsPlugin"}
+	string %PackageDependencies{}
+	string %RequiredPlugins{"Jolt", "Cameras"}
+	string %ExclusiveFeatures{}
+	string %EnabledInTemplates{}
+	string %PlasmaBuildTargetName{"FpsPlugin"}
+}

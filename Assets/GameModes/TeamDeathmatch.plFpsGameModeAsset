@@ -1,0 +1,83 @@
+HeaderV2
+{
+o
+{
+	Uuid %id{u4{2346941751931763633,4888398138252993050}}
+	s %t{"plAssetDocumentInfo"}
+	u3 %v{2}
+	s %n{"Header"}
+	p
+	{
+		s %AssetType{"FpsGameMode"}
+		VarArray %Dependencies{}
+		Uuid %DocumentID{u4{2346941751931763633,4888398138252993050}}
+		u4 %Hash{8825101378944713621}
+		VarArray %MetaInfo{}
+		VarArray %Outputs{}
+		VarArray %PackageDeps
+		{
+			s{"{ 73efcee2-a544-4804-bbed-d61b0f4642a0 }"}
+		}
+		VarArray %References
+		{
+			s{"{ 73efcee2-a544-4804-bbed-d61b0f4642a0 }"}
+		}
+	}
+}
+}
+Objects
+{
+o
+{
+	Uuid %id{u4{9900894578524096957,5146229188535993688}}
+	s %t{"plFpsGameModeData"}
+	u3 %v{1}
+	p
+	{
+		s %BasedOn{"{ 73efcee2-a544-4804-bbed-d61b0f4642a0 }"}
+		s %Description{"Teams by team id: the first team to the score limit wins."}
+		s %DisplayName{"Team Deathmatch"}
+		Uuid %Mode{u4{14525665960945212327,5503855571624831734}}
+		VarArray %OverriddenProperties
+		{
+			s{"ScoreLimit"}
+			s{"Teams"}
+			s{"AutoBalance"}
+		}
+	}
+}
+o
+{
+	Uuid %id{u4{14525665960945212327,5503855571624831734}}
+	s %t{"plFpsTeamDeathmatchMode"}
+	u3 %v{1}
+	p
+	{
+		b %SpawnPlayers{1}
+		s %SpawnSelection{"plFpsSpawnSelection::FarthestFromEnemy"}
+		Time %RespawnDelay{d{0x0000000000000040}}
+		Time %TimeLimit{d{0x0000000000C08240}}
+		Time %Warmup{d{0x0000000000002440}}
+		u3 %ScoreLimit{50}
+		u2 %Teams{2}
+		b %AutoBalance{1}
+	}
+}
+o
+{
+	Uuid %id{u4{18096612296587978288,6449934965513159559}}
+	s %t{"plDocumentRoot"}
+	u3 %v{1}
+	s %n{"ObjectTree"}
+	p
+	{
+		VarArray %Children
+		{
+			Uuid{u4{9900894578524096957,5146229188535993688}}
+		}
+	}
+}
+}
+Types
+{
+}

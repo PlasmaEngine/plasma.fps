@@ -1,0 +1,8 @@
+# Asset types
+
+FpsWeapon;FPS Weapon
+FpsMovementProfile;FPS Movement Profile
+
+# Actions
+
+Fps.ConvertCustomDataAssets;Convert FPS Custom Data Assets

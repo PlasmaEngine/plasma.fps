@@ -1,0 +1,121 @@
+HeaderV2
+{
+o
+{
+	Uuid %id{u4{12580910002792764821,5507533996392293018}}
+	s %t{"plAssetDocumentInfo"}
+	u3 %v{2}
+	s %n{"Header"}
+	p
+	{
+		s %AssetType{"FpsGameMode"}
+		VarArray %Dependencies{}
+		Uuid %DocumentID{u4{12580910002792764821,5507533996392293018}}
+		u4 %Hash{3860291648200741978}
+		VarArray %MetaInfo{}
+		VarArray %Outputs{}
+		VarArray %PackageDeps{}
+		VarArray %References{}
+	}
+}
+}
+Objects
+{
+o
+{
+	Uuid %id{u4{10139206141526978206,4992103638435663579}}
+	s %t{"plFpsGameModeData"}
+	u3 %v{1}
+	p
+	{
+		s %BasedOn{""}
+		s %Description{"Survive the level's waves of enemies."}
+		s %DisplayName{"Waves"}
+		Uuid %Mode{u4{16946213298777172917,5707934167526507701}}
+		VarArray %OverriddenProperties{}
+	}
+}
+o
+{
+	Uuid %id{u4{16946213298777172917,5707934167526507701}}
+	s %t{"plFpsWavesMode"}
+	u3 %v{1}
+	p
+	{
+		b %SpawnPlayers{1}
+		s %SpawnSelection{"plFpsSpawnSelection::InOrder"}
+		Time %RespawnDelay{d{0x0000000000000840}}
+		Time %WaveDelay{d{0x0000000000001440}}
+		Time %SpawnInterval{d{0x000000000000E83F}}
+		u3 %MaxAlive{8}
+		u2 %EnemyTeam{1}
+		VarArray %Difficulties
+		{
+			Uuid{u4{9589142531778069935,4747788781553353654}}
+			Uuid{u4{15032140554163860867,5663781143322175630}}
+			Uuid{u4{15750818354655933834,5619423483498983420}}
+		}
+		s %DefaultDifficulty{"Normal"}
+	}
+}
+o
+{
+	Uuid %id{u4{9589142531778069935,4747788781553353654}}
+	s %t{"plFpsDifficulty"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"Easy"}
+		f %PlayerDamageScale{0x0000003F}
+		f %EnemyAimErrorScale{0xCDCCCC3F}
+		f %EnemyReactionScale{0x3333B33F}
+		f %WaveSizeScale{0x0000403F}
+		f %RegenScale{0x0000C03F}
+	}
+}
+o
+{
+	Uuid %id{u4{15032140554163860867,5663781143322175630}}
+	s %t{"plFpsDifficulty"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"Normal"}
+	}
+}
+o
+{
+	Uuid %id{u4{15750818354655933834,5619423483498983420}}
+	s %t{"plFpsDifficulty"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"Hard"}
+		f %PlayerDamageScale{0x0000C03F}
+		f %EnemyAimErrorScale{0x9A99193F}
+		f %EnemyReactionScale{0x3333333F}
+		f %EnemyAimLagScale{0x3333333F}
+		f %WaveSizeScale{0x0000A03F}
+		f %MaxAliveScale{0x0000A03F}
+		f %RegenScale{0x0000003F}
+		f %RespawnDelayScale{0x0000C03F}
+	}
+}
+o
+{
+	Uuid %id{u4{18096612296587978288,6449934965513159559}}
+	s %t{"plDocumentRoot"}
+	u3 %v{1}
+	s %n{"ObjectTree"}
+	p
+	{
+		VarArray %Children
+		{
+			Uuid{u4{10139206141526978206,4992103638435663579}}
+		}
+	}
+}
+}
+Types
+{
+}

@@ -1,0 +1,114 @@
+HeaderV2
+{
+o
+{
+	Uuid %id{u4{352155147076748688,4782862826827806356}}
+	s %t{"plAssetDocumentInfo"}
+	u3 %v{2}
+	s %n{"Header"}
+	p
+	{
+		s %AssetType{"FpsGameMode"}
+		VarArray %Dependencies{}
+		Uuid %DocumentID{u4{352155147076748688,4782862826827806356}}
+		u4 %Hash{5129604873710463282}
+		VarArray %MetaInfo{}
+		VarArray %Outputs{}
+		VarArray %PackageDeps{}
+		VarArray %References{}
+	}
+}
+}
+Objects
+{
+o
+{
+	Uuid %id{u4{7258125668373557692,4934929159888301256}}
+	s %t{"plFpsGameModeData"}
+	u3 %v{1}
+	p
+	{
+		s %BasedOn{""}
+		s %Description{"A campaign level: respawn at a spawn point, no score limit."}
+		s %DisplayName{"Single Player"}
+		Uuid %Mode{u4{17820017230711731353,5713264696917319261}}
+		VarArray %OverriddenProperties{}
+	}
+}
+o
+{
+	Uuid %id{u4{17820017230711731353,5713264696917319261}}
+	s %t{"plFpsSinglePlayerMode"}
+	u3 %v{1}
+	p
+	{
+		b %SpawnPlayers{1}
+		s %SpawnSelection{"plFpsSpawnSelection::InOrder"}
+		Time %RespawnDelay{d{0x0000000000000840}}
+		VarArray %Difficulties
+		{
+			Uuid{u4{3879039811040000137,5515515826424359094}}
+			Uuid{u4{10431046893465361080,5064568959226316961}}
+			Uuid{u4{11221629841691975563,4908963071899750943}}
+		}
+		s %DefaultDifficulty{"Normal"}
+	}
+}
+o
+{
+	Uuid %id{u4{3879039811040000137,5515515826424359094}}
+	s %t{"plFpsDifficulty"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"Easy"}
+		f %PlayerDamageScale{0x0000003F}
+		f %EnemyAimErrorScale{0xCDCCCC3F}
+		f %EnemyReactionScale{0x3333B33F}
+		f %RegenScale{0x0000C03F}
+	}
+}
+o
+{
+	Uuid %id{u4{10431046893465361080,5064568959226316961}}
+	s %t{"plFpsDifficulty"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"Normal"}
+	}
+}
+o
+{
+	Uuid %id{u4{11221629841691975563,4908963071899750943}}
+	s %t{"plFpsDifficulty"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"Hard"}
+		f %PlayerDamageScale{0x0000C03F}
+		f %EnemyAimErrorScale{0x9A99193F}
+		f %EnemyReactionScale{0x3333333F}
+		f %EnemyAimLagScale{0x3333333F}
+		f %RegenScale{0x0000003F}
+		f %RespawnDelayScale{0x0000C03F}
+	}
+}
+o
+{
+	Uuid %id{u4{18096612296587978288,6449934965513159559}}
+	s %t{"plDocumentRoot"}
+	u3 %v{1}
+	s %n{"ObjectTree"}
+	p
+	{
+		VarArray %Children
+		{
+			Uuid{u4{7258125668373557692,4934929159888301256}}
+		}
+	}
+}
+}
+Types
+{
+}

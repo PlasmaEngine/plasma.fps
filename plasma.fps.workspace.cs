@@ -1,0 +1,15 @@
+// #pl-version 1
+
+using PlasmaBuild.Core.Configuration;
+using PlasmaBuild.Core.Rules;
+
+public class PlasmaFpsWorkspace : WorkspaceRules
+{
+    public PlasmaFpsWorkspace(BuildContext context) : base(context)
+    {
+        TargetNames.Add("FpsPlugin");
+        TargetNames.Add("EnginePluginFps");
+        TargetNames.Add("EditorPluginFps");
+        TargetNames.Add("FpsTest");
+    }
+}

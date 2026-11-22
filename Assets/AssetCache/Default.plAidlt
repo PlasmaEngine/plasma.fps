@@ -1,0 +1,5 @@
+{ 5359a29a-b0fd-4c6e-9515-9fb3fd5e98ae };Common/GameModes/Waves.plFpsGameMode
+{ 73efcee2-a544-4804-bbed-d61b0f4642a0 };Common/GameModes/Deathmatch.plFpsGameMode
+{ 7a7df694-2466-4260-90c5-558f3d1be304 };Common/GameModes/SinglePlayer.plFpsGameMode
+{ f740221a-1434-43d7-b1fb-6cb816039220 };Common/GameModes/TeamDeathmatch.plFpsGameMode
+{ f9d9cfd3-6b8f-4c5f-8cb4-4018c6203f4d };Common/GameModes/FpsMenu.plFpsGameMode

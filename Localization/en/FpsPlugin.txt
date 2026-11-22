@@ -1,0 +1,11 @@
+# Panels
+
+Panel.FpsWaves;Waves
+Panel.FpsDamageTrace;Damage Trace
+
+# Actions that open them (shortcuts, automation)
+
+Fps.Panel.Waves;Waves
+Fps.Panel.Waves.Tooltip;Opens the Waves editor of the scene's game mode
+Fps.Panel.DamageTrace;Damage Trace
+Fps.Panel.DamageTrace.Tooltip;Opens the Damage Trace panel beside the viewport and turns on the Damage Trace view

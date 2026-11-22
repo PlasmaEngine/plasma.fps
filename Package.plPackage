@@ -1,0 +1,48 @@
+// plasma.fps — FPS framework: player movement, health and damage, weapons, inventory, pickups, interaction,
+// viewmodel, HUD, game modes and AI hooks.
+//
+// The AUTHORED manifest, kept in source next to the plugin. Component hashes and sizes are NOT
+// here: the packaging step computes those and emits them into the published manifest.
+//
+// Field reference and validation rules: Docs/PluginPackageManagerPlan.html §05.
+
+PackageInfo
+{
+	string %Id{"plasma.fps"}
+	string %Version{"1.0.0"}
+	string %Publisher{"PlasmaTechnology"}
+	string %License{"MIT"}
+	string %Homepage{"https://plasmagameengine.com"}
+
+	string %MinEngineVersion{"0.12.0"}
+	string %MaxEngineVersion{""}
+	string %AbiTag{"win64-msvc19-0.12.0-abi7-dev"}
+
+	string %DisplayName{"FPS Framework"}
+	string %Category{"Gameplay"}
+	string %Description{"A first person shooter framework: an FPS character (walk, sprint, crouch, slide, jump, ladders, mantle), health and armour with damage types and hit zones, data-driven weapons (hitscan, projectile, melee; spread, recoil patterns, damage falloff, reload), inventory and ammo, pickups, Use interaction, a procedural viewmodel, a default HUD, game modes with spawning, respawn, score and waves, and a Damage Trace debug view.
+
+Requires Jolt Physics and Gameplay Cameras."}
+
+	string %EditorPlugins{"plEditorPluginFps"}
+	string %EditorEnginePlugins{"plEnginePluginFps"}
+	string %RuntimePlugins{"plFpsPlugin"}
+	string %PackageDependencies{}
+
+	Requires { string %Id{"plasma.jolt"} string %Range{"^1.0"} }
+	Requires { string %Id{"plasma.cameras"} string %Range{"^1.0"} }
+
+	// ---- assets ---------------------------------------------------------------
+	// Sample weapons, damage types, prefabs, the Range scene and shape icons, mounted as a data directory.
+	Mount { string %Path{"Assets"} string %RootName{"plasma.fps"} bool %Writable{false} }
+
+	// Titles of the Waves and Damage Trace panels.
+	Localization { string %Path{"Localization"} }
+
+	Component { string %Name{"assets"} string %Platform{"any"} }
+	Component { string %Name{"manifest"} string %Platform{"any"} }
+	Component { string %Name{"runtime-win64"} string %Platform{"win64"} }
+	Component { string %Name{"editor-win64"} string %Platform{"win64"} }
+	Component { string %Name{"tool"} string %Platform{"any"} string %Path{"EditorIcons"} }
+	Component { string %Name{"localization"} string %Platform{"any"} }
+}

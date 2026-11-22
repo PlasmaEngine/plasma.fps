@@ -1,0 +1,66 @@
+HeaderV2
+{
+o
+{
+	Uuid %id{u4{5566203699635729548,5503235535786332115}}
+	s %t{"plAssetDocumentInfo"}
+	u3 %v{2}
+	s %n{"Header"}
+	p
+	{
+		s %AssetType{"FpsGameMode"}
+		VarArray %Dependencies{}
+		Uuid %DocumentID{u4{5566203699635729548,5503235535786332115}}
+		u4 %Hash{7310524185403927141}
+		VarArray %MetaInfo{}
+		VarArray %Outputs{}
+		VarArray %PackageDeps{}
+		VarArray %References{}
+	}
+}
+}
+Objects
+{
+o
+{
+	Uuid %id{u4{3219935227114843050,5379129182160993242}}
+	s %t{"plFpsGameModeData"}
+	u3 %v{1}
+	p
+	{
+		s %BasedOn{""}
+		s %Description{"The main menu: no match, no player."}
+		s %DisplayName{"Menu"}
+		Uuid %Mode{u4{3976807837451153327,5232204181725577480}}
+		VarArray %OverriddenProperties{}
+	}
+}
+o
+{
+	Uuid %id{u4{3976807837451153327,5232204181725577480}}
+	s %t{"plFpsMenuGameMode"}
+	u3 %v{1}
+	p
+	{
+		b %SpawnPlayers{0}
+		s %SpawnSelection{"plFpsSpawnSelection::InOrder"}
+	}
+}
+o
+{
+	Uuid %id{u4{18096612296587978288,6449934965513159559}}
+	s %t{"plDocumentRoot"}
+	u3 %v{1}
+	s %n{"ObjectTree"}
+	p
+	{
+		VarArray %Children
+		{
+			Uuid{u4{3219935227114843050,5379129182160993242}}
+		}
+	}
+}
+}
+Types
+{
+}

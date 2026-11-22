@@ -1,0 +1,8 @@
+<svg width="800px" height="800px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- FPS Controls: a gamepad -->
+  <path d="M7 8h10a4.5 4.5 0 0 1 4.3 5.8l-1 3.2a2.2 2.2 0 0 1-3.7.8L14.5 16h-5l-2.1 1.8a2.2 2.2 0 0 1-3.7-.8l-1-3.2A4.5 4.5 0 0 1 7 8z"/>
+  <line x1="7.5" y1="11" x2="7.5" y2="13.5"/>
+  <line x1="6.25" y1="12.25" x2="8.75" y2="12.25"/>
+  <circle cx="16" cy="11.5" r=".6"/>
+  <circle cx="17.5" cy="13" r=".6"/>
+</svg>
