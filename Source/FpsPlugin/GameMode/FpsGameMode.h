@@ -11,13 +11,52 @@ class plFpsPlayerComponent;
 class plFpsSpawnPointComponent;
 class plFpsWorldModule;
 
-/// \brief One wave: how many of which enemy prefab.
+/// \brief One enemy squad group within a wave.
+struct PL_FPS_DLL plFpsWaveGroup
+{
+  plString m_sEnemyPrefab;
+  plUInt32 m_uiCount = 5;
+  plTime m_SpawnDelay;
+  plUInt32 m_uiMaxConcurrent = 0; ///< 0 = share the mode's MaxAlive budget
+  bool m_bBoss = false;
+
+  bool operator==(const plFpsWaveGroup& rhs) const
+  {
+    return m_sEnemyPrefab == rhs.m_sEnemyPrefab && m_uiCount == rhs.m_uiCount &&
+           m_SpawnDelay == rhs.m_SpawnDelay && m_uiMaxConcurrent == rhs.m_uiMaxConcurrent && m_bBoss == rhs.m_bBoss;
+  }
+};
+
+PL_DECLARE_REFLECTABLE_TYPE(PL_FPS_DLL, plFpsWaveGroup);
+
+/// \brief One wave: supports either legacy single-prefab (m_sEnemyPrefab / m_uiCount) or multi-squad m_Groups,
+/// plus optional intermission hooks when the wave clears.
 struct PL_FPS_DLL plFpsWave
 {
   plString m_sEnemyPrefab;
   plUInt32 m_uiCount = 5;
 
-  bool operator==(const plFpsWave& rhs) const { return m_sEnemyPrefab == rhs.m_sEnemyPrefab && m_uiCount == rhs.m_uiCount; }
+  /// Optional multi-enemy squad groups. When non-empty, supersedes the legacy single m_sEnemyPrefab / m_uiCount fields.
+  plDynamicArray<plFpsWaveGroup> m_Groups;
+
+  /// Optional event name published in WaveCleared::m_sText on wave completion (e.g. door unlock / script trigger).
+  plString m_sIntermissionEvent;
+
+  /// Optional prefab spawned on wave completion (e.g. resupply crate / ammo drop).
+  plString m_sIntermissionPrefab;
+
+  /// \brief Populates \a out_Groups with m_Groups if authored, else a single synthesized group from legacy fields.
+  void GetEffectiveGroups(plHybridArray<plFpsWaveGroup, 4>& out_Groups) const;
+
+  /// \brief Total enemy count across all groups (or legacy m_uiCount).
+  plUInt32 GetTotalCount() const;
+
+  bool operator==(const plFpsWave& rhs) const
+  {
+    return m_sEnemyPrefab == rhs.m_sEnemyPrefab && m_uiCount == rhs.m_uiCount &&
+           m_Groups == rhs.m_Groups && m_sIntermissionEvent == rhs.m_sIntermissionEvent &&
+           m_sIntermissionPrefab == rhs.m_sIntermissionPrefab;
+  }
 };
 
 PL_DECLARE_REFLECTABLE_TYPE(PL_FPS_DLL, plFpsWave);
@@ -117,6 +156,15 @@ public:
 
   plEnum<plFpsSpawnSelection> m_SpawnSelection; // [ property ]
 
+  /// Minimum preferred distance from living enemies when picking a spawn point (0 = disabled).
+  float m_fMinSpawnEnemyDistance = 0.0f; // [ property ]
+
+  /// Avoid spawn points that currently have clear physics line-of-sight to a living enemy.
+  bool m_bAvoidSpawnInEnemySight = true; // [ property ]
+
+  /// Physics collision layer used for spawn line-of-sight checks.
+  plUInt8 m_uiSpawnSightCollisionLayer = 0; // [ property ]
+
   /// The difficulty levels the mode offers. Empty: one neutral difficulty.
   plDynamicArray<plFpsDifficulty> m_Difficulties; // [ property ]
 
@@ -184,15 +232,31 @@ public:
   /// \brief Whether players are on teams that matter (the spawn points' Team, friendly fire).
   virtual bool UsesTeams() const { return false; }
 
+  /// \brief How many teams the mode plays with: team ids 0 to GetTeamCount() - 1. One for modes without teams.
+  virtual plUInt16 GetTeamCount() const { return 1; }
+
+  /// \brief Where the AI \a pAi should go while it has no target (a zone to capture, an enemy to hunt). False: the AI
+  /// keeps to itself, as hand placed encounters do. Default: false.
+  virtual bool GetAiGoal(const plGameObject* pAi, plVec3& out_vGoal) const;
+
   /// \brief Whether \a pInstigator may damage \a pVictim. Default: yes.
   virtual bool CanDamage(const plGameObject* pVictim, const plGameObject* pInstigator) const;
 
   /// \brief Puts a player at a spawn point and restores health and inventory.
   virtual void RespawnPlayer(plFpsPlayerComponent* pPlayer);
 
-  /// \brief Picks a spawn point for \a use and team, by Spawn Selection, avoiding points someone stands on. Returns
-  /// nullptr when there is none. \a pSpawning is the character to place: it is not its own enemy.
+protected:
+  /// \brief Whether RespawnPlayer puts the start loadout back. Default: yes.
+  virtual bool ResetsInventoryOnRespawn() const { return true; }
+
+public:
+
+  /// \brief Picks a spawn point for \a use and team, by Spawn Selection, avoiding occupied points, points closer
+  /// than m_fMinSpawnEnemyDistance, and (when enabled) points visible to a living enemy.
   const plFpsSpawnPointComponent* PickSpawnPoint(plFpsSpawnUse::Enum use, plUInt16 uiTeam, bool bTeamMatters, const plGameObject* pSpawning = nullptr);
+
+  /// \brief Returns true when \a vSpawnPos respects m_fMinSpawnEnemyDistance and m_bAvoidSpawnInEnemySight.
+  bool IsSpawnPointSafe(const plVec3& vSpawnPos, plUInt16 uiTeam, bool bTeamMatters, const plGameObject* pSpawning = nullptr) const;
 
 protected:
   virtual void OnEnter() {}
@@ -252,7 +316,26 @@ public:
   /// Time before the match starts, in which kills do not score. Zero: the match starts at once.
   plTime m_Warmup; // [ property ]
 
+  /// The AI the mode brings to fill the teams (or the match, in modes without teams). Empty: no bots.
+  plString m_sBotPrefab; // [ property ]
+
+  /// Combatants per team, players included: bots fill the places players leave empty. Zero: no bots.
+  plUInt32 m_uiBotTeamSize = 0; // [ property ]
+
   virtual plString GetObjectiveText() const override;
+  virtual bool GetAiGoal(const plGameObject* pAi, plVec3& out_vGoal) const override;
+
+  /// \brief Whether \a pObject (or the object it belongs to) is one of the mode's bots.
+  bool IsBot(const plGameObject* pObject) const;
+
+  /// \brief The bots playing for team \a uiTeam, alive or waiting to respawn.
+  plUInt32 GetBotCount(plUInt16 uiTeam) const;
+
+  /// \brief The bots of team \a uiTeam that are alive.
+  plUInt32 GetLivingBotCount(plUInt16 uiTeam) const;
+
+  /// \brief Kills scored in this match by the bots playing for team \a uiTeam.
+  plInt32 GetBotKills(plUInt16 uiTeam) const;
   virtual plFpsMatchPhase::Enum GetPhase() const override { return m_Phase; }
   virtual bool IsMatchOver() const override { return m_Phase == plFpsMatchPhase::PostMatch; }
   virtual bool HavePlayersWon() const override { return IsMatchOver() && m_bPlayersWon; }
@@ -268,6 +351,9 @@ public:
 
 protected:
   virtual void OnEnter() override;
+
+  /// \brief Spawns the players (see plFpsGameMode::OnStart), then the bots.
+  virtual void OnStart() override;
   virtual void OnUpdate() override;
   virtual void OnGameEvent(const plFpsGameEvent& e) override;
 
@@ -280,9 +366,33 @@ protected:
   /// \brief Called after every death in the running match: end it when someone has won.
   virtual void CheckEnd() {}
 
+  /// \brief Whether dead bots come back after the respawn delay. Elimination brings them back with the next round.
+  virtual bool RespawnsBots() const { return true; }
+
   void SetPhase(plFpsMatchPhase::Enum phase);
 
+  /// \brief Fills every team up to Bot Team Size with bots, at that team's spawn points.
+  void SpawnBots();
+
+  /// \brief Removes every bot and spawns the teams' bots again (a new round).
+  void RespawnAllBots();
+
+  /// \brief The nearest living character that is an enemy of \a pAi.
+  bool FindNearestEnemy(const plGameObject* pAi, plVec3& out_vPosition) const;
+
   plTime m_MatchStart;
+
+  struct Bot
+  {
+    plGameObjectHandle m_hObject;
+    plUInt16 m_uiTeam = 0;
+    plTime m_DiedAt;
+    bool m_bDead = false;
+    plInt32 m_iKills = 0;
+  };
+
+  /// The bots the mode spawned, alive or waiting to respawn.
+  plDynamicArray<Bot> m_Bots;
 
 private:
   struct PendingRespawn
@@ -292,6 +402,14 @@ private:
   };
 
   bool IsWaitingToRespawn(const plFpsPlayerComponent* pPlayer) const;
+  bool SpawnBot(Bot& inout_bot);
+  bool IsBotAlive(const Bot& bot) const;
+  void UpdateBots(plTime now);
+
+  /// The team a bot plays for: its team, or in modes without teams one of its own so every bot fights every other.
+  plUInt16 GetBotSpawnTeam(plUInt32 uiBotIndex, plUInt16 uiTeam) const;
+
+  plHashTable<plUInt32, plInt32> m_BotKillsPerTeam;
 
   plFpsMatchPhase::Enum m_Phase = plFpsMatchPhase::None;
   plTime m_PhaseStart;
@@ -309,6 +427,17 @@ class PL_FPS_DLL plFpsSinglePlayerMode : public plFpsMatchMode
 public:
   plFpsSinglePlayerMode();
   ~plFpsSinglePlayerMode();
+
+  /// Respawn with the weapons, ammo and items the player had (a checkpoint), instead of the start loadout.
+  bool m_bKeepInventory = true; // [ property ]
+
+  /// \brief The players fight everyone else, whatever the team ids say: hand-placed encounters keep team 0. Players
+  /// do not hurt players and AI do not hurt AI, unless Friendly Fire is on.
+  virtual bool CanDamage(const plGameObject* pVictim, const plGameObject* pInstigator) const override;
+  virtual bool IsEnemy(const plGameObject* pVictim, const plGameObject* pKiller) const override;
+
+protected:
+  virtual bool ResetsInventoryOnRespawn() const override { return !m_bKeepInventory; }
 };
 
 /// \brief Survive waves of enemies. The waves themselves are level data: the level's plFpsWaveSpawnerComponent.
@@ -345,7 +474,18 @@ protected:
 private:
   const plFpsWave* GetWave(plInt32 iWave) const;
   void StartWave(plInt32 iWave);
-  void SpawnEnemy();
+  bool TrySpawnNextEnemy(plTime now);
+  plUInt32 GetGroupAliveCount(plUInt32 uiGroupIndex) const;
+  void TriggerIntermission(const plFpsWave& wave);
+
+  struct GroupRuntime
+  {
+    plPrefabResourceHandle m_hPrefab;
+    plUInt32 m_uiRemaining = 0;
+    plUInt32 m_uiMaxConcurrent = 0;
+    plTime m_ReadyTime;
+    bool m_bBoss = false;
+  };
 
   plDynamicArray<plFpsWave> m_Waves;
   plInt32 m_iWave = 0;
@@ -353,18 +493,21 @@ private:
   plTime m_NextSpawn;
   plTime m_NextWaveStart;
   bool m_bWaitingForWave = false;
+  plDynamicArray<GroupRuntime> m_ActiveGroups;
+  plUInt32 m_uiNextGroupCursor = 0;
+
   /// A spawned enemy and its health component (found once, when it spawns).
   struct Enemy
   {
     plGameObjectHandle m_hObject;
     plComponentHandle m_hHealth;
+    plUInt32 m_uiGroupIndex = 0;
   };
 
   /// Whether \a enemy is still in the fight: its object exists and its health (if it has one) is not dead.
   bool IsEnemyAlive(const Enemy& enemy) const;
 
   plDynamicArray<Enemy> m_Enemies;
-  plPrefabResourceHandle m_hWavePrefab;
 };
 
 /// \brief Every player for themselves: first to Score Limit kills wins.
@@ -403,12 +546,128 @@ public:
   bool m_bAutoBalance = true; // [ property ]
 
   virtual bool UsesTeams() const override { return true; }
+  virtual plUInt16 GetTeamCount() const override { return m_uiTeams; }
   virtual bool CanDamage(const plGameObject* pVictim, const plGameObject* pInstigator) const override;
   virtual bool IsEnemy(const plGameObject* pVictim, const plGameObject* pKiller) const override;
 
 protected:
   virtual void OnStart() override;
   virtual void CheckEnd() override;
+};
+
+/// \brief Multi-zone Domination mode: teams capture plFpsCaptureZoneComponent objectives to accrue tickets up to ScoreLimit.
+class PL_FPS_DLL plFpsDominationMode : public plFpsMatchMode
+{
+  PL_ADD_DYNAMIC_REFLECTION(plFpsDominationMode, plFpsMatchMode);
+
+public:
+  plFpsDominationMode();
+  ~plFpsDominationMode();
+
+  plUInt16 m_uiTeams = 2;              // [ property ]
+  bool m_bAutoBalance = true;          // [ property ]
+  float m_fScoreLimit = 200.0f;        // [ property ]
+  float m_fPointsPerZonePerSecond = 1.0f; // [ property ]
+
+  virtual bool UsesTeams() const override { return true; }
+  virtual plUInt16 GetTeamCount() const override { return m_uiTeams; }
+  virtual plString GetObjectiveText() const override;
+
+  /// \brief Bots head for the nearest active zone their team does not hold, and hunt when it holds them all.
+  virtual bool GetAiGoal(const plGameObject* pAi, plVec3& out_vGoal) const override;
+
+  float GetTeamScore(plUInt16 uiTeam) const;
+
+protected:
+  virtual void OnEnter() override;
+  virtual void OnStart() override;
+  virtual void UpdateMatch() override;
+
+private:
+  plHashTable<plUInt32, float> m_TeamScores;
+};
+
+/// \brief King of the Hill mode: a single active plFpsCaptureZoneComponent rotates periodically and awards points to its holder.
+class PL_FPS_DLL plFpsKothMode : public plFpsMatchMode
+{
+  PL_ADD_DYNAMIC_REFLECTION(plFpsKothMode, plFpsMatchMode);
+
+public:
+  plFpsKothMode();
+  ~plFpsKothMode();
+
+  plUInt16 m_uiTeams = 2;                                 // [ property ]
+  bool m_bAutoBalance = true;                             // [ property ]
+  float m_fScoreLimit = 100.0f;                           // [ property ]
+  plTime m_HillDuration = plTime::MakeFromSeconds(45.0);  // [ property ]
+  bool m_bRandomOrder = false;                            // [ property ]
+
+  virtual bool UsesTeams() const override { return true; }
+  virtual plUInt16 GetTeamCount() const override { return m_uiTeams; }
+  virtual plString GetObjectiveText() const override;
+
+  /// \brief Bots head for the active hill.
+  virtual bool GetAiGoal(const plGameObject* pAi, plVec3& out_vGoal) const override;
+
+  float GetTeamScore(plUInt16 uiTeam) const;
+  plUInt32 GetActiveHillIndex() const { return m_uiActiveHill; }
+
+protected:
+  virtual void OnEnter() override;
+  virtual void OnStart() override;
+  virtual void UpdateMatch() override;
+
+private:
+  void ActivateHill(plUInt32 uiIndex);
+
+  plHashTable<plUInt32, float> m_TeamScores;
+  plUInt32 m_uiActiveHill = 0;
+  plTime m_HillActivatedAt;
+  bool m_bHillInitialized = false;
+};
+
+/// \brief Round-based no-respawn Elimination mode (with optional Search-and-Destroy / objective round-award hooks).
+class PL_FPS_DLL plFpsEliminationMode : public plFpsMatchMode
+{
+  PL_ADD_DYNAMIC_REFLECTION(plFpsEliminationMode, plFpsMatchMode);
+
+public:
+  plFpsEliminationMode();
+  ~plFpsEliminationMode();
+
+  plUInt16 m_uiTeams = 2;                                   // [ property ]
+  bool m_bAutoBalance = true;                               // [ property ]
+  plUInt32 m_uiRoundsToWin = 3;                             // [ property ]
+  plTime m_RoundTimeLimit = plTime::MakeFromSeconds(120.0); // [ property ]
+  plTime m_RoundEndDelay = plTime::MakeFromSeconds(3.0);    // [ property ]
+
+  virtual bool UsesTeams() const override { return true; }
+  virtual plUInt16 GetTeamCount() const override { return m_uiTeams; }
+  virtual plString GetObjectiveText() const override;
+
+  plUInt32 GetCurrentRound() const { return m_uiCurrentRound; }
+  plUInt32 GetTeamRoundWins(plUInt16 uiTeam) const;
+
+  /// \brief Awards the active round to \a uiTeam (for elimination or external S&D bomb/objective scripts).
+  void AwardRoundToTeam(plUInt16 uiTeam, plStringView sReason);
+
+protected:
+  virtual void OnEnter() override;
+  virtual void OnStart() override;
+  virtual void OnMatchStarted() override;
+  virtual void OnGameEvent(const plFpsGameEvent& e) override;
+  virtual void UpdateMatch() override;
+  virtual void CheckEnd() override;
+  virtual bool RespawnsBots() const override { return false; }
+
+private:
+  void StartNextRound();
+
+  plHashTable<plUInt32, plUInt32> m_TeamRoundWins;
+  plUInt32 m_uiCurrentRound = 0;
+  plTime m_RoundStart;
+  plTime m_NextRoundAt;
+  bool m_bBetweenRounds = false;
 };
 
 /// \brief The menu: no match and, by default, no player spawning. The level's menu shows the screens.

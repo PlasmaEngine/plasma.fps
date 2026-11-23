@@ -9,5 +9,6 @@ public class FpsTestModule : ModuleRules
         PlasmaPackageSdk.AddPackagePluginImport(this, context, "Source/FpsPlugin", "plFpsPlugin");
         PlasmaPackageSdk.ConfigureJoltSibling(this, context);
         PlasmaPackageSdk.ConfigureCamerasSibling(this, context);
+        PlasmaPackageSdk.ConfigureAiSibling(this, context);
     }
 }

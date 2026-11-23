@@ -99,4 +99,16 @@ namespace plFpsMovementMath
   /// \brief Advances breath (seconds left) and the drowning timer by \a fDelta. Returns the drowning damage dealt in this
   /// step (Drown Damage Per Second, once per second without air, otherwise 0).
   PL_FPS_DLL float StepBreath(const plFpsMovementProfile& profile, bool bUnderWater, float fDelta, float& inout_fBreathLeft, float& inout_fDrownTimer);
+
+  /// \brief Fall damage dealt for a vertical landing speed (m/s). Zero when speed <= FallDamageMinSpeed or FallDamageMax <= 0.
+  PL_FPS_DLL float ComputeFallDamage(const plFpsMovementProfile& profile, float fLandingSpeed);
+
+  /// \brief Drop height (m) corresponding to FallDamageMinSpeed (highest safe drop).
+  PL_FPS_DLL float ComputeFallSafeHeight(const plFpsMovementProfile& profile);
+
+  /// \brief Drop height (m) corresponding to FallDamageMaxSpeed (lethal / max-damage drop).
+  PL_FPS_DLL float ComputeFallLethalHeight(const plFpsMovementProfile& profile);
+
+  /// \brief Slide performance on a slope of \a fSlopeDegrees (positive = downhill, negative = uphill).
+  PL_FPS_DLL SlideInfo ComputeSlideOnSlope(const plFpsMovementProfile& profile, float fSlopeDegrees);
 } // namespace plFpsMovementMath

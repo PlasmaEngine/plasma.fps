@@ -16,6 +16,9 @@
 #include <FpsPlugin/GameMode/FpsGameModeData.h>
 #include <FpsPlugin/GameMode/FpsGameSession.h>
 #include <FpsPlugin/GameMode/FpsLevelComponent.h>
+#include <FpsPlugin/GameMode/FpsMission.h>
+#include <FpsPlugin/Items/FpsInteractableComponent.h>
+#include <FpsPlugin/Items/FpsInventoryComponent.h>
 #include <FpsPlugin/Player/FpsPlayerComponent.h>
 
 // The game session, Game Mode assets with Based On, and the rules of the built-in modes, in real worlds. The assets
@@ -539,10 +542,189 @@ namespace
   }
 } // namespace
 
+namespace
+{
+  plGameObject* CreateKeyed(plWorld& world, const char* szName, const plVec3& vPos, plGameObject* pParent = nullptr)
+  {
+    plGameObjectDesc desc;
+    desc.m_sName.Assign(szName);
+    desc.m_bDynamic = true;
+    desc.m_LocalPosition = vPos;
+    desc.m_hParent = pParent ? pParent->GetHandle() : plGameObjectHandle();
+    plGameObject* pObject = nullptr;
+    world.CreateObject(desc, pObject);
+    pObject->SetGlobalKey(szName);
+    return pObject;
+  }
+
+  template <typename T>
+  T* AddObjective(plFpsMissionComponent* pMission, const char* szTitle)
+  {
+    T* pObjective = PL_DEFAULT_NEW(T);
+    pObjective->m_sTitle = szTitle;
+    pMission->m_Objectives.PushBack(pObjective);
+    return pObjective;
+  }
+
+  /// A story mission end to end: each objective type completes from its condition, encounters sleep until their
+  /// objective, a checkpoint takes over the respawn, the player keeps what it carried, and the last objective wins.
+  void TestMission(CheckFunc check)
+  {
+    AssetScope scope;
+
+    plFpsGameModeData campaign;
+    campaign.m_sDisplayName = "Campaign";
+    auto* pSp = SetMode<plFpsSinglePlayerMode>(campaign);
+    pSp->m_bSpawnPlayers = false;
+    pSp->m_RespawnDelay = plTime::MakeFromSeconds(0.5);
+    scope.m_Loader.m_Assets["Test/Campaign"] = &campaign;
+
+    TestWorld w;
+    plWorld& world = w.m_World;
+    w.AddLevel("Test/Campaign");
+
+    plFpsPlayerComponent* pPlayer = w.AddPlayer("Hero", 0);
+    plFpsInventoryComponent* pInventory = nullptr;
+    plFpsInventoryComponent::CreateComponent(pPlayer->GetOwner(), pInventory);
+
+    // the start spawn and a checkpoint far away
+    plFpsSpawnPointComponent* pStart = nullptr;
+    plFpsSpawnPointComponent::CreateComponent(CreateKeyed(world, "Start", plVec3(0, 0, 0)), pStart);
+    pStart->m_Use = plFpsSpawnUse::Players;
+
+    plGameObject* pCpObj = CreateKeyed(world, "CP1", plVec3(40, 0, 0));
+    plFpsSpawnPointComponent* pCpSpawn = nullptr;
+    plFpsSpawnPointComponent::CreateComponent(pCpObj, pCpSpawn);
+    pCpSpawn->m_Use = plFpsSpawnUse::Players;
+    plFpsCheckpointComponent* pCheckpoint = nullptr;
+    plFpsCheckpointComponent::CreateComponent(pCpObj, pCheckpoint);
+    pCheckpoint->m_sName = "Gate";
+
+    CreateKeyed(world, "Gate", plVec3(40, 0, 0));
+    CreateKeyed(world, "Uplink", plVec3(80, 0, 0));
+
+    // two guards that sleep until their objective
+    plGameObject* pGuards = CreateKeyed(world, "Guards", plVec3(60, 0, 0));
+    plFpsEncounterComponent* pEncounter = nullptr;
+    plFpsEncounterComponent::CreateComponent(pGuards, pEncounter);
+    plFpsAiShooterComponent* pAi[2] = {};
+    plGameObject* pGuard[2] = {};
+    for (int i = 0; i < 2; ++i)
+    {
+      pGuard[i] = CreateKeyed(world, i == 0 ? "GuardA" : "GuardB", plVec3(0, (float)i * 3.0f, 0), pGuards);
+      pGuard[i]->SetTeamID(1);
+      plFpsHealthComponent* pH = nullptr;
+      plFpsHealthComponent::CreateComponent(pGuard[i], pH);
+      plFpsAiShooterComponent::CreateComponent(pGuard[i], pAi[i]);
+    }
+
+    // two generators, switched off until their objective
+    plFpsInteractableComponent* pGen[2] = {};
+    for (int i = 0; i < 2; ++i)
+    {
+      plFpsInteractableComponent::CreateComponent(CreateKeyed(world, i == 0 ? "GenA" : "GenB", plVec3(70, (float)i * 10.0f, 0)), pGen[i]);
+      pGen[i]->m_bEnabled = false;
+      pGen[i]->m_bSingleUse = true;
+    }
+
+    plFpsMissionComponent* pMission = nullptr;
+    plFpsMissionComponent::CreateComponent(CreateObject(world, "Mission"), pMission);
+    pMission->m_sCompleteText = "Out alive";
+    auto* pReach = AddObjective<plFpsReachObjective>(pMission, "Reach the gate");
+    pReach->m_sTarget = "Gate";
+    pReach->m_fRadius = 2.0f;
+    pReach->m_sCheckpoint = "CP1";
+    pReach->m_sRadioLine = "Gate ahead.";
+    auto* pElim = AddObjective<plFpsEliminateObjective>(pMission, "Clear the yard");
+    pElim->m_Encounters.PushBack("Guards");
+    auto* pInteract = AddObjective<plFpsInteractObjective>(pMission, "Restore power");
+    pInteract->m_Interactables.PushBack("GenA");
+    pInteract->m_Interactables.PushBack("GenB");
+    pInteract->m_sNoun = "generators";
+    auto* pCollect = AddObjective<plFpsCollectObjective>(pMission, "Find the keycard");
+    pCollect->m_sItem = "Keycard";
+    auto* pDefend = AddObjective<plFpsDefendObjective>(pMission, "Defend the uplink");
+    pDefend->m_sZone = "Uplink";
+    pDefend->m_fRadius = 5.0f;
+    pDefend->m_Duration = plTime::MakeFromSeconds(2.0);
+
+    w.Update(3);
+
+    // hand-placed AI keep team 0 like the player: the Single Player mode still lets them fight
+    {
+      const plFpsGameMode* pMode = plFpsGameSession::Get().GetMode(&world);
+      plGameObject* pLoner = CreateObject(world, "LonerAi");
+      check(pMode != nullptr && pMode->CanDamage(pPlayer->GetOwner(), pLoner) && pMode->CanDamage(pLoner, pPlayer->GetOwner()), "single player: the player and a team-0 AI hurt each other", 0);
+      check(pMode != nullptr && !pMode->CanDamage(pGuard[0], pLoner), "single player: AI do not hurt AI", 0);
+      world.DeleteObjectNow(pLoner->GetHandle());
+    }
+
+    check(pMission->GetCurrentIndex() == 0, "the mission starts at its first objective", pMission->GetCurrentIndex());
+    check(!pAi[0]->GetActiveFlag() && !pAi[1]->GetActiveFlag(), "an encounter's AI sleep until it wakes", 0);
+    check(!pCpSpawn->GetActiveFlag(), "a checkpoint is no spawn point until it saves", 0);
+    plString sSpeaker, sLine;
+    check(pMission->GetSubtitle(sSpeaker, sLine) && sLine == "Gate ahead.", "an objective's radio line shows as a subtitle", 0);
+
+    // Reach
+    pPlayer->GetOwner()->SetGlobalPosition(plVec3(39.5f, 0, 0));
+    w.Update(2);
+    check(pMission->GetCurrentIndex() == 1, "Reach: entering the radius completes it", pMission->GetCurrentIndex());
+    check(pCheckpoint->IsSaved() && pCpSpawn->GetActiveFlag() && !pStart->GetActiveFlag(), "its checkpoint takes over from the start spawn", 0);
+    check(pMission->IsCheckpointToastShown(), "and the HUD shows the checkpoint", 0);
+    check(pAi[0]->GetActiveFlag() && pAi[1]->GetActiveFlag(), "Eliminate wakes its encounter", 0);
+
+    // Eliminate
+    check(pElim->GetProgressText(pMission->MakeContext()) == "2 enemies left", "Eliminate counts the living", 0);
+    for (int i = 0; i < 2; ++i)
+    {
+      plMsgFpsDamage kill;
+      kill.m_fDamage = 1000.0f;
+      pGuard[i]->SendMessage(kill);
+    }
+    w.Update(2);
+    check(pMission->GetCurrentIndex() == 2, "Eliminate: the last death completes it", pMission->GetCurrentIndex());
+    check(pGen[0]->m_bEnabled && pGen[1]->m_bEnabled, "Interact switches its interactables on", 0);
+
+    // Interact, any order
+    pGen[1]->Use(pPlayer->GetOwner()->GetHandle());
+    w.Update();
+    check(pMission->GetCurrentIndex() == 2 && pInteract->GetProgressText(pMission->MakeContext()) == "1 / 2 generators", "Interact counts in any order", 0);
+    pGen[0]->Use(pPlayer->GetOwner()->GetHandle());
+    w.Update(2);
+    check(pMission->GetCurrentIndex() == 3, "Interact: all of them complete it", pMission->GetCurrentIndex());
+
+    // Collect
+    pInventory->GiveItem("Keycard", 1);
+    w.Update(2);
+    check(pMission->GetCurrentIndex() == 4, "Collect: carrying the item completes it", pMission->GetCurrentIndex());
+
+    // death at a checkpoint: back at the checkpoint, keeping what was carried
+    w.Kill(pPlayer, nullptr);
+    w.Update(60);
+    check(!pPlayer->GetHealth()->IsDead(), "the player respawns", 0);
+    check((pPlayer->GetOwner()->GetGlobalPosition() - plVec3(40, 0, 0)).GetLength() < 0.5f, "at the saved checkpoint", pPlayer->GetOwner()->GetGlobalPosition().x);
+    check(pInventory->GetItemCount("Keycard") == 1, "the Single Player mode keeps the inventory over a respawn", pInventory->GetItemCount("Keycard"));
+
+    // Defend: the timer only runs in the zone
+    w.Update(150);
+    check(pMission->GetCurrentIndex() == 4 && !pMission->IsComplete(), "Defend does not count outside its zone", pMission->GetCurrentIndex());
+    pPlayer->GetOwner()->SetGlobalPosition(plVec3(80, 1, 0));
+    w.Update(60);
+    check(!pMission->IsComplete() && pDefend->GetProgress(pMission->MakeContext()) > 0.4f, "Defend counts while the player holds the zone", pDefend->GetProgress(pMission->MakeContext()));
+    w.Update(80);
+    check(pMission->IsComplete(), "Defend: holding for its duration completes the mission", pMission->GetCurrentIndex());
+
+    const plFpsGameMode* pMode = plFpsGameSession::Get().GetMode(&world);
+    check(pMode != nullptr && pMode->IsMatchOver() && pMode->HavePlayersWon(), "the last objective ends the match as a win", 0);
+    check(pMode != nullptr && pMode->GetResultText() == "Out alive", "with the mission's Complete Text", 0);
+  }
+} // namespace
+
 void RunGameModeTests(CheckFunc check)
 {
   TestBasedOn(check);
   TestResolution(check);
   TestMatchRules(check);
   TestDifficulty(check);
+  TestMission(check);
 }

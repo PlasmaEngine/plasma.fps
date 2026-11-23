@@ -50,6 +50,12 @@ public:
   /// \brief How far the weapon reaches, for AI and the HUD's range readout.
   virtual float GetRange() const { return 100.0f; }
 
+  /// \brief Preloads effect/projectile prefabs referenced by this fire mode.
+  virtual void PreloadPrefabs() const {}
+
+  /// Physics collision layer used for raycasts, sweeps and projectile queries.
+  plUInt8 m_uiCollisionLayer = 0;
+
   /// \brief A direction within \a fSpreadDegrees of \a vDirection, denser near the centre.
   static plVec3 ApplySpread(const plVec3& vDirection, float fSpreadDegrees, plRandom& ref_rng);
 
@@ -77,6 +83,7 @@ public:
 
   virtual void Fire(const plFpsFireContext& context) const override;
   virtual float GetRange() const override { return m_fRange; }
+  virtual void PreloadPrefabs() const override;
 
   float m_fRange = 200.0f;
 
@@ -106,6 +113,18 @@ public:
 
   void SetImpactPrefabFile(plStringView sFile);
   plStringView GetImpactPrefabFile() const;
+
+  /// Bullet penetration: power > 0 and MaxPenetrations > 0 lets hitscan rounds pierce actors and thin cover.
+  float m_fPenetrationPower = 0.0f;
+  plUInt8 m_uiMaxPenetrations = 0;
+  float m_fPenetrationDamageRetention = 0.65f;
+  float m_fPenetrationMaxThickness = 0.4f;
+
+  /// Maximum simultaneous impact effects spawned per shot when Pellets > 1 (throttles shotgun decals/audio).
+  plUInt8 m_uiMaxImpactEffectsPerShot = 4;
+
+  /// \brief Pure math helper: attenuated damage after \a uiPenetrations wall/actor pierces.
+  static float ComputePenetratedDamage(float fBaseDamage, float fRetention, plUInt32 uiPenetrations);
 };
 
 /// \brief Spawns a projectile prefab: rockets, grenades, arrows, slow bullets.
@@ -120,6 +139,7 @@ public:
 
   virtual void Fire(const plFpsFireContext& context) const override;
   virtual float GetRange() const override { return m_fSpeed * m_LifeTime.AsFloatInSeconds(); }
+  virtual void PreloadPrefabs() const override;
 
   plPrefabResourceHandle m_hProjectilePrefab;
 
@@ -137,6 +157,13 @@ public:
   float m_fImpulse = 200.0f;
 
   plString m_sImpactInteraction = "Bullet";
+
+  /// Throwable / bouncing projectile settings. FuseTime > 0 detonates on timer instead of first impact.
+  bool m_bBounce = false;
+  float m_fRestitution = 0.45f;
+  float m_fBounceDamping = 0.85f;
+  plUInt8 m_uiMaxBounces = 6;
+  plTime m_FuseTime = plTime::MakeZero();
 
   /// Spawned where the projectile hits or runs out of lifetime (explosion effect).
   plPrefabResourceHandle m_hImpactPrefab;
@@ -171,6 +198,29 @@ public:
 ///
 /// Created in the editor as an FPS Weapon asset (.plFpsWeaponAsset) and used by plFpsWeaponComponent and
 /// plFpsInventoryComponent. The same asset works for players and AI.
+struct PL_FPS_DLL plFpsTriggerModeFlags
+{
+  using StorageType = plUInt8;
+
+  enum Enum
+  {
+    Automatic     = PL_BIT(0),
+    SemiAuto = PL_BIT(1),
+    Burst         = PL_BIT(2),
+    Default       = 0
+  };
+
+  struct Bits
+  {
+    StorageType Automatic : 1;
+    StorageType SemiAuto : 1;
+    StorageType Burst : 1;
+  };
+};
+
+PL_DECLARE_FLAGS_OPERATORS(plFpsTriggerModeFlags);
+PL_DECLARE_REFLECTABLE_TYPE(PL_FPS_DLL, plFpsTriggerModeFlags);
+
 class PL_FPS_DLL plFpsWeaponData : public plCustomData
 {
   PL_ADD_DYNAMIC_REFLECTION(plFpsWeaponData, plCustomData);
@@ -190,7 +240,9 @@ public:
 
   // firing
   plFpsFireMode* m_pFireMode = nullptr;
+  plFpsFireMode* m_pAltFireMode = nullptr;
   plEnum<plFpsTriggerMode> m_TriggerMode;
+  plBitflags<plFpsTriggerModeFlags> m_AllowedTriggerModes;
   plUInt8 m_uiBurstCount = 3;
   float m_fRoundsPerMinute = 600.0f;
 
@@ -248,6 +300,9 @@ public:
   float m_fAimFovScale = 0.7f;
   plTime m_AimTime = plTime::MakeFromSeconds(0.18);
 
+  /// Look sensitivity multiplier while aiming (sent to the camera's Zoom modifier and player yaw).
+  float m_fAimLookScale = 0.55f;
+
   /// Movement speed multiplier while aiming.
   float m_fAimMoveScale = 0.75f;
 
@@ -285,6 +340,9 @@ public:
 
   /// \brief The damage fraction at \a fDistance.
   float ComputeFalloff(float fDistance) const;
+
+  /// \brief Preloads all effect and fire-mode prefabs so the first shot/reload does not hitch.
+  void PreloadPrefabs() const;
 
   // accessors for the asset browser
   void SetDamageTypeFile(plStringView sFile) { m_sDamageType = sFile; }

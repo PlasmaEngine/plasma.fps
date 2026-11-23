@@ -1,5 +1,9 @@
 #include <FpsPlugin/FpsPCH.h>
 
+#include <CamerasPlugin/Core/CameraMessages.h>
+#include <CamerasPlugin/Core/CameraWorldModule.h>
+#include <FpsPlugin/Core/FpsWorldModule.h>
+
 #include <Core/Interfaces/PhysicsWorldModule.h>
 #include <Foundation/Containers/HashSet.h>
 #include <FpsPlugin/Core/FpsMessages.h>
@@ -35,13 +39,20 @@ void plFpsProjectileComponent::Update()
   plGameObject* pOwner = GetOwner();
   const plVec3 vPos = pOwner->GetGlobalPosition();
 
+  if (m_FuseTime.IsPositive() && m_Age >= m_FuseTime)
+  {
+    Explode(vPos, plVec3::MakeAxisZ());
+    return;
+  }
+
   if (m_Age >= m_LifeTime)
   {
     // an explosive goes off where its time runs out (a timed grenade); anything else just vanishes, without an impact
     // effect in mid-air
     if (m_fExplosionRadius > 0.0f)
     {
-      Explode(vPos, -m_vVelocity.GetNormalized());
+      const plVec3 vNorm = m_vVelocity.IsZero(0.001f) ? plVec3::MakeAxisZ() : -m_vVelocity.GetNormalized();
+      Explode(vPos, vNorm);
     }
     else
     {
@@ -50,6 +61,9 @@ void plFpsProjectileComponent::Update()
     }
     return;
   }
+
+  if (m_bAtRest)
+    return;
 
   const plPhysicsWorldModuleInterface* pPhysics = pWorld->GetModule<plPhysicsWorldModuleInterface>();
   if (pPhysics == nullptr)
@@ -64,7 +78,7 @@ void plFpsProjectileComponent::Update()
   if (fDistance <= 0.0f)
     return;
 
-  plPhysicsQueryParameters params(0, plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic | plPhysicsShapeType::Query | plPhysicsShapeType::Ragdoll | plPhysicsShapeType::Character);
+  plPhysicsQueryParameters params(m_uiCollisionLayer, plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic | plPhysicsShapeType::Query | plPhysicsShapeType::Ragdoll | plPhysicsShapeType::Character);
   params.m_bIgnoreInitialOverlap = true;
 
   plPhysicsCastResultArray hits;
@@ -102,6 +116,36 @@ void plFpsProjectileComponent::Update()
 
   const plPhysicsCastResult hit = *pClosest;
   const plUInt16 uiTeam = pOwner->GetTeamID();
+
+  // Bouncing throwable: reflect off surface and wait for fuse (or max bounces) instead of detonating on first contact.
+  if (m_bBounce && (m_FuseTime.IsPositive() || m_uiBounceCount < m_uiMaxBounces))
+  {
+    plFpsFireMode::SpawnImpact(pWorld, hit, vStep, m_fImpulse * 0.1f, m_sImpactInteraction, &uiTeam);
+
+    const plVec3 vN = hit.m_vNormal.IsZero(0.001f) ? plVec3::MakeAxisZ() : hit.m_vNormal.GetNormalized();
+    const float fVn = m_vVelocity.Dot(vN);
+    const plVec3 vNormalVel = vN * fVn;
+    const plVec3 vTangentVel = m_vVelocity - vNormalVel;
+
+    m_vVelocity = vTangentVel * plMath::Clamp(m_fBounceDamping, 0.0f, 1.0f) - vNormalVel * plMath::Clamp(m_fRestitution, 0.0f, 1.0f);
+    pOwner->SetGlobalPosition(hit.m_vPosition + vN * 0.04f);
+    ++m_uiBounceCount;
+
+    if (m_vVelocity.GetLength() < 0.45f || m_uiBounceCount >= m_uiMaxBounces)
+    {
+      if (m_FuseTime.IsPositive())
+      {
+        m_vVelocity.SetZero();
+        m_bAtRest = true;
+        return;
+      }
+      // No fuse: detonate once max bounces reached.
+    }
+    else
+    {
+      return;
+    }
+  }
 
   plFpsFireMode::SpawnImpact(pWorld, hit, vStep, m_fExplosionRadius > 0.0f ? 0.0f : m_fImpulse, m_sImpactInteraction, &uiTeam);
 
@@ -148,9 +192,26 @@ void plFpsProjectileComponent::Explode(const plVec3& vPosition, const plVec3& vN
 
   const plPhysicsWorldModuleInterface* pPhysics = pWorld->GetModule<plPhysicsWorldModuleInterface>();
 
+  if (m_fExplosionRadius > 0.0f)
+  {
+    const float fShakeScale = plFpsWorldModule::GetAccessibilityScreenShakeScale();
+    if (fShakeScale > 0.0f)
+    {
+      if (plCameraWorldModule* pCamMod = pWorld->GetModule<plCameraWorldModule>())
+      {
+        plMsgCameraImpulse shake;
+        shake.m_Type = plCameraImpulseType::Shake;
+        shake.m_fStrength = plMath::Clamp(0.45f + m_fExplosionRadius * 0.04f, 0.35f, 1.0f) * fShakeScale;
+        shake.m_vPosition = vPosition;
+        shake.m_fRadius = m_fExplosionRadius * 3.0f;
+        pCamMod->PlayImpulse(shake);
+      }
+    }
+  }
+
   if (m_fExplosionRadius > 0.0f && pPhysics != nullptr)
   {
-    plPhysicsQueryParameters params(0, plPhysicsShapeType::Dynamic | plPhysicsShapeType::Query | plPhysicsShapeType::Ragdoll | plPhysicsShapeType::Character);
+    plPhysicsQueryParameters params(m_uiCollisionLayer, plPhysicsShapeType::Dynamic | plPhysicsShapeType::Query | plPhysicsShapeType::Ragdoll | plPhysicsShapeType::Character);
 
     plPhysicsOverlapResultArray overlaps;
     pPhysics->QueryShapesInSphere(overlaps, m_fExplosionRadius, vPosition, params);
@@ -188,7 +249,7 @@ void plFpsProjectileComponent::Explode(const plVec3& vPosition, const plVec3& vN
 
       // the distance to the shape's surface, where the ray from the blast enters it
       {
-        plPhysicsQueryParameters surfaceParams(0, plPhysicsShapeType::Dynamic | plPhysicsShapeType::Query | plPhysicsShapeType::Ragdoll | plPhysicsShapeType::Character);
+        plPhysicsQueryParameters surfaceParams(m_uiCollisionLayer, plPhysicsShapeType::Dynamic | plPhysicsShapeType::Query | plPhysicsShapeType::Ragdoll | plPhysicsShapeType::Character);
 
         plPhysicsCastResultArray surfaceHits;
         pPhysics->RaycastAll(surfaceHits, vOrigin, vToCenter, fDistance, surfaceParams);
@@ -202,7 +263,7 @@ void plFpsProjectileComponent::Explode(const plVec3& vPosition, const plVec3& vN
 
       // walls stop the blast
       {
-        plPhysicsQueryParameters wallParams(0, plPhysicsShapeType::Static);
+        plPhysicsQueryParameters wallParams(m_uiCollisionLayer, plPhysicsShapeType::Static);
         wallParams.m_bIgnoreInitialOverlap = true;
 
         plPhysicsCastResult wall;
@@ -267,6 +328,37 @@ void plFpsProjectileComponent::Explode(const plVec3& vPosition, const plVec3& vN
       msg.m_sSourceName = m_sSourceName;
 
       plFpsFireMode::DeliverDamage(pShape, msg, this);
+    }
+  }
+  else if (m_fExplosionRadius > 0.0f)
+  {
+    if (const plFpsWorldModule* pFps = pWorld->GetModule<plFpsWorldModule>())
+    {
+      for (const plComponentHandle& hHealth : pFps->GetHealthComponents())
+      {
+        plFpsHealthComponent* pHealth = nullptr;
+        if (!pWorld->TryGetComponent(hHealth, pHealth) || pHealth->IsDead())
+          continue;
+
+        plVec3 vTo = pHealth->GetOwner()->GetGlobalPosition() - vPosition;
+        const float fDist = vTo.GetLengthAndNormalize();
+        if (fDist > m_fExplosionRadius)
+          continue;
+
+        const float fScale = plMath::Clamp(1.0f - fDist / m_fExplosionRadius, 0.0f, 1.0f);
+        if (fScale <= 0.0f)
+          continue;
+
+        plMsgFpsDamage msg;
+        msg.m_fDamage = m_fDamage * fScale;
+        msg.m_sDamageType = m_sDamageType;
+        msg.m_hInstigator = m_hShooter;
+        msg.m_vGlobalPosition = pHealth->GetOwner()->GetGlobalPosition();
+        msg.m_vImpactDirection = vTo.IsZero(0.0001f) ? plVec3::MakeAxisZ() : vTo;
+        msg.m_fImpulse = m_fImpulse * fScale;
+        msg.m_sSourceName = m_sSourceName;
+        plFpsFireMode::DeliverDamage(pHealth->GetOwner(), msg, this);
+      }
     }
   }
 

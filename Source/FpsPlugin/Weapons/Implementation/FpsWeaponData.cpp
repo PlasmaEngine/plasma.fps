@@ -4,6 +4,7 @@
 #include <Core/Physics/SurfaceResource.h>
 #include <FpsPlugin/Core/FpsMessages.h>
 #include <FpsPlugin/Core/FpsWorldModule.h>
+#include <FpsPlugin/Damage/FpsHealthComponent.h>
 #include <FpsPlugin/Damage/FpsDamage.h>
 #include <FpsPlugin/Weapons/FpsProjectileComponent.h>
 #include <FpsPlugin/Weapons/FpsWeaponComponent.h>
@@ -12,6 +13,13 @@
 
 // clang-format off
 PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsFireMode, 1, plRTTINoAllocator)
+{
+  PL_BEGIN_PROPERTIES
+  {
+    PL_MEMBER_PROPERTY("CollisionLayer", m_uiCollisionLayer)->AddAttributes(new plDynamicEnumAttribute("PhysicsCollisionLayer")),
+  }
+  PL_END_PROPERTIES;
+}
 PL_END_DYNAMIC_REFLECTED_TYPE;
 
 PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsHitscanFireMode, 1, plRTTIDefaultAllocator<plFpsHitscanFireMode>)
@@ -26,6 +34,11 @@ PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsHitscanFireMode, 1, plRTTIDefaultAllocator<
     PL_ACCESSOR_PROPERTY("TracerPrefab", GetTracerPrefabFile, SetTracerPrefabFile)->AddAttributes(new plAssetBrowserAttribute("CompatibleAsset_Prefab", plDependencyFlags::Package)),
     PL_MEMBER_PROPERTY("StretchTracer", m_bStretchTracer),
     PL_ACCESSOR_PROPERTY("ImpactPrefab", GetImpactPrefabFile, SetImpactPrefabFile)->AddAttributes(new plAssetBrowserAttribute("CompatibleAsset_Prefab", plDependencyFlags::Package)),
+    PL_MEMBER_PROPERTY("PenetrationPower", m_fPenetrationPower)->AddAttributes(new plDefaultValueAttribute(0.0f), new plClampValueAttribute(0.0f, 10.0f), new plGroupAttribute("Penetration")),
+    PL_MEMBER_PROPERTY("MaxPenetrations", m_uiMaxPenetrations)->AddAttributes(new plDefaultValueAttribute((plUInt8)0), new plClampValueAttribute((plUInt8)0, (plUInt8)8), new plGroupAttribute("Penetration")),
+    PL_MEMBER_PROPERTY("PenetrationDamageRetention", m_fPenetrationDamageRetention)->AddAttributes(new plDefaultValueAttribute(0.65f), new plClampValueAttribute(0.05f, 1.0f), new plGroupAttribute("Penetration")),
+    PL_MEMBER_PROPERTY("PenetrationMaxThickness", m_fPenetrationMaxThickness)->AddAttributes(new plDefaultValueAttribute(0.4f), new plClampValueAttribute(0.05f, 5.0f), new plSuffixAttribute(" m"), new plGroupAttribute("Penetration")),
+    PL_MEMBER_PROPERTY("MaxImpactEffectsPerShot", m_uiMaxImpactEffectsPerShot)->AddAttributes(new plDefaultValueAttribute((plUInt8)4), new plClampValueAttribute((plUInt8)1, (plUInt8)32)),
   }
   PL_END_PROPERTIES;
 }
@@ -43,6 +56,11 @@ PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsProjectileFireMode, 1, plRTTIDefaultAllocat
     PL_MEMBER_PROPERTY("Impulse", m_fImpulse)->AddAttributes(new plDefaultValueAttribute(200.0f), new plClampValueAttribute(0.0f, plVariant())),
     PL_MEMBER_PROPERTY("ImpactInteraction", m_sImpactInteraction)->AddAttributes(new plDynamicStringEnumAttribute("SurfaceInteractionTypeEnum"), new plDefaultValueAttribute(plStringView("Bullet"))),
     PL_ACCESSOR_PROPERTY("ImpactPrefab", GetImpactPrefabFile, SetImpactPrefabFile)->AddAttributes(new plAssetBrowserAttribute("CompatibleAsset_Prefab", plDependencyFlags::Package)),
+    PL_MEMBER_PROPERTY("Bounce", m_bBounce)->AddAttributes(new plDefaultValueAttribute(false), new plGroupAttribute("Throwable")),
+    PL_MEMBER_PROPERTY("Restitution", m_fRestitution)->AddAttributes(new plDefaultValueAttribute(0.45f), new plClampValueAttribute(0.0f, 1.0f), new plGroupAttribute("Throwable")),
+    PL_MEMBER_PROPERTY("BounceDamping", m_fBounceDamping)->AddAttributes(new plDefaultValueAttribute(0.85f), new plClampValueAttribute(0.0f, 1.0f), new plGroupAttribute("Throwable")),
+    PL_MEMBER_PROPERTY("MaxBounces", m_uiMaxBounces)->AddAttributes(new plDefaultValueAttribute((plUInt8)6), new plClampValueAttribute((plUInt8)0, (plUInt8)32), new plGroupAttribute("Throwable")),
+    PL_MEMBER_PROPERTY("FuseTime", m_FuseTime)->AddAttributes(new plDefaultValueAttribute(plTime::MakeZero()), new plGroupAttribute("Throwable")),
   }
   PL_END_PROPERTIES;
 }
@@ -61,6 +79,10 @@ PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsMeleeFireMode, 1, plRTTIDefaultAllocator<pl
 }
 PL_END_DYNAMIC_REFLECTED_TYPE;
 
+PL_BEGIN_STATIC_REFLECTED_BITFLAGS(plFpsTriggerModeFlags, 1)
+  PL_BITFLAGS_CONSTANTS(plFpsTriggerModeFlags::Automatic, plFpsTriggerModeFlags::SemiAuto, plFpsTriggerModeFlags::Burst)
+PL_END_STATIC_REFLECTED_BITFLAGS;
+
 PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsWeaponData, 1, plRTTIDefaultAllocator<plFpsWeaponData>)
 {
   PL_BEGIN_PROPERTIES
@@ -69,7 +91,9 @@ PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsWeaponData, 1, plRTTIDefaultAllocator<plFps
     PL_MEMBER_PROPERTY("Slot", m_uiSlot)->AddAttributes(new plDefaultValueAttribute(1), new plClampValueAttribute(1, 9), new plGroupAttribute("General")),
 
     PL_MEMBER_PROPERTY("FireMode", m_pFireMode)->AddFlags(plPropertyFlags::PointerOwner)->AddAttributes(new plGroupAttribute("Firing")),
+    PL_MEMBER_PROPERTY("AltFireMode", m_pAltFireMode)->AddFlags(plPropertyFlags::PointerOwner)->AddAttributes(new plGroupAttribute("Firing")),
     PL_ENUM_MEMBER_PROPERTY("TriggerMode", plFpsTriggerMode, m_TriggerMode)->AddAttributes(new plGroupAttribute("Firing")),
+    PL_BITFLAGS_MEMBER_PROPERTY("AllowedTriggerModes", plFpsTriggerModeFlags, m_AllowedTriggerModes)->AddAttributes(new plGroupAttribute("Firing")),
     PL_MEMBER_PROPERTY("BurstCount", m_uiBurstCount)->AddAttributes(new plDefaultValueAttribute(3), new plClampValueAttribute(1, 20), new plGroupAttribute("Firing")),
     PL_MEMBER_PROPERTY("RoundsPerMinute", m_fRoundsPerMinute)->AddAttributes(new plDefaultValueAttribute(600.0f), new plClampValueAttribute(1.0f, 6000.0f), new plGroupAttribute("Firing")),
 
@@ -104,6 +128,7 @@ PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsWeaponData, 1, plRTTIDefaultAllocator<plFps
 
     PL_MEMBER_PROPERTY("AimFovScale", m_fAimFovScale)->AddAttributes(new plDefaultValueAttribute(0.7f), new plClampValueAttribute(0.05f, 1.0f), new plGroupAttribute("Aiming")),
     PL_MEMBER_PROPERTY("AimTime", m_AimTime)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(0.18)), new plGroupAttribute("Aiming")),
+    PL_MEMBER_PROPERTY("AimLookScale", m_fAimLookScale)->AddAttributes(new plDefaultValueAttribute(0.55f), new plClampValueAttribute(0.05f, 1.0f), new plGroupAttribute("Aiming")),
     PL_MEMBER_PROPERTY("AimMoveScale", m_fAimMoveScale)->AddAttributes(new plDefaultValueAttribute(0.75f), new plClampValueAttribute(0.0f, 1.0f), new plGroupAttribute("Aiming")),
     PL_MEMBER_PROPERTY("AimOffset", m_vAimOffset)->AddAttributes(new plDefaultValueAttribute(plVec3(0.0f, -0.12f, 0.04f)), new plGroupAttribute("Aiming")),
 
@@ -130,9 +155,9 @@ namespace
   }
 
   /// The closest hit along the ray that is not the shooter or one of its children.
-  bool RaycastIgnoringShooter(const plFpsFireContext& context, const plPhysicsWorldModuleInterface* pPhysics, const plVec3& vStart, const plVec3& vDir, float fRange, plPhysicsCastResult& out_hit)
+  bool RaycastIgnoringShooter(const plFpsFireContext& context, const plPhysicsWorldModuleInterface* pPhysics, plUInt8 uiCollisionLayer, const plVec3& vStart, const plVec3& vDir, float fRange, plPhysicsCastResult& out_hit)
   {
-    plPhysicsQueryParameters params(0, plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic | plPhysicsShapeType::Query | plPhysicsShapeType::Ragdoll | plPhysicsShapeType::Character | plPhysicsShapeType::Rope | plPhysicsShapeType::Cloth);
+    plPhysicsQueryParameters params(uiCollisionLayer, plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic | plPhysicsShapeType::Query | plPhysicsShapeType::Ragdoll | plPhysicsShapeType::Character | plPhysicsShapeType::Rope | plPhysicsShapeType::Cloth);
     params.m_bIgnoreInitialOverlap = true;
 
     plPhysicsCastResultArray hits;
@@ -304,6 +329,24 @@ plStringView plFpsHitscanFireMode::GetImpactPrefabFile() const
   return plFpsUtils::GetResourceId(m_hImpactPrefab);
 }
 
+void plFpsHitscanFireMode::PreloadPrefabs() const
+{
+  if (m_hTracerPrefab.IsValid())
+    plResourceManager::PreloadResource(m_hTracerPrefab);
+  if (m_hImpactPrefab.IsValid())
+    plResourceManager::PreloadResource(m_hImpactPrefab);
+}
+
+float plFpsHitscanFireMode::ComputePenetratedDamage(float fBaseDamage, float fRetention, plUInt32 uiPenetrations)
+{
+  if (fBaseDamage <= 0.0f)
+    return 0.0f;
+  if (uiPenetrations == 0)
+    return fBaseDamage;
+  const float fClamped = plMath::Clamp(fRetention, 0.05f, 1.0f);
+  return fBaseDamage * plMath::Pow(fClamped, static_cast<float>(uiPenetrations));
+}
+
 void plFpsHitscanFireMode::Fire(const plFpsFireContext& context) const
 {
   const plPhysicsWorldModuleInterface* pPhysics = context.m_pWorld->GetModule<plPhysicsWorldModuleInterface>();
@@ -312,6 +355,8 @@ void plFpsHitscanFireMode::Fire(const plFpsFireContext& context) const
 
   const plUInt32 uiPellets = plMath::Max(1u, m_uiPellets);
   const float fDamagePerPellet = context.m_pData->m_fDamage / uiPellets;
+  const plUInt32 uiMaxImpacts = uiPellets > 1 ? plMath::Max<plUInt32>(1u, m_uiMaxImpactEffectsPerShot) : 0xFFFFFFFFu;
+  plUInt32 uiSpawnedImpacts = 0;
 
   for (plUInt32 i = 0; i < uiPellets; ++i)
   {
@@ -320,50 +365,117 @@ void plFpsHitscanFireMode::Fire(const plFpsFireContext& context) const
     if (uiPellets > 1)
       vDir = ApplySpread(vDir, m_fPelletSpread, *context.m_pRandom);
 
-    plPhysicsCastResult hit;
-    const bool bHit = RaycastIgnoringShooter(context, pPhysics, context.m_vOrigin, vDir, m_fRange, hit);
+    plVec3 vRayOrigin = context.m_vOrigin;
+    float fRemainingRange = m_fRange;
+    float fTravelled = 0.0f;
+    float fRemainingPower = m_fPenetrationPower;
+    plUInt32 uiPenetrations = 0;
+    plVec3 vFinalEnd = context.m_vOrigin + vDir * m_fRange;
+    const plGameObject* pFirstHitObj = nullptr;
 
-    if (plFpsWorldModule::IsShotViewEnabled())
+    while (fRemainingRange > 0.05f)
     {
-      const plGameObject* pHitObject = nullptr;
-      if (bHit && !context.m_pWorld->TryGetObject(hit.m_hShapeObject, pHitObject))
+      plPhysicsCastResult hit;
+      const bool bHit = RaycastIgnoringShooter(context, pPhysics, m_uiCollisionLayer, vRayOrigin, vDir, fRemainingRange, hit);
+      if (!bHit)
+        break;
+
+      const float fTotalDistance = fTravelled + hit.m_fDistance;
+      vFinalEnd = hit.m_vPosition;
+
+      plGameObject* pHitObject = nullptr;
+      if (!context.m_pWorld->TryGetObject(hit.m_hShapeObject, pHitObject))
         context.m_pWorld->TryGetObject(hit.m_hActorObject, pHitObject);
 
-      const plVec3 vEnd = bHit ? hit.m_vPosition : context.m_vOrigin + vDir * m_fRange;
-      context.m_pWorld->GetOrCreateModule<plFpsWorldModule>()->RecordShot(context.m_pShooter, context.m_vOrigin, vEnd, pHitObject);
-    }
+      if (pFirstHitObj == nullptr)
+        pFirstHitObj = pHitObject;
 
-    if (bHit)
-    {
-      ApplyHit(context, hit, vDir, fDamagePerPellet, m_fImpulse, m_sImpactInteraction);
-
-      if (m_hImpactPrefab.IsValid())
+      const float fHitDamage = ComputePenetratedDamage(fDamagePerPellet, m_fPenetrationDamageRetention, uiPenetrations);
+      const bool bSpawnFx = (uiSpawnedImpacts < uiMaxImpacts);
+      if (bSpawnFx)
       {
-        // slightly off the surface, so the effect is not buried in it
-        plTransform t;
-        t.m_vPosition = hit.m_vPosition + hit.m_vNormal * 0.02f;
-        t.m_qRotation = plQuat::MakeShortestRotation(plVec3::MakeAxisX(), hit.m_vNormal);
-        t.m_vScale.Set(1.0f);
+        ++uiSpawnedImpacts;
+        plPhysicsCastResult adjustedHit = hit;
+        adjustedHit.m_fDistance = fTotalDistance;
+        ApplyHit(context, adjustedHit, vDir, fHitDamage, m_fImpulse, m_sImpactInteraction);
 
-        plPrefabResource::InstantiatePrefab(m_hImpactPrefab, true, *context.m_pWorld, t);
+        if (m_hImpactPrefab.IsValid())
+        {
+          plTransform t;
+          t.m_vPosition = hit.m_vPosition + hit.m_vNormal * 0.01f;
+          t.m_qRotation = plQuat::MakeShortestRotation(plVec3::MakeAxisX(), hit.m_vNormal);
+          plFpsUtils::SpawnEffect(context.m_pWorld, m_hImpactPrefab, t, context.m_pShooter);
+        }
       }
+      else if (pHitObject != nullptr)
+      {
+        // Still deliver full damage for throttled shotgun pellets, just skip redundant impact prefabs/interactions.
+        plMsgFpsDamage msg;
+        FillDamage(context, fHitDamage, fTotalDistance, msg);
+        msg.m_sHitObjectName = pHitObject->GetName();
+        msg.m_vGlobalPosition = hit.m_vPosition;
+        msg.m_vImpactDirection = vDir;
+        msg.m_fImpulse = m_fImpulse;
+        DeliverDamage(pHitObject, msg, context.m_pWeapon);
+      }
+
+      // Penetration continuation
+      if (uiPenetrations >= m_uiMaxPenetrations || fRemainingPower <= 0.01f)
+        break;
+
+      const float fStepMax = plMath::Min(m_fPenetrationMaxThickness, fRemainingPower);
+      const float fProbeDist = plMath::Min(fStepMax, fRemainingRange - hit.m_fDistance);
+      if (fProbeDist <= 0.04f)
+        break;
+
+      // Probe backwards from entry + fProbeDist to find exit point of thin cover (or step cleanly past thin actor hitboxes).
+      const plVec3 vProbeStart = hit.m_vPosition + vDir * fProbeDist;
+      plPhysicsCastResult exitHit;
+      plPhysicsQueryParameters exitQuery(m_uiCollisionLayer, plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic | plPhysicsShapeType::Character | plPhysicsShapeType::Query);
+      float fThickness = 0.0f;
+      if (pPhysics->Raycast(exitHit, vProbeStart, -vDir, fProbeDist, exitQuery))
+      {
+        fThickness = plMath::Max(0.02f, fProbeDist - exitHit.m_fDistance);
+      }
+      else
+      {
+        // Either completely clear past thin actor/shape, or solid wall thicker than fProbeDist.
+        // Check whether vProbeStart itself is inside solid static geometry via tiny reverse cast or allow pass if hit was dynamic/character.
+        const bool bHitHasHealth = pHitObject != nullptr && plFpsUtils::FindComponentInParents<plFpsHealthComponent>(pHitObject) != nullptr;
+        if (!bHitHasHealth)
+          break;
+        fThickness = 0.15f;
+      }
+
+      if (fThickness > fRemainingPower)
+        break;
+
+      fRemainingPower -= fThickness;
+      ++uiPenetrations;
+      const float fAdvance = hit.m_fDistance + fThickness + 0.03f;
+      vRayOrigin = vRayOrigin + vDir * fAdvance;
+      fTravelled += fAdvance;
+      fRemainingRange -= fAdvance;
     }
+
+    if (plFpsWorldModule::IsShotViewEnabled())
+      context.m_pWorld->GetOrCreateModule<plFpsWorldModule>()->RecordShot(context.m_pShooter, context.m_vOrigin, vFinalEnd, pFirstHitObj);
 
     if (m_hTracerPrefab.IsValid())
     {
-      const plVec3 vEnd = bHit ? hit.m_vPosition : context.m_vOrigin + vDir * m_fRange;
-      plVec3 vTracerDir = vEnd - context.m_vMuzzle;
-      const float fLength = vTracerDir.GetLengthAndNormalize();
+      const plVec3 vToEnd = vFinalEnd - context.m_vMuzzle;
+      const float fDistance = vToEnd.GetLength();
 
-      plTransform t;
-      t.m_vPosition = context.m_vMuzzle;
-      t.m_qRotation = plQuat::MakeShortestRotation(plVec3::MakeAxisX(), vTracerDir);
-      t.m_vScale = m_bStretchTracer ? plVec3(fLength, 1, 1) : plVec3(1);
+      if (fDistance > 0.01f)
+      {
+        plTransform t;
+        t.m_vPosition = context.m_vMuzzle;
+        t.m_qRotation = plQuat::MakeShortestRotation(plVec3::MakeAxisX(), vToEnd / fDistance);
+        if (m_bStretchTracer)
+          t.m_vScale = plVec3(fDistance, 1.0f, 1.0f);
 
-      plPrefabInstantiationOptions options;
-      if (context.m_pShooter)
-        options.m_pOverrideTeamID = &context.m_pShooter->GetTeamID();
-      plPrefabResource::InstantiatePrefab(m_hTracerPrefab, true, *context.m_pWorld, t, options);
+        plFpsUtils::SpawnEffect(context.m_pWorld, m_hTracerPrefab, t, context.m_pShooter);
+      }
     }
   }
 }
@@ -393,6 +505,14 @@ plStringView plFpsProjectileFireMode::GetImpactPrefabFile() const
   return plFpsUtils::GetResourceId(m_hImpactPrefab);
 }
 
+void plFpsProjectileFireMode::PreloadPrefabs() const
+{
+  if (m_hProjectilePrefab.IsValid())
+    plResourceManager::PreloadResource(m_hProjectilePrefab);
+  if (m_hImpactPrefab.IsValid())
+    plResourceManager::PreloadResource(m_hImpactPrefab);
+}
+
 void plFpsProjectileFireMode::Fire(const plFpsFireContext& context) const
 {
   plWorld* pWorld = context.m_pWorld;
@@ -409,13 +529,13 @@ void plFpsProjectileFireMode::Fire(const plFpsFireContext& context) const
     const float fToMuzzle = vToMuzzle.GetLength();
 
     plPhysicsCastResult blocker;
-    if (fToMuzzle > 0.001f && RaycastIgnoringShooter(context, pPhysics, context.m_vOrigin, vToMuzzle / fToMuzzle, fToMuzzle, blocker))
+    if (fToMuzzle > 0.001f && RaycastIgnoringShooter(context, pPhysics, m_uiCollisionLayer, context.m_vOrigin, vToMuzzle / fToMuzzle, fToMuzzle, blocker))
       vStart = context.m_vOrigin;
 
     const float fRange = m_fSpeed * plMath::Max(m_LifeTime.AsFloatInSeconds(), 0.1f);
 
     plPhysicsCastResult aimHit;
-    const plVec3 vAimPoint = RaycastIgnoringShooter(context, pPhysics, context.m_vOrigin, vAimDir, fRange, aimHit) ? aimHit.m_vPosition : context.m_vOrigin + vAimDir * fRange;
+    const plVec3 vAimPoint = RaycastIgnoringShooter(context, pPhysics, m_uiCollisionLayer, context.m_vOrigin, vAimDir, fRange, aimHit) ? aimHit.m_vPosition : context.m_vOrigin + vAimDir * fRange;
 
     plVec3 vToAim = vAimPoint - vStart;
     const float fToAim = vToAim.GetLengthAndNormalize();
@@ -443,6 +563,12 @@ void plFpsProjectileFireMode::Fire(const plFpsFireContext& context) const
   pProjectile->m_fGravityScale = m_fGravityScale;
   pProjectile->m_LifeTime = m_LifeTime;
   pProjectile->m_fExplosionRadius = m_fExplosionRadius;
+  pProjectile->m_uiCollisionLayer = m_uiCollisionLayer;
+  pProjectile->m_bBounce = m_bBounce;
+  pProjectile->m_fRestitution = m_fRestitution;
+  pProjectile->m_fBounceDamping = m_fBounceDamping;
+  pProjectile->m_uiMaxBounces = m_uiMaxBounces;
+  pProjectile->m_FuseTime = m_FuseTime;
   pProjectile->m_fImpulse = m_fImpulse;
   pProjectile->m_sImpactInteraction = m_sImpactInteraction;
   pProjectile->m_hImpactPrefab = m_hImpactPrefab;
@@ -481,11 +607,11 @@ void plFpsMeleeFireMode::Fire(const plFpsFireContext& context) const
 
   // a ray first, so the shooter's own shapes can be skipped, then a sphere sweep for near misses
   plPhysicsCastResult hit;
-  bool bHit = RaycastIgnoringShooter(context, pPhysics, context.m_vOrigin, context.m_vDirection, m_fRange, hit);
+  bool bHit = RaycastIgnoringShooter(context, pPhysics, m_uiCollisionLayer, context.m_vOrigin, context.m_vDirection, m_fRange, hit);
 
   if (!bHit)
   {
-    plPhysicsQueryParameters params(0, plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic | plPhysicsShapeType::Query | plPhysicsShapeType::Ragdoll);
+    plPhysicsQueryParameters params(m_uiCollisionLayer, plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic | plPhysicsShapeType::Query | plPhysicsShapeType::Ragdoll);
     params.m_bIgnoreInitialOverlap = true;
 
     const plVec3 vStart = context.m_vOrigin + context.m_vDirection * (m_fRadius + 0.3f);
@@ -509,6 +635,11 @@ plFpsWeaponData::~plFpsWeaponData()
   {
     m_pFireMode->GetDynamicRTTI()->GetAllocator()->Deallocate(m_pFireMode);
     m_pFireMode = nullptr;
+  }
+  if (m_pAltFireMode != nullptr)
+  {
+    m_pAltFireMode->GetDynamicRTTI()->GetAllocator()->Deallocate(m_pAltFireMode);
+    m_pAltFireMode = nullptr;
   }
 }
 
@@ -551,6 +682,26 @@ float plFpsWeaponData::ComputeSpread(plFpsMovementState::Enum movement, bool bAi
 float plFpsWeaponData::ComputeFalloff(float fDistance) const
 {
   return plFpsDamage::ComputeFalloff(fDistance, m_fFalloffStart, m_fFalloffEnd, m_fMinDamagePercent / 100.0f);
+}
+
+void plFpsWeaponData::PreloadPrefabs() const
+{
+  if (m_hViewmodelPrefab.IsValid())
+    plResourceManager::PreloadResource(m_hViewmodelPrefab);
+  if (m_hWorldPrefab.IsValid())
+    plResourceManager::PreloadResource(m_hWorldPrefab);
+  if (m_hMuzzlePrefab.IsValid())
+    plResourceManager::PreloadResource(m_hMuzzlePrefab);
+  if (m_hReloadPrefab.IsValid())
+    plResourceManager::PreloadResource(m_hReloadPrefab);
+  if (m_hEquipPrefab.IsValid())
+    plResourceManager::PreloadResource(m_hEquipPrefab);
+  if (m_hEmptyPrefab.IsValid())
+    plResourceManager::PreloadResource(m_hEmptyPrefab);
+  if (m_pFireMode != nullptr)
+    m_pFireMode->PreloadPrefabs();
+  if (m_pAltFireMode != nullptr)
+    m_pAltFireMode->PreloadPrefabs();
 }
 
 void plFpsWeaponData::SetViewmodelPrefabFile(plStringView sFile)

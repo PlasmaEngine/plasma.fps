@@ -36,6 +36,16 @@ struct PL_FPS_DLL plFpsPlayerActions
 
   /// Slot keys are this name plus 1-9 ("Weapon1" ...).
   plString m_sWeaponSlotPrefix = "Weapon";
+
+  plString m_sLastWeapon = "LastWeapon";
+  plString m_sQuickMelee = "QuickMelee";
+  plString m_sFireMode = "FireMode";
+  plString m_sAltFire = "AltFire";
+  plString m_sDropWeapon = "DropWeapon";
+  plString m_sThrow = "Throw";
+  plString m_sLeanLeft = "LeanLeft";
+  plString m_sLeanRight = "LeanRight";
+  plString m_sScoreboard = "Scoreboard";
 };
 
 PL_DECLARE_REFLECTABLE_TYPE(PL_FPS_DLL, plFpsPlayerActions);
@@ -95,6 +105,51 @@ public:
   /// Hides the mouse cursor and locks it in place while the player has control, so looking around has no edge.
   bool m_bLockMouse = true; // [ property ]
 
+  /// Physics collision layer used for interactable raycasts and obstruction checks.
+  plUInt8 m_uiInteractionLayer = 0; // [ property ]
+
+  /// Pressing Fire cancels sprint immediately so shots feel responsive.
+  bool m_bSprintCancelOnFire = true; // [ property ]
+
+  /// Pressing Aim cancels sprint immediately.
+  bool m_bSprintCancelOnAim = true; // [ property ]
+
+  /// Allows aiming and firing while sliding.
+  bool m_bAllowFireWhileSliding = true; // [ property ]
+
+  /// Quick-melee damage, reach, cooldown, and damage type.
+  float m_fQuickMeleeDamage = 45.0f;    // [ property ]
+  float m_fQuickMeleeRange = 2.0f;      // [ property ]
+  float m_fQuickMeleeCooldown = 0.65f;  // [ property ]
+  plString m_sQuickMeleeDamageType = "Melee"; // [ property ]
+
+  /// Quick-throw (grenade / equipment) settings. Leave ThrowAmmoItem empty for unlimited throws.
+  plString m_sThrowProjectilePrefab; // [ property ]
+  plString m_sThrowAmmoItem;         // [ property ]
+  float m_fThrowSpeed = 18.0f;       // [ property ]
+  float m_fThrowFuseSeconds = 3.0f;  // [ property ]
+  float m_fThrowDamage = 110.0f;     // [ property ]
+  float m_fThrowRadius = 5.5f;       // [ property ]
+  float m_fThrowCooldown = 0.75f;    // [ property ]
+
+  /// Optional gamepad aim assist: slows aim near hostile targets and applies gentle rotational pull while stick is active.
+  bool m_bGamepadAimAssist = true;       // [ property ]
+  float m_fAimAssistSlowdown = 0.55f;    // [ property ]
+  float m_fAimAssistMagnetism = 35.0f;   // [ property ]
+  float m_fAimAssistRange = 35.0f;       // [ property ]
+  float m_fAimAssistConeDegrees = 8.0f;  // [ property ]
+
+  struct AimAssistResult
+  {
+    float m_fSlowdownScale = 1.0f;
+    float m_fYawPullRadians = 0.0f;
+    bool m_bTargetInCone = false;
+  };
+
+  /// \brief Pure aim-assist solver: computes look sensitivity scale and yaw pull toward a hostile target.
+  static AimAssistResult ComputeAimAssist(const plVec3& vViewPos, const plVec3& vViewForward, const plVec3& vTargetPos,
+    float fRange, float fConeDegrees, float fSlowdown, float fMagnetismDegPerSec, float fStickMagnitude, float fDelta);
+
   plFpsCharacterComponent* GetCharacter() const;
   plFpsWeaponComponent* GetWeapon() const;
   plFpsHealthComponent* GetHealth() const;
@@ -111,11 +166,26 @@ public:
   /// \brief 0 to 1 while holding Use on an interactable with a hold time.
   float GetUseProgress() const { return m_fUseProgress; }
 
+  /// \brief Performs a quick melee strike from the camera. Returns false if on cooldown.
+  bool TriggerQuickMelee(); // [ scriptable ]
+
+  /// \brief Throws a grenade / equipment projectile from the camera with optional cook time already elapsed.
+  bool ThrowEquipment(float fCookedSeconds = 0.0f); // [ scriptable ]
+
+  /// \brief 0 to 1 while cooking a throwable; 0 when not cooking.
+  float GetThrowCookProgress() const;
+
+  bool IsCookingThrow() const { return m_bCookingThrow; }
+
   /// \brief Score in the current match (the game mode keeps it up to date).
   plInt32 m_iScore = 0;
 
   plInt32 m_iKills = 0;
   plInt32 m_iDeaths = 0;
+  plInt32 m_iAssists = 0;
+
+  /// \brief True while the player is holding the Scoreboard action (or Tab when unbound).
+  bool IsScoreboardHeld() const;
 
 private:
   const char* DummyGetter() const { return nullptr; }
@@ -168,7 +238,17 @@ private:
   bool m_bPrevUse = false;
   bool m_bPrevNext = false;
   bool m_bPrevPrevious = false;
+  bool m_bPrevLastWeapon = false;
+  bool m_bPrevQuickMelee = false;
+  bool m_bPrevFireMode = false;
+  bool m_bPrevDropWeapon = false;
+  bool m_bPrevThrow = false;
   plUInt16 m_uiPrevSlots = 0;
+
+  float m_fQuickMeleeTimer = 0.0f;
+  float m_fThrowCooldownTimer = 0.0f;
+  bool m_bCookingThrow = false;
+  float m_fThrowCookTime = 0.0f;
 
   /// The weapon slot action names ("WeaponSlot1" ...), built for m_sSlotActionPrefix.
   plString m_sSlotActionPrefix;
@@ -179,4 +259,5 @@ private:
   plComponentHandle m_hFocused;
   plString m_sPrompt;
   float m_fUseProgress = 0.0f;
+  bool m_bUseReleaseRequired = false;
 };

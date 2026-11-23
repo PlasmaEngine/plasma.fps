@@ -91,7 +91,7 @@ PL_END_DYNAMIC_REFLECTED_TYPE;
 
 PL_BEGIN_STATIC_REFLECTED_ENUM(plFpsGameEventType, 1)
   PL_ENUM_CONSTANTS(plFpsGameEventType::Damaged, plFpsGameEventType::Died, plFpsGameEventType::Revived, plFpsGameEventType::WeaponFired, plFpsGameEventType::ItemPickedUp, plFpsGameEventType::ScoreChanged)
-  PL_ENUM_CONSTANTS(plFpsGameEventType::WaveStarted, plFpsGameEventType::WaveCleared, plFpsGameEventType::MatchEnded, plFpsGameEventType::ModeChanged, plFpsGameEventType::PhaseChanged)
+  PL_ENUM_CONSTANTS(plFpsGameEventType::WaveStarted, plFpsGameEventType::WaveCleared, plFpsGameEventType::MatchEnded, plFpsGameEventType::ModeChanged, plFpsGameEventType::PhaseChanged, plFpsGameEventType::ObjectiveCaptured, plFpsGameEventType::ObjectiveStateChanged)
 PL_END_STATIC_REFLECTED_ENUM;
 
 PL_IMPLEMENT_MESSAGE_TYPE(plMsgFpsGameEvent);

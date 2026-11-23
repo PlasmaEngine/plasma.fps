@@ -75,6 +75,29 @@ public:
   /// How long the character can stay under water before drowning, and the damage per second after that.
   float m_fBreathTime = 15.0f;
   float m_fDrownDamagePerSecond = 15.0f;
+
+  /// Slide cooldown (seconds before another slide can start) and slope acceleration (m/s^2 on a 90 deg slope).
+  float m_fSlideCooldown = 0.5f;
+  float m_fSlideSlopeAccel = 14.0f;
+
+  /// Fall damage: landing speed (m/s) below MinSpeed deals 0; above MaxSpeed deals Max damage (bypasses armor).
+  float m_fFallDamageMinSpeed = 9.0f;
+  float m_fFallDamageMaxSpeed = 22.0f;
+  float m_fFallDamageMax = 100.0f;
+  plString m_sFallDamageType = "Fall";
+
+  /// Optional stamina pool. Zero disables stamina completely.
+  float m_fMaxStamina = 0.0f;
+  float m_fStaminaSprintDrain = 20.0f;
+  float m_fStaminaJumpCost = 15.0f;
+  float m_fStaminaSlideCost = 20.0f;
+  float m_fStaminaRegen = 25.0f;
+  float m_fStaminaRegenDelay = 1.0f;
+
+  /// Tactical camera lean (Q/E): wall clearance sphere cast uses LeanOffset.
+  float m_fLeanMaxAngle = 12.0f;
+  float m_fLeanOffset = 0.35f;
+  float m_fLeanSpeed = 10.0f;
 };
 
 PL_DECLARE_CUSTOM_DATA_RESOURCE(plFpsMovementProfile);

@@ -1,5 +1,9 @@
 #include <FpsPlugin/FpsPCH.h>
 
+#include <CamerasPlugin/Core/CameraDirectorComponent.h>
+#include <CamerasPlugin/Core/CameraMessages.h>
+#include <CamerasPlugin/Core/CameraWorldModule.h>
+
 #include <FpsPlugin/Core/FpsProfiles.h>
 #include <Core/WorldSerializer/WorldReader.h>
 #include <Core/WorldSerializer/WorldWriter.h>
@@ -12,7 +16,11 @@
 #include <FpsPlugin/GameMode/FpsGameMode.h>
 #include <Foundation/Configuration/CVar.h>
 #include <FpsPlugin/Player/FpsPlayerComponent.h>
+#include <FpsPlugin/Character/FpsCharacterAnimationComponent.h>
 #include <GameEngine/Messages/DamageMessage.h>
+#include <JoltPlugin/JoltPluginPCH.h>
+#include <JoltPlugin/Character/JoltDefaultCharacterComponent.h>
+#include <JoltPlugin/Components/JoltRagdollComponent.h>
 
 static plCVarBool cvar_FpsDebugGod("Fps.Debug.God", false, plCVarFlags::Default, "Players take no damage.");
 
@@ -28,7 +36,7 @@ PL_BEGIN_STATIC_REFLECTED_TYPE(plFpsDamageResistance, plNoBase, 1, plRTTIDefault
 }
 PL_END_STATIC_REFLECTED_TYPE;
 
-PL_BEGIN_COMPONENT_TYPE(plFpsHealthComponent, 3, plComponentMode::Static)
+PL_BEGIN_COMPONENT_TYPE(plFpsHealthComponent, 4, plComponentMode::Static)
 {
   PL_BEGIN_PROPERTIES
   {
@@ -45,6 +53,7 @@ PL_BEGIN_COMPONENT_TYPE(plFpsHealthComponent, 3, plComponentMode::Static)
     PL_ARRAY_MEMBER_PROPERTY("Resistances", m_Resistances),
     PL_ACCESSOR_PROPERTY("DeathPrefab", GetDeathPrefabFile, SetDeathPrefabFile)->AddAttributes(new plAssetBrowserAttribute("CompatibleAsset_Prefab", plDependencyFlags::Package), new plGroupAttribute("Death")),
     PL_MEMBER_PROPERTY("DeleteAfterDeath", m_DeleteAfterDeath)->AddAttributes(new plGroupAttribute("Death")),
+    PL_MEMBER_PROPERTY("RagdollOnDeath", m_bRagdollOnDeath)->AddAttributes(new plDefaultValueAttribute(false), new plGroupAttribute("Death")),
     PL_ACCESSOR_PROPERTY("DamagedPrefab", GetDamagedPrefabFile, SetDamagedPrefabFile)->AddAttributes(new plAssetBrowserAttribute("CompatibleAsset_Prefab", plDependencyFlags::Package), new plGroupAttribute("Effects")),
   }
   PL_END_PROPERTIES;
@@ -104,6 +113,7 @@ void plFpsHealthComponent::SerializeComponent(plWorldWriter& inout_stream) const
   s << m_DeleteAfterDeath;
   s << m_hDamagedPrefab;
   s << m_sProfile;
+  s << m_bRagdollOnDeath;
 }
 
 void plFpsHealthComponent::DeserializeComponent(plWorldReader& inout_stream)
@@ -138,6 +148,9 @@ void plFpsHealthComponent::DeserializeComponent(plWorldReader& inout_stream)
 
   if (inout_stream.GetComponentTypeVersion(GetStaticRTTI()) >= 3)
     s >> m_sProfile;
+
+  if (inout_stream.GetComponentTypeVersion(GetStaticRTTI()) >= 4)
+    s >> m_bRagdollOnDeath;
 }
 
 const plFpsDamageTypeResourceHandle& plFpsHealthComponent::GetDamageTypeHandle(plStringView sDamageType) const
@@ -199,6 +212,9 @@ void plFpsHealthComponent::OnSimulationStarted()
 
 float plFpsHealthComponent::Heal(float fHealth, float fArmor)
 {
+  if (!plFpsWorldModule::IsWorldAuthority(GetWorld()))
+    return 0.0f;
+
   if (m_bDead)
     return 0.0f;
 
@@ -225,10 +241,21 @@ void plFpsHealthComponent::Kill()
   Die(plGameObjectHandle(), plFpsHitZone::Body, plStringView());
 }
 
+void plFpsHealthComponent::ApplyReplicatedState(float fHealth, float fArmor, bool bDead)
+{
+  m_fHealth = plMath::Clamp(fHealth, 0.0f, m_fMaxHealth);
+  m_fArmor = plMath::Clamp(fArmor, 0.0f, m_fMaxArmor);
+  m_bDead = bDead;
+}
+
 void plFpsHealthComponent::Revive()
 {
+  if (!plFpsWorldModule::IsWorldAuthority(GetWorld()))
+    return;
+
   m_fHealth = plMath::Min(m_fStartHealth, m_fMaxHealth);
   m_fArmor = plMath::Min(m_fStartArmor, m_fMaxArmor);
+  m_bDeleteQueued = false;
 
   const plTime now = GetWorld()->GetClock().GetAccumulatedTime();
   m_InvulnerableUntil = now + m_SpawnInvulnerability;
@@ -238,6 +265,16 @@ void plFpsHealthComponent::Revive()
     return;
 
   m_bDead = false;
+
+  if (m_bRagdollOnDeath)
+  {
+    if (plJoltDefaultCharacterComponent* pCC = nullptr; GetOwner()->TryGetComponentOfBaseType(pCC))
+      pCC->SetActiveFlag(true);
+    if (plFpsCharacterAnimationComponent* pAnim = plFpsUtils::FindComponentInChildren<plFpsCharacterAnimationComponent>(GetOwner()))
+      pAnim->SetActiveFlag(true);
+    if (plJoltRagdollComponent* pRagdoll = plFpsUtils::FindComponentInChildren<plJoltRagdollComponent>(GetOwner()))
+      pRagdoll->SetActiveFlag(false);
+  }
 
   plMsgFpsRevived msg;
   GetOwner()->SendMessage(msg);
@@ -290,6 +327,13 @@ void plFpsHealthComponent::FillDamageInput(const plMsgFpsDamage& msg, plFpsDamag
   out_input.m_sResistanceSource = "plFpsHealthComponent";
 
   bool bUsesHitZones = true;
+
+  if (msg.m_bBypassArmor)
+  {
+    out_input.m_fArmorAbsorb = 0.0f;
+    out_input.m_fArmorPenetration = 1.0f;
+    bUsesHitZones = false;
+  }
 
   if (!msg.m_sDamageType.IsEmpty())
   {
@@ -400,6 +444,8 @@ void plFpsHealthComponent::TakeHit(const plMsgFpsDamage& msg)
   }
 
   plFpsWorldModule* pModule = GetWorld()->GetOrCreateModule<plFpsWorldModule>();
+  if (pModule != nullptr && !pModule->IsAuthority())
+    return;
 
   const plGameObject* pInstigator = nullptr;
   GetWorld()->TryGetObject(msg.m_hInstigator, pInstigator);
@@ -427,6 +473,9 @@ void plFpsHealthComponent::TakeHit(const plMsgFpsDamage& msg)
   m_LastHitTime = now;
   ++m_uiHitCounter;
 
+  if (pModule != nullptr && pModule->m_OnAuthoritativeDamage.IsValid())
+    pModule->m_OnAuthoritativeDamage(GetOwner()->GetHandle(), msg);
+
   const bool bKilled = m_fHealth <= 0.0f;
 
   // the hurt effect, not for every pellet of a shotgun blast; a kill has the death prefab instead
@@ -434,6 +483,29 @@ void plFpsHealthComponent::TakeHit(const plMsgFpsDamage& msg)
   {
     m_LastDamagedEffect = now;
     plFpsUtils::SpawnEffect(GetWorld(), m_hDamagedPrefab, plTransform(GetOwner()->GetGlobalPosition() + plVec3(0.0f, 0.0f, 1.2f)), GetOwner());
+  }
+
+  // camera hit shake on player damage, scaled by accessibility screen shake
+  if (const float fTotalTaken = res.m_fHealthDamage + res.m_fArmorDamage; fTotalTaken > 0.0f)
+  {
+    const plFpsPlayerComponent* pPlayer = nullptr;
+    if (GetOwner()->TryGetComponentOfBaseType(pPlayer))
+    {
+      const float fShakeScale = plFpsWorldModule::GetAccessibilityScreenShakeScale();
+      if (fShakeScale > 0.0f)
+      {
+        if (plCameraWorldModule* pCamMod = GetWorld()->GetModule<plCameraWorldModule>())
+        {
+          if (plCameraDirectorComponent* pDirector = pCamMod->FindDirector(pPlayer->m_uiPlayerIndex))
+          {
+            plMsgCameraImpulse shake;
+            shake.m_Type = plCameraImpulseType::Shake;
+            shake.m_fStrength = plMath::Clamp((fTotalTaken / plMath::Max(1.0f, m_fMaxHealth)) * 0.9f, 0.08f, 0.7f) * fShakeScale;
+            pDirector->GetOwner()->SendMessage(shake);
+          }
+        }
+      }
+    }
   }
 
   if (bTrace)
@@ -480,6 +552,10 @@ void plFpsHealthComponent::TakeHit(const plMsgFpsDamage& msg)
     pModule->RaiseEvent(e);
   }
 
+  m_vLastHitPosition = msg.m_vGlobalPosition;
+  m_vLastHitDirection = msg.m_vImpactDirection;
+  m_fLastHitImpulse = msg.m_fImpulse;
+
   if (bKilled)
   {
     Die(msg.m_hInstigator, input.m_Zone, msg.m_sSourceName);
@@ -510,6 +586,21 @@ void plFpsHealthComponent::Die(plGameObjectHandle hInstigator, plFpsHitZone::Enu
   e.m_vPosition = GetOwner()->GetGlobalPosition();
   GetWorld()->GetOrCreateModule<plFpsWorldModule>()->RaiseEvent(e);
 
+  if (m_bRagdollOnDeath)
+  {
+    if (plJoltDefaultCharacterComponent* pCC = nullptr; GetOwner()->TryGetComponentOfBaseType(pCC))
+      pCC->SetActiveFlag(false);
+    if (plFpsCharacterAnimationComponent* pAnim = plFpsUtils::FindComponentInChildren<plFpsCharacterAnimationComponent>(GetOwner()))
+      pAnim->SetActiveFlag(false);
+    if (plJoltRagdollComponent* pRagdoll = plFpsUtils::FindComponentInChildren<plJoltRagdollComponent>(GetOwner()))
+    {
+      pRagdoll->SetStartMode(plJoltRagdollStartMode::WithCurrentMeshPose);
+      if (m_fLastHitImpulse > 0.0f && !m_vLastHitDirection.IsZero(0.001f))
+        pRagdoll->SetInitialImpulse(m_vLastHitPosition, m_vLastHitDirection.GetNormalized() * m_fLastHitImpulse);
+      pRagdoll->SetActiveFlag(true);
+    }
+  }
+
   if (m_hDeathPrefab.IsValid())
   {
     plPrefabInstantiationOptions options;
@@ -524,10 +615,10 @@ void plFpsHealthComponent::Update()
 
   if (m_bDead)
   {
-    if (m_DeleteAfterDeath.IsPositive() && now - m_DeathTime >= m_DeleteAfterDeath)
+    if (!m_bDeleteQueued && m_DeleteAfterDeath.IsPositive() && now - m_DeathTime >= m_DeleteAfterDeath)
     {
+      m_bDeleteQueued = true;
       GetWorld()->DeleteObjectDelayed(GetOwner()->GetHandle());
-      m_DeleteAfterDeath = plTime::MakeZero();
     }
 
     return;

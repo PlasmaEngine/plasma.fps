@@ -55,7 +55,11 @@ public:
   plString m_sMissingItemPrompt = "Locked"; // [ property ]
 
   bool IsUsable() const { return m_bEnabled && !(m_bSingleUse && m_bUsed); } // [ scriptable ]
+
   void SetEnabled(bool bEnabled) { m_bEnabled = bEnabled; }                 // [ scriptable ]
+
+  /// \brief Whether someone has used it since the simulation started (Interact objectives read it).
+  bool WasUsed() const { return m_bUsed; }
 
   /// \brief Uses it on behalf of \a hUser. Returns false when it is not usable or the user lacks the required item.
   bool Use(plGameObjectHandle hUser);

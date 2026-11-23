@@ -42,6 +42,9 @@ struct PL_FPS_DLL plMsgFpsDamage : public plEventMessage
 
   /// Shown in the kill feed, e.g. the weapon's display name.
   plString m_sSourceName;
+
+  /// Environmental damage (drowning, fall damage) bypasses armour and hit zones even without a damage type asset.
+  bool m_bBypassArmor = false;
 };
 
 /// \brief Raised by plFpsHealthComponent on its own object after damage was taken (also when it killed).
@@ -125,6 +128,8 @@ struct PL_FPS_DLL plFpsGameEventType
     MatchEnded,
     ModeChanged,
     PhaseChanged,
+    ObjectiveCaptured,
+    ObjectiveStateChanged,
 
     Default = Damaged
   };

@@ -1,0 +1,71 @@
+HeaderV2
+{
+o
+{
+	Uuid %id{u4{12887842554042028952,6177550621818119840}}
+	s %t{"plAssetDocumentInfo"}
+	u3 %v{2}
+	s %n{"Header"}
+	p
+	{
+		s %AssetType{"FpsGameMode"}
+		VarArray %Dependencies{}
+		Uuid %DocumentID{u4{12887842554042028952,6177550621818119840}}
+		u4 %Hash{906333802952303101}
+		VarArray %MetaInfo{}
+		VarArray %Outputs{}
+		VarArray %PackageDeps{}
+		VarArray %References{}
+	}
+}
+}
+Objects
+{
+o
+{
+	Uuid %id{u4{14804141702035752641,13253938082057619545}}
+	s %t{"plFpsGameModeData"}
+	u3 %v{1}
+	p
+	{
+		s %BasedOn{""}
+		s %Description{"Capture and hold control zones to reach the score limit."}
+		s %DisplayName{"Domination"}
+		Uuid %Mode{u4{17035550072491013009,11030685386700741537}}
+		VarArray %OverriddenProperties{}
+	}
+}
+o
+{
+	Uuid %id{u4{17035550072491013009,11030685386700741537}}
+	s %t{"plFpsDominationMode"}
+	u3 %v{1}
+	p
+	{
+		b %SpawnPlayers{1}
+		s %SpawnSelection{"plFpsSpawnSelection::FarthestFromEnemy"}
+		Time %RespawnDelay{d{0x0000000000000840}}
+		Time %TimeLimit{d{0x0000000000C08240}}
+		Time %Warmup{d{0x0000000000001440}}
+		u3 %ScoreLimit{150}
+		f %PointsPerZonePerSecond{0x0000803F}
+	}
+}
+o
+{
+	Uuid %id{u4{18096612296587978288,6449934965513159559}}
+	s %t{"plDocumentRoot"}
+	u3 %v{1}
+	s %n{"ObjectTree"}
+	p
+	{
+		VarArray %Children
+		{
+			Uuid{u4{14804141702035752641,13253938082057619545}}
+		}
+	}
+}
+}
+Types
+{
+}

@@ -1,6 +1,9 @@
 #include <FpsPlugin/FpsPCH.h>
 
+#include <Core/Interfaces/PhysicsWorldModule.h>
 #include <Core/Messages/CommonMessages.h>
+#include <FpsPlugin/Character/FpsCharacterComponent.h>
+#include <FpsPlugin/Core/FpsWorldModule.h>
 #include <Core/WorldSerializer/WorldReader.h>
 #include <Core/WorldSerializer/WorldWriter.h>
 #include <FpsPlugin/Player/FpsPlayerComponent.h>
@@ -8,7 +11,7 @@
 #include <FpsPlugin/Weapons/FpsWeaponComponent.h>
 
 // clang-format off
-PL_BEGIN_COMPONENT_TYPE(plFpsViewmodelComponent, 2, plComponentMode::Dynamic)
+PL_BEGIN_COMPONENT_TYPE(plFpsViewmodelComponent, 3, plComponentMode::Dynamic)
 {
   PL_BEGIN_PROPERTIES
   {
@@ -19,6 +22,12 @@ PL_BEGIN_COMPONENT_TYPE(plFpsViewmodelComponent, 2, plComponentMode::Dynamic)
     PL_MEMBER_PROPERTY("LoweredPitch", m_LoweredPitch)->AddAttributes(new plDefaultValueAttribute(plAngle::MakeFromDegree(25.0f))),
     PL_MEMBER_PROPERTY("LoweredYaw", m_LoweredYaw)->AddAttributes(new plDefaultValueAttribute(plAngle::MakeFromDegree(20.0f))),
     PL_MEMBER_PROPERTY("ReloadRoll", m_ReloadRoll)->AddAttributes(new plDefaultValueAttribute(plAngle::MakeFromDegree(32.0f))),
+    PL_MEMBER_PROPERTY("WallCheckDistance", m_fWallCheckDistance)->AddAttributes(new plDefaultValueAttribute(0.65f), new plClampValueAttribute(0.0f, 3.0f)),
+    PL_MEMBER_PROPERTY("WallRetractMax", m_fWallRetractMax)->AddAttributes(new plDefaultValueAttribute(0.25f), new plClampValueAttribute(0.0f, 1.0f)),
+    PL_MEMBER_PROPERTY("WallCheckLayer", m_uiWallCheckLayer)->AddAttributes(new plDynamicEnumAttribute("PhysicsCollisionLayer")),
+    PL_MEMBER_PROPERTY("StrafeRoll", m_StrafeRoll)->AddAttributes(new plDefaultValueAttribute(plAngle::MakeFromDegree(2.5f))),
+    PL_MEMBER_PROPERTY("CrouchCant", m_CrouchCant)->AddAttributes(new plDefaultValueAttribute(plAngle::MakeFromDegree(6.0f))),
+    PL_MEMBER_PROPERTY("JumpLandSpring", m_fJumpLandSpring)->AddAttributes(new plDefaultValueAttribute(0.04f), new plClampValueAttribute(0.0f, 0.3f)),
   }
   PL_END_PROPERTIES;
   PL_BEGIN_ATTRIBUTES
@@ -90,6 +99,30 @@ plFpsViewmodelComponent::ReloadPose plFpsViewmodelComponent::ComputeReloadPose(f
   return pose;
 }
 
+void plFpsViewmodelComponent::TriggerMeleeSwing(float fDuration)
+{
+  m_fMeleeDuration = plMath::Max(0.1f, fDuration);
+  m_fMeleeTime = 0.0f;
+  SendToViewmodel("Melee");
+}
+
+plFpsViewmodelComponent::MeleePose plFpsViewmodelComponent::ComputeMeleePose(float fProgress)
+{
+  MeleePose pose;
+  const float t = plMath::Saturate(fProgress);
+  const float fWindup = Pulse(t, 0.0f, 0.28f);
+  const float fSlash = Pulse(t, 0.18f, 0.72f);
+  const float fFollow = Smooth(t, 0.22f, 0.55f) * (1.0f - Smooth(t, 0.65f, 1.0f));
+
+  pose.m_vOffset.x = -0.05f * fWindup + 0.18f * fSlash;
+  pose.m_vOffset.y = 0.06f * fWindup - 0.14f * fFollow;
+  pose.m_vOffset.z = 0.04f * fWindup - 0.08f * fFollow;
+  pose.m_Pitch = plAngle::MakeFromDegree(-18.0f * fWindup + 34.0f * fSlash);
+  pose.m_Yaw = plAngle::MakeFromDegree(16.0f * fWindup - 42.0f * fFollow);
+  pose.m_Roll = plAngle::MakeFromDegree(-14.0f * fWindup + 38.0f * fFollow);
+  return pose;
+}
+
 plFpsViewmodelComponent::plFpsViewmodelComponent() = default;
 plFpsViewmodelComponent::~plFpsViewmodelComponent() = default;
 
@@ -105,6 +138,12 @@ void plFpsViewmodelComponent::SerializeComponent(plWorldWriter& inout_stream) co
   s << m_LoweredPitch;
   s << m_LoweredYaw;
   s << m_ReloadRoll;
+  s << m_fWallCheckDistance;
+  s << m_fWallRetractMax;
+  s << m_uiWallCheckLayer;
+  s << m_StrafeRoll;
+  s << m_CrouchCant;
+  s << m_fJumpLandSpring;
 }
 
 void plFpsViewmodelComponent::DeserializeComponent(plWorldReader& inout_stream)
@@ -119,8 +158,18 @@ void plFpsViewmodelComponent::DeserializeComponent(plWorldReader& inout_stream)
   s >> m_LoweredPitch;
   s >> m_LoweredYaw;
 
-  if (inout_stream.GetComponentTypeVersion(GetStaticRTTI()) >= 2)
+  const plTypeVersion uiVersion = inout_stream.GetComponentTypeVersion(GetStaticRTTI());
+  if (uiVersion >= 2)
     s >> m_ReloadRoll;
+  if (uiVersion >= 3)
+  {
+    s >> m_fWallCheckDistance;
+    s >> m_fWallRetractMax;
+    s >> m_uiWallCheckLayer;
+    s >> m_StrafeRoll;
+    s >> m_CrouchCant;
+    s >> m_fJumpLandSpring;
+  }
 }
 
 void plFpsViewmodelComponent::OnSimulationStarted()
@@ -248,7 +297,11 @@ void plFpsViewmodelComponent::Update()
     if (pWeapon->GetShotCounter() != m_uiLastShotCounter)
     {
       m_uiLastShotCounter = pWeapon->GetShotCounter();
-      m_fKickVelocity += 18.0f;
+      const bool bIsMelee = pData != nullptr && pData->m_pFireMode != nullptr && pData->m_pFireMode->IsInstanceOf<plFpsMeleeFireMode>();
+      if (bIsMelee)
+        TriggerMeleeSwing(0.32f);
+      else
+        m_fKickVelocity += 18.0f;
       SendToViewmodel("Fire");
     }
 

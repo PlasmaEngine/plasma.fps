@@ -8,6 +8,9 @@
 #include <FpsPlugin/FpsDLL.h>
 #include <FpsPlugin/GameMode/FpsPlaylist.h>
 #include <FpsPlugin/Menu/FpsMenuFlow.h>
+#include <FpsPlugin/Menu/FpsMenuNavigation.h>
+#include <FpsPlugin/Menu/FpsRebindController.h>
+#include <FpsPlugin/Menu/FpsSettingsController.h>
 #include <FpsPlugin/Menu/FpsSettingsModel.h>
 
 struct plMsgUiEvent;
@@ -145,188 +148,64 @@ public:
   /// \brief "MoveForward" reads "Move forward", "Weapon1" reads "Weapon 1".
   static plString MakeDisplayName(plStringView sActionName);
 
+  const plFpsMenuNavigation& GetNavigation() const { return m_Nav; }
+  const plFpsSettingsController& GetSettingsController() const { return m_Settings; }
+  const plFpsRebindController& GetRebindController() const { return m_Rebind; }
+
 protected:
   void Update();
   void OnMsgUiEvent(plMsgUiEvent& ref_msg);
   void OnGameEvent(const plFpsGameEvent& e);
 
 private:
-  struct BindRow
-  {
-    plString m_sGuid;
-    plString m_sLabel;
-    plString m_sKey;
-    plString m_sPad;
-    bool m_bKeyEditable = false;
-    bool m_bPadEditable = false;
-  };
+  friend class plFpsMenuNavigation;
+  friend class plFpsSettingsController;
+  friend class plFpsRebindController;
 
   plUiCanvasComponent* GetCanvas();
   plGameState* GetGameState() const;
 
   void HandleEvent(plStringView sEvent, plInt32 iItemIndex);
-  void GoBack();
-  /// \brief Goes from the settings screen back to where it was opened from.
-  void LeaveSettingsScreen();
-  /// \brief On the pause canvas: asks the engine's pause menu for something ("Pause_Resume", "Pause_Cancel").
   void RequestOfPauseMenu(const char* szEntry);
   void SelectMode(plInt32 iMode, bool bStartIfSelected);
   void StartSelectedMode();
   void LoadScene(plStringView sScene);
-  /// \brief Publishes the name a loading screen shows (Menu_LoadingTitle), in capitals as menu headlines are set.
   void SetLoadingTitle(plStringView sLevelName);
-
-  // settings
-  bool IsSettingsOpen() const;
-  void EnterSettings();
-  void LeaveSettings();
-  void SetTab(plStringView sTab);
-  void RefreshContext();
-  plVariantDictionary& ValuesOf(const plFpsSettingRow& row);
-  void StepRow(const plFpsSettingRow& row, plInt32 iDirection);
-  void RowChanged(const plFpsSettingRow& row);
-  void ApplyDraft();
-  /// \brief Whether applied settings are saved for the player. Not in the editor's play mode, which runs a game
-  /// without its settings folder: there they hold for the session.
-  bool CanSaveSettings() const;
-  /// \brief The settings the screen starts from and compares against: the saved ones, or where nothing is saved the
-  /// ones in effect.
-  plVariantDictionary GetAppliedSettings() const;
-  void DiscardDraft();
-  void ResetPage();
-  void UpdateSettings();
-  void UpdateApplyState();
-  bool IsDraftDirty() const;
-
-  // bindings
-  void RefreshBindings();
-  void BeginRebind(plInt32 iRow, bool bPad);
-  void CancelRebind();
-  void UpdateRebind();
-
-  /// \brief Puts the document of the open screen (or settings page) on the canvas.
-  void UpdateDocument();
-  /// \brief The document for a screen name, or an empty string.
   plStringView FindDocument(plStringView sScreen) const;
-  void PublishDebugStats();
-
-  void UpdateInput();
-  void UpdateFocus();
-  /// \brief Asks for the focus to go to the default element of what is on screen now.
-  void WantFocus();
-  /// \brief Whether a dialog is over the screen: one of this menu's, or the pause menu's question before it exits.
-  bool IsDialogOpen() const;
-  /// \brief False for elements that are for the pointer only and, under a dialog, for everything outside it.
-  bool CanHaveFocus(const plUiCanvasComponent& canvas, const plVec2& vViewport, plStringView sElement) const;
-  /// \brief Focuses the default element of what is on top. Returns its name, or an empty view when there is none yet.
-  plStringView FocusDefault(plUiCanvasComponent& ref_canvas, const plVec2& vViewport);
   void UpdateResult();
-  void UpdateCursor();
-  /// \brief Takes the key that opens the engine's pause menu away while this menu is open, and gives it back.
-  void TakePauseKey(bool bTake);
-  /// \brief On the pause canvas: sees to it that what the pause document's buttons ask for reaches the engine's
-  /// pause menu.
-  void ForwardPauseRequests();
   void Toast(plStringView sText);
+  void PlaySound(const plPrefabResourceHandle& hPrefab);
 
   void PublishFlow();
   void PublishModes();
-  void PublishSettings();
-  void PublishBindings();
   void PublishMatch();
 
-  void PlaySound(const plPrefabResourceHandle& hPrefab);
+  plDynamicArray<plString> GetSelectedDifficulties() const;
+  plString GetShownDifficulty(const plDynamicArray<plString>& names) const;
 
   plFpsMenuFlow m_Flow;
+  plFpsMenuNavigation m_Nav;
+  plFpsSettingsController m_Settings;
+  plFpsRebindController m_Rebind;
+
   plSharedPtr<plBlackboard> m_pBoard;
   plComponentHandle m_hCanvas;
   bool m_bBoardRegistered = false;
   bool m_bHosted = false;
   bool m_bSubscribed = false;
   bool m_bCountedOpen = false;
-  bool m_bInputRegistered = false;
-  bool m_bPauseKeyTaken = false;
-
-  /// The screen name whose document is on the canvas now, and the document the canvas had before this menu took over
-  /// (the engine's pause document on a hosted menu).
-  plString m_sShownDocument;
-  plString m_sOriginalDocument;
-  bool m_bOriginalDocumentKnown = false;
-  bool m_bDocumentSet = false;
-
-  /// Scripted tests (cvar Fps.Debug.IgnoreDevices): the canvas takes its input from this component, not the devices.
-  bool m_bScripted = false;
-  bool m_bScriptedAccept = false;
-  plInt32 m_iScriptedTab = 0;
 
   plUInt32 m_uiPublishedRevision = plInvalidIndex;
   plInt32 m_iMode = 0;
   bool m_bModesFromPlaylist = false;
 
-  /// The difficulty names of the selected entry's mode, and the one to show.
-  plDynamicArray<plString> GetSelectedDifficulties() const;
-  plString GetShownDifficulty(const plDynamicArray<plString>& names) const;
   mutable plString m_sDifficultyModeCache;
   mutable plDynamicArray<plString> m_DifficultyCache;
   mutable plString m_sDifficultyDefaultCache;
-  /// A page or dialog that just came up wants the focus: on m_sReturnFocus when the player is back where they came
-  /// from, else on its default element. Its document may take a moment to load, so the component keeps asking for a
-  /// few seconds from m_FocusRequested.
-  bool m_bWantFocus = false;
-  plTime m_FocusRequested;
-  plString m_sReturnFocus;
-  /// The element the first place of this menu starts on instead of its default (see LeaveSettingsScreen).
-  plString m_sStartFocus;
-  /// The element that has the focus and may have it. The focus goes back there when the canvas moves it to something
-  /// that may not (out of a dialog, onto a key hint) or drops it.
-  plString m_sKeptFocus;
-  /// What m_sKeptFocus was in every place (a screen, a settings page, a page of the pause menu) the player has been.
-  plMap<plString, plString> m_PlaceFocus;
-  plString m_sFocusPlace;
-  bool m_bFocusDialog = false;
-  plUInt32 m_uiFocusDepth = 0;
-  /// The hovered element the focus was last moved to. The focus follows the pointer once per element.
-  plString m_sHoverFollowed;
 
-  // settings
-  plString m_sTab = "Controls";
-  bool m_bSettingsOpen = false;
-  plFpsSettingsContext m_Context;
-  plVariantDictionary m_Draft;
-  plVariantDictionary m_Confirmed;
-  plVariantDictionary m_Controls;
-  plUInt64 m_uiTransaction = 0;
-  bool m_bAwaitingKeep = false;
-  /// The player chose Apply when asked on the way out of the settings: they are left once that is done.
-  bool m_bLeaveAfterApply = false;
-  plString m_sState;
-  plTime m_LastContextRefresh;
-  plString m_sFocusRow;
-  plString m_sLastActive;
-  /// The row whose slider is off its resting position: it has stepped, and steps again only after it is back.
-  plString m_sStepHeld;
-  /// The slider position last written to the board for every row of plFpsSettingsModel::GetRows.
-  plDynamicArray<float> m_PublishedPositions;
-  plUInt32 m_uiCalibrationStep = 0;
-
-  // bindings
-  plDynamicArray<BindRow> m_Binds;
-  plInt32 m_iListenRow = -1;
-  bool m_bListenPad = false;
-  /// While a key is being bound the canvas takes no menu input; it gets it back at m_InjectionEnd.
-  bool m_bInjecting = false;
-  plTime m_InjectionEnd;
-
-  // result
   bool m_bMatchEnded = false;
   bool m_bMatchWon = false;
   bool m_bResultShown = false;
   plTime m_MatchEndTime;
-
-  // cursor
-  bool m_bCursorTaken = false;
-  bool m_bCursorWasVisible = true;
-  plInt32 m_iCursorClip = 0;
-
   plTime m_ToastUntil;
 };

@@ -86,6 +86,9 @@ public:
   /// Deletes the object this long after death. Zero keeps it (players, which are respawned).
   plTime m_DeleteAfterDeath; // [ property ]
 
+  /// When true, death disables the character capsule & animation and activates any Jolt ragdoll on this actor with the lethal hit impulse.
+  bool m_bRagdollOnDeath = false; // [ property ]
+
   /// Spawned at chest height when a hit deals damage and does not kill (a grunt of pain, blood).
   plPrefabResourceHandle m_hDamagedPrefab;
 
@@ -116,6 +119,9 @@ public:
   void Kill(); // [ scriptable ]
 
   /// \brief Back to Start Health and Start Armor, alive. Respawning players use this.
+  /// \brief Applies authoritative replicated state directly on non-authoritative clients.
+  void ApplyReplicatedState(float fHealth, float fArmor, bool bDead);
+
   void Revive(); // [ scriptable ]
 
   /// \brief Fills the armour, zone and resistance part of a damage calculation for this character.
@@ -154,4 +160,8 @@ protected:
   plUInt32 m_uiHitCounter = 0;
   plTime m_InvulnerableUntil;
   plTime m_DeathTime;
+  bool m_bDeleteQueued = false;
+  plVec3 m_vLastHitPosition = plVec3::MakeZero();
+  plVec3 m_vLastHitDirection = plVec3::MakeZero();
+  float m_fLastHitImpulse = 0.0f;
 };

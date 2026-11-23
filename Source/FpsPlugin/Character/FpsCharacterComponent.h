@@ -111,6 +111,18 @@ public:
   void SetLandPrefabFile(plStringView sFile) { m_hLandPrefab = plFpsUtils::LoadEffectPrefab(sFile); }         // [ property ]
   plStringView GetLandPrefabFile() const { return plFpsUtils::GetResourceId(m_hLandPrefab); }                   // [ property ]
 
+  /// rief Optional stamina accessors (returns 1.0 when MaxStamina == 0).
+  float GetStamina() const { return m_fStamina; }
+  float GetMaxStamina() const { return m_Profile.m_fMaxStamina; }
+  float GetStaminaFraction() const { return m_Profile.m_fMaxStamina > 0.0f ? plMath::Saturate(m_fStamina / m_Profile.m_fMaxStamina) : 1.0f; }
+
+  /// rief Tactical lean input (-1 left, 0 upright, +1 right) and current smoothed wall-cleared lean amount.
+  void SetLeanInput(float fLean) { m_fLeanInput = plMath::Clamp(fLean, -1.0f, 1.0f); }
+  float GetLeanAmount() const { return m_fLeanAmount; }
+
+  /// rief Remaining slide cooldown in seconds.
+  float GetSlideCooldownRemaining() const { return m_fSlideCooldownRemaining; }
+
 private:
   void ApplyProfile();
   void SetState(plFpsMovementState::Enum state);
@@ -123,6 +135,8 @@ private:
   bool UpdateSwim(float fFootDepth, const plVec3& vFlow);
   void UpdateBreath(float fDelta);
   bool TryStartSlide();
+  void SpawnMovementEffect(plStringView sSurfaceInteraction, const plPrefabResourceHandle& hFallback, const plVec3& vFootPosition);
+  void UpdateLean(float fDelta);
   void DrawDebug() const;
 
   plFpsMovementProfileResourceHandle m_hProfile;
@@ -146,6 +160,13 @@ private:
   plVec3 m_vSlideDirection = plVec3::MakeZero();
   float m_fSlideSpeed = 0.0f;
   float m_fSlideTime = 0.0f;
+  float m_fSlideCooldownRemaining = 0.0f;
+
+  // stamina & lean
+  float m_fStamina = 0.0f;
+  float m_fStaminaRegenTimer = 0.0f;
+  float m_fLeanInput = 0.0f;
+  float m_fLeanAmount = 0.0f;
 
   // ladder
   plComponentHandle m_hLadder;

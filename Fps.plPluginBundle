@@ -12,7 +12,7 @@ PluginInfo
 	string %EditorEnginePlugins{"plEnginePluginFps"}
 	string %RuntimePlugins{"plFpsPlugin"}
 	string %PackageDependencies{}
-	string %RequiredPlugins{"Jolt", "Cameras"}
+	string %RequiredPlugins{"Jolt", "Cameras", "AI", "GameUi", "Particles"}
 	string %ExclusiveFeatures{}
 	string %EnabledInTemplates{}
 	string %PlasmaBuildTargetName{"FpsPlugin"}

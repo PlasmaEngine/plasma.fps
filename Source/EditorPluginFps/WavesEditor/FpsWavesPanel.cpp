@@ -524,6 +524,20 @@ void plFpsWavesView::ReadModel()
         {
           wave.m_sEnemyPrefab = pWave->GetTypeAccessor().GetValue("EnemyPrefab").ConvertTo<plString>();
           wave.m_uiCount = pWave->GetTypeAccessor().GetValue("Count").ConvertTo<plUInt32>();
+          const plInt32 iGroups = pWave->GetTypeAccessor().GetCount("Groups");
+          for (plInt32 g = 0; g < iGroups; ++g)
+          {
+            const plDocumentObject* pGroup = m_pDocument->GetObjectManager()->GetObject(pWave->GetTypeAccessor().GetValue("Groups", g).ConvertTo<plUuid>());
+            if (pGroup != nullptr)
+            {
+              plFpsWaveGroup& grp = wave.m_Groups.ExpandAndGetRef();
+              grp.m_sEnemyPrefab = pGroup->GetTypeAccessor().GetValue("EnemyPrefab").ConvertTo<plString>();
+              grp.m_uiCount = pGroup->GetTypeAccessor().GetValue("Count").ConvertTo<plUInt32>();
+              grp.m_SpawnDelay = pGroup->GetTypeAccessor().GetValue("SpawnDelay").ConvertTo<plTime>();
+              grp.m_uiMaxConcurrent = pGroup->GetTypeAccessor().GetValue("MaxConcurrent").ConvertTo<plUInt32>();
+              grp.m_bBoss = pGroup->GetTypeAccessor().GetValue("Boss").ConvertTo<bool>();
+            }
+          }
         }
       }
     }
@@ -1743,9 +1757,39 @@ void plFpsWavesView::PublishMap()
         break;
     }
 
-    // the facing
+    // the facing + sightline danger cone for player spawns (Phase 5B)
     plVec2 vDir(point.m_vForward.x, -point.m_vForward.y);
     vDir.NormalizeIfNotZero(plVec2(1, 0)).IgnoreResult();
+    if (plFpsSpawnCheck::AllowsPlayers(point.m_Use))
+    {
+      const float fConeDist = 18.0f * m_fMapScale;
+      const float fHalfAngle = plAngle::MakeFromDegree(30.0f).GetRadian();
+      const float c = plMath::Cos(plAngle::MakeFromRadian(fHalfAngle));
+      const float sn = plMath::Sin(plAngle::MakeFromRadian(fHalfAngle));
+      const plVec2 vLeft(vDir.x * c - vDir.y * sn, vDir.x * sn + vDir.y * c);
+      const plVec2 vRight(vDir.x * c + vDir.y * sn, -vDir.x * sn + vDir.y * c);
+      const plVec2 wedge[] = {p, p + vLeft * fConeDist, p + vRight * fConeDist};
+      w.Triangles(plMakeArrayPtr(wedge), plFpsPanelUi::WithAlpha(plFpsPanelUi::Hold(), 28));
+      w.Line(p, p + vLeft * fConeDist, plFpsPanelUi::WithAlpha(plFpsPanelUi::Hold(), 90), 1.0f);
+      w.Line(p, p + vRight * fConeDist, plFpsPanelUi::WithAlpha(plFpsPanelUi::Hold(), 90), 1.0f);
+
+      // Highlight enemy spawn points inside this player spawn's sightline cone or within 12 m
+      for (const SpawnPoint& enemySp : m_SpawnPoints)
+      {
+        if (enemySp.m_Use != plFpsSpawnUse::Enemies)
+          continue;
+        const plVec3 vDelta3 = enemySp.m_vPosition - point.m_vPosition;
+        const float fDist = vDelta3.GetLength();
+        plVec2 vToEnemy(vDelta3.x, -vDelta3.y);
+        const bool bInCone = fDist > 0.01f && fDist < 18.0f && (vToEnemy.GetNormalized().Dot(vDir) >= c);
+        if (fDist < 12.0f || bInCone)
+        {
+          const plVec2 ep = WorldToMap(enemySp.m_vPosition) - vOrigin;
+          w.Line(p, ep, plFpsPanelUi::WithAlpha(plFpsPanelUi::Bad(), 150), 1.0f, 4.0f, 3.0f);
+          w.Circle(ep, 15.0f * k, plColorGammaUB(0, 0, 0, 0), plFpsPanelUi::Bad(), 1.5f);
+        }
+      }
+    }
     w.Line(p, p + vDir * 22.0f * k, color, 2.0f);
 
     w.Text(plRectFloat(p.x - 70, p.y + 19 * k, 140, 15), point.m_sName, Muted(), MinFontSize + 1, plUiTextHAlign::Center);
@@ -1910,8 +1954,15 @@ void plFpsWavesView::PublishTimeline()
     const float y = fTop + i * fRowH;
     const plFpsWaveTimeline::Wave& wave = tl.m_Waves[i];
 
-    s.SetFormat("W{}  {} x{}", i + 1, GetAssetName(m_Settings.m_Waves[i].m_sEnemyPrefab), m_Settings.m_Waves[i].m_uiCount);
-    w.Text(plRectFloat(8, y + 3, L - 12, fRowH - 6), s, Muted(), MinFontSize + 1);
+    const plFpsWave& waveDef = m_Settings.m_Waves[i];
+    bool bHasBoss = false;
+    for (const plFpsWaveGroup& g : waveDef.m_Groups)
+      bHasBoss = bHasBoss || g.m_bBoss;
+    if (!waveDef.m_Groups.IsEmpty())
+      s.SetFormat("W{}  {} sq \xC2\xB7 x{}{}", i + 1, waveDef.m_Groups.GetCount(), waveDef.GetTotalCount(), bHasBoss ? " [BOSS]" : "");
+    else
+      s.SetFormat("W{}  {} x{}", i + 1, GetAssetName(waveDef.m_sEnemyPrefab), waveDef.m_uiCount);
+    w.Text(plRectFloat(8, y + 3, L - 12, fRowH - 6), s, bHasBoss ? plFpsPanelUi::Hold() : Muted(), MinFontSize + 1);
 
     // the countdown before the wave
     if (wave.m_fDelayStart >= 0.0)

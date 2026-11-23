@@ -54,9 +54,13 @@ public:
   /// Items at the start.
   plDynamicArray<plFpsItemAmount> m_StartItems; // [ property ]
 
+  /// Maximum weapons carried simultaneously. Zero = unlimited. Picking up a weapon when full drops the active one.
+  plUInt8 m_uiMaxWeapons = 0; // [ property ]
+
   /// \brief Adds a weapon. Owning it already gives a magazine of its ammo instead. Returns true if anything was added.
   bool GiveWeapon(plStringView sWeaponData, plInt32 iMagazine = -1); // [ scriptable ]
   bool HasWeapon(plStringView sWeaponData) const;                   // [ scriptable ]
+  bool HasWeaponHandle(const plFpsWeaponDataResourceHandle& hData) const;
 
   /// \brief Removes everything: weapons, ammo and items.
   void Clear(); // [ scriptable ]
@@ -82,13 +86,22 @@ public:
   /// \brief Back to the weapon selected before the current one.
   void LastWeapon(); // [ scriptable ]
 
+  /// \brief Drops the currently equipped weapon into the world as a pickup preserving its magazine ammo.
+  bool DropCurrentWeapon(); // [ scriptable ]
+
+  /// \brief Drops the weapon at \a iIndex into the world as a pickup preserving its magazine ammo.
+  bool DropWeapon(plInt32 iIndex); // [ scriptable ]
+
   plUInt32 GetAmmo(plStringView sAmmoType) const; // [ scriptable ]
 
   /// \brief Adds ammo, capped at the largest Max Reserve of the carried weapons using it. Returns what was added.
   plUInt32 GiveAmmo(plStringView sAmmoType, plUInt32 uiAmount); // [ scriptable ]
 
   /// \brief Removes up to \a uiAmount. Returns what was removed.
-  plUInt32 TakeAmmo(plStringView sAmmoType, plUInt32 uiAmount); // [ scriptable ]
+  plUInt32 TakeAmmo(plStringView sAmmoType, plUInt32 uiAmount);
+
+  /// \brief Sets ammo reserve directly from authoritative network replication.
+  void ApplyReplicatedAmmo(plStringView sAmmoType, plUInt32 uiAmount); // [ scriptable ]
 
   plUInt32 GetItemCount(plStringView sItem) const;           // [ scriptable ]
   void GiveItem(plStringView sItem, plUInt32 uiCount);       // [ scriptable ]
@@ -113,6 +126,6 @@ private:
   plDynamicArray<Weapon> m_Weapons;
   plInt32 m_iCurrent = -1;
   plInt32 m_iPrevious = -1;
-  plHashTable<plString, plUInt32> m_Ammo;
-  plHashTable<plString, plUInt32> m_Items;
+  plHashTable<plHashedString, plUInt32> m_Ammo;
+  plHashTable<plHashedString, plUInt32> m_Items;
 };

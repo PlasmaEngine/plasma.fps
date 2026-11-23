@@ -1,6 +1,12 @@
 #include <FpsPlugin/FpsPCH.h>
 
+#include <CamerasPlugin/Core/CameraDirectorComponent.h>
+#include <CamerasPlugin/Core/CameraMessages.h>
+#include <CamerasPlugin/Core/CameraWorldModule.h>
+#include <FpsPlugin/Player/FpsPlayerComponent.h>
+
 #include <Core/Interfaces/PhysicsWorldModule.h>
+#include <Core/Physics/SurfaceResource.h>
 #include <Core/WorldSerializer/WorldReader.h>
 #include <Core/WorldSerializer/WorldWriter.h>
 #include <Foundation/Configuration/CVar.h>
@@ -139,6 +145,13 @@ void plFpsCharacterComponent::OnSimulationStarted()
   // creates the Jolt character with the (possibly profile-adjusted) shape
   SUPER::OnSimulationStarted();
 
+  // With a footstep prefab this component plays the footsteps; the Jolt character's own walk interaction would play a
+  // second one on another cadence, so every step would sound twice.
+  if (m_hFootstepPrefab.IsValid())
+  {
+    m_sWalkSurfaceInteraction.Clear();
+  }
+
   plFpsUtils::PreloadEffectPrefab(m_hFootstepPrefab);
   plFpsUtils::PreloadEffectPrefab(m_hJumpPrefab);
   plFpsUtils::PreloadEffectPrefab(m_hLandPrefab);
@@ -151,6 +164,11 @@ void plFpsCharacterComponent::OnSimulationStarted()
   m_vSwimVelocity.SetZero();
   m_fBreathLeft = m_Profile.m_fBreathTime;
   m_fDrownTimer = 0.0f;
+  m_fSlideCooldownRemaining = 0.0f;
+  m_fStamina = m_Profile.m_fMaxStamina;
+  m_fStaminaRegenTimer = 0.0f;
+  m_fLeanInput = 0.0f;
+  m_fLeanAmount = 0.0f;
 }
 
 void plFpsCharacterComponent::RespawnAt(const plVec3& vPosition)
@@ -168,6 +186,11 @@ void plFpsCharacterComponent::RespawnAt(const plVec3& vPosition)
   m_fLastVerticalSpeed = 0.0f;
   m_fSlideSpeed = 0.0f;
   m_fSlideTime = 0.0f;
+  m_fSlideCooldownRemaining = 0.0f;
+  m_fStamina = m_Profile.m_fMaxStamina;
+  m_fStaminaRegenTimer = 0.0f;
+  m_fLeanInput = 0.0f;
+  m_fLeanAmount = 0.0f;
   m_hLadder.Invalidate();
   m_fLadderCooldown = 0.0f;
   m_fMantleTime = 0.0f;
@@ -232,12 +255,21 @@ void plFpsCharacterComponent::DetermineConfig(Config& out_inputs)
 
 bool plFpsCharacterComponent::TryStartSlide()
 {
-  if (!m_Profile.m_bSlideEnabled || m_State != plFpsMovementState::Sprint || !IsStandingOnGround())
+  if (!m_Profile.m_bSlideEnabled || m_State != plFpsMovementState::Sprint || !IsStandingOnGround() || m_fSlideCooldownRemaining > 0.0f)
+    return false;
+
+  if (m_Profile.m_fMaxStamina > 0.0f && m_fStamina < m_Profile.m_fStaminaSlideCost)
     return false;
 
   const float fSpeed = GetHorizontalSpeed();
   if (fSpeed < m_Profile.m_fSlideMinSpeed)
     return false;
+
+  if (m_Profile.m_fMaxStamina > 0.0f && m_Profile.m_fStaminaSlideCost > 0.0f)
+  {
+    m_fStamina = plMath::Max(0.0f, m_fStamina - m_Profile.m_fStaminaSlideCost);
+    m_fStaminaRegenTimer = m_Profile.m_fStaminaRegenDelay;
+  }
 
   m_vSlideDirection = m_vMeasuredVelocity;
   m_vSlideDirection.z = 0.0f;
@@ -247,6 +279,75 @@ bool plFpsCharacterComponent::TryStartSlide()
 
   SetState(plFpsMovementState::Slide);
   return true;
+}
+
+void plFpsCharacterComponent::SpawnMovementEffect(plStringView sSurfaceInteraction, const plPrefabResourceHandle& hFallback, const plVec3& vFootPosition)
+{
+  if (!sSurfaceInteraction.IsEmpty())
+  {
+    if (const plPhysicsWorldModuleInterface* pPhysics = GetWorld()->GetModuleReadOnly<plPhysicsWorldModuleInterface>())
+    {
+      plPhysicsCastResult hit;
+      plPhysicsQueryParameters query(m_uiCollisionLayer, plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic);
+      if (pPhysics->Raycast(hit, vFootPosition + plVec3(0.0f, 0.0f, 0.15f), -plVec3::MakeAxisZ(), 0.45f, query) && hit.m_hSurface.IsValid())
+      {
+        plResourceLock<plSurfaceResource> pSurface(hit.m_hSurface, plResourceAcquireMode::AllowLoadingFallback);
+        if (pSurface.GetAcquireResult() == plResourceAcquireResult::Final)
+        {
+          const plUInt16 uiTeam = GetOwner()->GetTeamID();
+          if (pSurface->InteractWithSurface(GetWorld(), hit.m_hActorObject, hit.m_vPosition, hit.m_vNormal, -plVec3::MakeAxisZ(), plTempHashedString(sSurfaceInteraction), &uiTeam))
+            return;
+        }
+      }
+    }
+  }
+
+  plFpsUtils::SpawnEffect(GetWorld(), hFallback, plTransform(vFootPosition), GetOwner());
+}
+
+void plFpsCharacterComponent::UpdateLean(float fDelta)
+{
+  float fTarget = 0.0f;
+  if (m_Profile.m_fLeanMaxAngle > 0.0f && plMath::Abs(m_fLeanInput) > 0.01f && m_State != plFpsMovementState::Sprint && m_State != plFpsMovementState::Slide && m_State != plFpsMovementState::Ladder && m_State != plFpsMovementState::Mantle)
+  {
+    fTarget = m_fLeanInput;
+
+    // Short lateral sphere-cast from eye height so leaning never clips the camera into a wall.
+    if (m_Profile.m_fLeanOffset > 0.01f)
+    {
+      if (const plPhysicsWorldModuleInterface* pPhysics = GetWorld()->GetModuleReadOnly<plPhysicsWorldModuleInterface>())
+      {
+        const plVec3 vEye = GetOwner()->GetGlobalPosition() + plVec3(0.0f, 0.0f, IsCrouching() ? 0.9f : 1.55f);
+        const plVec3 vRight = GetOwner()->GetGlobalDirRight();
+        const plVec3 vDir = vRight * (fTarget > 0.0f ? 1.0f : -1.0f);
+        plPhysicsCastResult hit;
+        plPhysicsQueryParameters query(m_uiCollisionLayer, plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic);
+        if (pPhysics->SweepTestSphere(hit, 0.14f, vEye, vDir, m_Profile.m_fLeanOffset, query))
+        {
+          const float fAllowed = plMath::Saturate(hit.m_fDistance / m_Profile.m_fLeanOffset);
+          fTarget *= fAllowed;
+        }
+      }
+    }
+  }
+
+  const float fBlend = 1.0f - plMath::Exp(-plMath::Max(0.5f, m_Profile.m_fLeanSpeed) * fDelta);
+  m_fLeanAmount = plMath::Lerp(m_fLeanAmount, fTarget, fBlend);
+  if (plMath::Abs(m_fLeanAmount) < 0.001f && fTarget == 0.0f)
+    m_fLeanAmount = 0.0f;
+
+  const plFpsPlayerComponent* pPlayer = nullptr;
+  if (GetOwner()->TryGetComponentOfBaseType(pPlayer))
+  {
+    if (plCameraWorldModule* pCamMod = GetWorld()->GetModule<plCameraWorldModule>())
+    {
+      if (plCameraDirectorComponent* pDirector = pCamMod->FindDirector(pPlayer->m_uiPlayerIndex))
+      {
+        const float fScale = plFpsWorldModule::IsReducedMotionEnabled() ? 0.25f : 1.0f;
+        pDirector->SetLean(m_fLeanAmount * fScale);
+      }
+    }
+  }
 }
 
 bool plFpsCharacterComponent::TryStartLadder()
@@ -364,10 +465,12 @@ bool plFpsCharacterComponent::TryStartMantle(float fMinHeight, float fMaxHeight)
   if (fLedgeHeight < fMinHeight || fLedgeHeight > fMaxHeight || top.m_vNormal.z < 0.7f)
     return false;
 
-  // room to stand up there
+  // room to stand up there: sweep the character's width upward so overhangs cannot clip the capsule
   const float fStandHeight = m_fCylinderHeightStand + 2.0f * fRadius;
+  const float fSweepRadius = plMath::Max(0.05f, fRadius * 0.9f);
+  const float fSweepDist = plMath::Max(0.05f, fStandHeight - 2.0f * fSweepRadius);
   plPhysicsCastResult ceiling;
-  if (pPhysics->Raycast(ceiling, top.m_vPosition + plVec3(0, 0, 0.05f), plVec3::MakeAxisZ(), fStandHeight, params))
+  if (pPhysics->SweepTestSphere(ceiling, fSweepRadius, top.m_vPosition + plVec3(0, 0, fSweepRadius + 0.05f), plVec3::MakeAxisZ(), fSweepDist, params))
     return false;
 
   m_vMantleStart = vFoot;
@@ -522,11 +625,12 @@ void plFpsCharacterComponent::UpdateBreath(float fDelta)
   if (fDamage <= 0.0f)
     return;
 
-  // out of breath: through the health component like any other damage
+  // out of breath: bypasses armour and hit zones
   plMsgFpsDamage msg;
   msg.m_fDamage = fDamage;
   msg.m_vGlobalPosition = GetOwner()->GetGlobalPosition();
   msg.m_sSourceName = "Drowning";
+  msg.m_bBypassArmor = true;
   GetOwner()->SendEventMessage(msg, this);
 }
 
@@ -537,6 +641,7 @@ void plFpsCharacterComponent::UpdateCharacter()
   const bool bWasGrounded = IsStandingOnGround();
 
   m_fLadderCooldown = plMath::Max(0.0f, m_fLadderCooldown - fDelta);
+  m_fSlideCooldownRemaining = plMath::Max(0.0f, m_fSlideCooldownRemaining - fDelta);
   m_fLandingSpeed = 0.0f;
 
   float fFootDepth = 0.0f;
@@ -578,16 +683,55 @@ void plFpsCharacterComponent::UpdateCharacter()
     else
     {
       const bool bForward = m_vMoveInput.x > 0.5f;
-      const bool bSprint = m_bSprintInput && bForward;
+      const bool bHasStamina = m_Profile.m_fMaxStamina <= 0.0f || m_fStamina > 0.0f;
+      const bool bSprint = m_bSprintInput && bForward && bHasStamina;
 
-      // slide
+      // Optional stamina drain / regen
+      if (m_Profile.m_fMaxStamina > 0.0f)
+      {
+        if (bSprint && !m_bCrouchInput && m_State != plFpsMovementState::Slide && IsStandingOnGround())
+        {
+          m_fStamina = plMath::Max(0.0f, m_fStamina - m_Profile.m_fStaminaSprintDrain * fDelta);
+          m_fStaminaRegenTimer = m_Profile.m_fStaminaRegenDelay;
+        }
+        else if (m_fStaminaRegenTimer > 0.0f)
+        {
+          m_fStaminaRegenTimer = plMath::Max(0.0f, m_fStaminaRegenTimer - fDelta);
+        }
+        else
+        {
+          m_fStamina = plMath::Min(m_Profile.m_fMaxStamina, m_fStamina + m_Profile.m_fStaminaRegen * fDelta);
+        }
+      }
+
+      // Slope-aware slide with cooldown
       if (m_State == plFpsMovementState::Slide)
       {
-        m_fSlideTime += fDelta;
-        m_fSlideSpeed -= m_Profile.m_fSlideFriction * fDelta;
+        float fSlopeDot = 0.0f;
+        if (m_Profile.m_fSlideSlopeAccel > 0.0f)
+        {
+          if (const plPhysicsWorldModuleInterface* pPhysics = GetWorld()->GetModuleReadOnly<plPhysicsWorldModuleInterface>())
+          {
+            plPhysicsCastResult groundHit;
+            plPhysicsQueryParameters query(m_uiCollisionLayer, plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic);
+            if (pPhysics->Raycast(groundHit, vStart + plVec3(0.0f, 0.0f, 0.2f), -plVec3::MakeAxisZ(), 0.75f, query))
+            {
+              // Downhill slope normal tilts along m_vSlideDirection (+dot), uphill opposes it (-dot).
+              fSlopeDot = plMath::Clamp(m_vSlideDirection.Dot(groundHit.m_vNormal), -0.85f, 0.85f);
+            }
+          }
+        }
+
+        const float fSlopeAccel = fSlopeDot * m_Profile.m_fSlideSlopeAccel;
+        const float fTimeScale = (fSlopeDot > 0.1f && fSlopeAccel > m_Profile.m_fSlideFriction * 0.5f) ? 0.5f : 1.0f;
+        m_fSlideTime += fDelta * fTimeScale;
+        m_fSlideSpeed += (fSlopeAccel - m_Profile.m_fSlideFriction) * fDelta;
+        const float fMaxSlideSpeed = (m_Profile.m_fSprintSpeed + m_Profile.m_fSlideBoost) * 1.5f;
+        m_fSlideSpeed = plMath::Min(m_fSlideSpeed, fMaxSlideSpeed);
 
         if (!m_bCrouchInput || m_fSlideSpeed <= m_Profile.m_fCrouchSpeed || m_fSlideTime >= m_Profile.m_fSlideMaxDuration || !IsStandingOnGround())
         {
+          m_fSlideCooldownRemaining = m_Profile.m_fSlideCooldown;
           SetState(IsStandingOnGround() ? plFpsMovementState::Crouch : plFpsMovementState::Fall);
         }
       }
@@ -596,7 +740,8 @@ void plFpsCharacterComponent::UpdateCharacter()
         TryStartSlide();
       }
 
-      const bool bCanJump = (IsStandingOnGround() || m_fTimeSinceGrounded <= m_Profile.m_fCoyoteTime) && m_fVelocityUp <= 0.5f;
+      const bool bCanJumpStamina = m_Profile.m_fMaxStamina <= 0.0f || m_fStamina >= m_Profile.m_fStaminaJumpCost * 0.25f;
+      const bool bCanJump = (IsStandingOnGround() || m_fTimeSinceGrounded <= m_Profile.m_fCoyoteTime) && m_fVelocityUp <= 0.5f && bCanJumpStamina;
       const bool bJump = bJumpWanted && bCanJump;
 
       Move(m_vMoveInput.x, m_vMoveInput.y);
@@ -606,10 +751,15 @@ void plFpsCharacterComponent::UpdateCharacter()
 
       if (bJump)
       {
+        if (m_Profile.m_fMaxStamina > 0.0f && m_Profile.m_fStaminaJumpCost > 0.0f)
+        {
+          m_fStamina = plMath::Max(0.0f, m_fStamina - m_Profile.m_fStaminaJumpCost);
+          m_fStaminaRegenTimer = m_Profile.m_fStaminaRegenDelay;
+        }
         Jump();
         m_fJumpRequestAge = 1000.0f;
         m_fTimeSinceGrounded = 1000.0f;
-        plFpsUtils::SpawnEffect(GetWorld(), m_hJumpPrefab, plTransform(vStart), GetOwner());
+        SpawnMovementEffect("Jump", m_hJumpPrefab, vStart);
 
         if (m_State == plFpsMovementState::Slide)
         {
@@ -644,20 +794,47 @@ void plFpsCharacterComponent::UpdateCharacter()
     {
       m_fLandingSpeed = -m_fLastVerticalSpeed;
       m_fStepDistance = 0.0f;
-      plFpsUtils::SpawnEffect(GetWorld(), m_hLandPrefab, plTransform(vEnd), GetOwner());
+      SpawnMovementEffect("Land", m_hLandPrefab, vEnd);
+
+      // Fall damage (bypasses armor & hit zones)
+      const float fFallDamage = plFpsMovementMath::ComputeFallDamage(m_Profile, m_fLandingSpeed);
+      if (fFallDamage > 0.0f)
+      {
+        plMsgFpsDamage fallMsg;
+        fallMsg.m_fDamage = fFallDamage;
+        fallMsg.m_sDamageType = m_Profile.m_sFallDamageType;
+        fallMsg.m_sSourceName = "Fall";
+        fallMsg.m_bBypassArmor = true;
+        GetOwner()->SendEventMessage(fallMsg, this);
+      }
+
+      const plFpsPlayerComponent* pPlayer = nullptr;
+      if (GetOwner()->TryGetComponentOfBaseType(pPlayer))
+      {
+        if (plCameraWorldModule* pCamMod = GetWorld()->GetModule<plCameraWorldModule>())
+        {
+          if (plCameraDirectorComponent* pDirector = pCamMod->FindDirector(pPlayer->m_uiPlayerIndex))
+          {
+            plMsgCameraImpulse landing;
+            landing.m_Type = plCameraImpulseType::Landing;
+            landing.m_fStrength = m_fLandingSpeed * (plFpsWorldModule::IsReducedMotionEnabled() ? 0.25f : 1.0f);
+            pDirector->GetOwner()->SendMessage(landing);
+          }
+        }
+      }
     }
 
     m_fTimeSinceGrounded = 0.0f;
 
     // a footstep every Footstep Distance walked on the ground (not while sliding)
-    if (m_hFootstepPrefab.IsValid() && m_State != plFpsMovementState::Slide)
+    if (m_State != plFpsMovementState::Slide)
     {
       m_fStepDistance += (vEnd - vStart).GetAsVec2().GetLength();
 
       if (m_fStepDistance >= plMath::Max(0.2f, m_fFootstepDistance))
       {
         m_fStepDistance = 0.0f;
-        plFpsUtils::SpawnEffect(GetWorld(), m_hFootstepPrefab, plTransform(vEnd), GetOwner());
+        SpawnMovementEffect("Footstep", m_hFootstepPrefab, vEnd);
       }
     }
   }
@@ -670,6 +847,7 @@ void plFpsCharacterComponent::UpdateCharacter()
 
   ResolveState(bWasGrounded);
   UpdateBreath(fDelta);
+  UpdateLean(fDelta);
 
   if (m_bDebugDraw || cvar_FpsDebugMovement)
     DrawDebug();

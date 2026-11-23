@@ -1,5 +1,10 @@
 #include <FpsPlugin/FpsPCH.h>
 
+#include <Core/Input/InputManager.h>
+
+#include <CamerasPlugin/Core/CameraDirectorComponent.h>
+#include <CamerasPlugin/Core/CameraWorldModule.h>
+
 #include <Core/Input/DeviceTypes/MouseKeyboard.h>
 #include <FpsPlugin/Core/FpsProfiles.h>
 #include <Core/Interfaces/PhysicsWorldModule.h>
@@ -13,6 +18,8 @@
 #include <FpsPlugin/Items/FpsInventoryComponent.h>
 #include <FpsPlugin/Player/FpsPlayerComponent.h>
 #include <FpsPlugin/Weapons/FpsWeaponComponent.h>
+#include <FpsPlugin/Weapons/FpsProjectileComponent.h>
+#include <FpsPlugin/Player/FpsViewmodelComponent.h>
 #include <GameEngine/Configuration/InputBindings.h>
 #include <GameEngine/GameApplication/GameApplication.h>
 #include <GameEngine/Gameplay/InputComponent.h>
@@ -157,12 +164,21 @@ PL_BEGIN_STATIC_REFLECTED_TYPE(plFpsPlayerActions, plNoBase, 1, plRTTIDefaultAll
     PL_MEMBER_PROPERTY("NextWeapon", m_sNextWeapon)->AddAttributes(new plDefaultValueAttribute(plStringView("NextWeapon"))),
     PL_MEMBER_PROPERTY("PreviousWeapon", m_sPreviousWeapon)->AddAttributes(new plDefaultValueAttribute(plStringView("PreviousWeapon"))),
     PL_MEMBER_PROPERTY("WeaponSlotPrefix", m_sWeaponSlotPrefix)->AddAttributes(new plDefaultValueAttribute(plStringView("Weapon"))),
+    PL_MEMBER_PROPERTY("LastWeapon", m_sLastWeapon)->AddAttributes(new plDefaultValueAttribute(plStringView("LastWeapon"))),
+    PL_MEMBER_PROPERTY("QuickMelee", m_sQuickMelee)->AddAttributes(new plDefaultValueAttribute(plStringView("QuickMelee"))),
+    PL_MEMBER_PROPERTY("FireMode", m_sFireMode)->AddAttributes(new plDefaultValueAttribute(plStringView("FireMode"))),
+    PL_MEMBER_PROPERTY("AltFire", m_sAltFire)->AddAttributes(new plDefaultValueAttribute(plStringView("AltFire"))),
+    PL_MEMBER_PROPERTY("DropWeapon", m_sDropWeapon)->AddAttributes(new plDefaultValueAttribute(plStringView("DropWeapon"))),
+    PL_MEMBER_PROPERTY("Throw", m_sThrow)->AddAttributes(new plDefaultValueAttribute(plStringView("Throw"))),
+    PL_MEMBER_PROPERTY("LeanLeft", m_sLeanLeft)->AddAttributes(new plDefaultValueAttribute(plStringView("LeanLeft"))),
+    PL_MEMBER_PROPERTY("LeanRight", m_sLeanRight)->AddAttributes(new plDefaultValueAttribute(plStringView("LeanRight"))),
+    PL_MEMBER_PROPERTY("Scoreboard", m_sScoreboard)->AddAttributes(new plDefaultValueAttribute(plStringView("Scoreboard"))),
   }
   PL_END_PROPERTIES;
 }
 PL_END_STATIC_REFLECTED_TYPE;
 
-PL_BEGIN_COMPONENT_TYPE(plFpsPlayerComponent, 3, plComponentMode::Dynamic)
+PL_BEGIN_COMPONENT_TYPE(plFpsPlayerComponent, 6, plComponentMode::Dynamic)
 {
   PL_BEGIN_PROPERTIES
   {
@@ -175,8 +191,34 @@ PL_BEGIN_COMPONENT_TYPE(plFpsPlayerComponent, 3, plComponentMode::Dynamic)
     PL_MEMBER_PROPERTY("ToggleAim", m_bToggleAim)->AddAttributes(new plGroupAttribute("Input")),
     PL_MEMBER_PROPERTY("InputEnabled", m_bInputEnabled)->AddAttributes(new plDefaultValueAttribute(true), new plGroupAttribute("Input")),
     PL_MEMBER_PROPERTY("LockMouse", m_bLockMouse)->AddAttributes(new plDefaultValueAttribute(true), new plGroupAttribute("Input")),
+    PL_MEMBER_PROPERTY("InteractionLayer", m_uiInteractionLayer)->AddAttributes(new plDynamicEnumAttribute("PhysicsCollisionLayer")),
+    PL_MEMBER_PROPERTY("SprintCancelOnFire", m_bSprintCancelOnFire)->AddAttributes(new plDefaultValueAttribute(true), new plGroupAttribute("Combat")),
+    PL_MEMBER_PROPERTY("SprintCancelOnAim", m_bSprintCancelOnAim)->AddAttributes(new plDefaultValueAttribute(true), new plGroupAttribute("Combat")),
+    PL_MEMBER_PROPERTY("AllowFireWhileSliding", m_bAllowFireWhileSliding)->AddAttributes(new plDefaultValueAttribute(true), new plGroupAttribute("Combat")),
+    PL_MEMBER_PROPERTY("QuickMeleeDamage", m_fQuickMeleeDamage)->AddAttributes(new plDefaultValueAttribute(45.0f), new plClampValueAttribute(0.0f, 1000.0f), new plGroupAttribute("Combat")),
+    PL_MEMBER_PROPERTY("QuickMeleeRange", m_fQuickMeleeRange)->AddAttributes(new plDefaultValueAttribute(2.0f), new plClampValueAttribute(0.2f, 10.0f), new plGroupAttribute("Combat")),
+    PL_MEMBER_PROPERTY("QuickMeleeCooldown", m_fQuickMeleeCooldown)->AddAttributes(new plDefaultValueAttribute(0.65f), new plClampValueAttribute(0.05f, 5.0f), new plGroupAttribute("Combat")),
+    PL_MEMBER_PROPERTY("QuickMeleeDamageType", m_sQuickMeleeDamageType)->AddAttributes(new plDefaultValueAttribute(plStringView("Melee")), new plGroupAttribute("Combat")),
+    PL_MEMBER_PROPERTY("ThrowProjectilePrefab", m_sThrowProjectilePrefab)->AddAttributes(new plAssetBrowserAttribute("CompatibleAsset_Prefab", plDependencyFlags::Package), new plGroupAttribute("Equipment")),
+    PL_MEMBER_PROPERTY("ThrowAmmoItem", m_sThrowAmmoItem)->AddAttributes(new plGroupAttribute("Equipment")),
+    PL_MEMBER_PROPERTY("ThrowSpeed", m_fThrowSpeed)->AddAttributes(new plDefaultValueAttribute(18.0f), new plClampValueAttribute(1.0f, 100.0f), new plGroupAttribute("Equipment")),
+    PL_MEMBER_PROPERTY("ThrowFuseSeconds", m_fThrowFuseSeconds)->AddAttributes(new plDefaultValueAttribute(3.0f), new plClampValueAttribute(0.0f, 30.0f), new plGroupAttribute("Equipment")),
+    PL_MEMBER_PROPERTY("ThrowDamage", m_fThrowDamage)->AddAttributes(new plDefaultValueAttribute(110.0f), new plClampValueAttribute(0.0f, 2000.0f), new plGroupAttribute("Equipment")),
+    PL_MEMBER_PROPERTY("ThrowRadius", m_fThrowRadius)->AddAttributes(new plDefaultValueAttribute(5.5f), new plClampValueAttribute(0.0f, 50.0f), new plGroupAttribute("Equipment")),
+    PL_MEMBER_PROPERTY("ThrowCooldown", m_fThrowCooldown)->AddAttributes(new plDefaultValueAttribute(0.75f), new plClampValueAttribute(0.05f, 10.0f), new plGroupAttribute("Equipment")),
+    PL_MEMBER_PROPERTY("GamepadAimAssist", m_bGamepadAimAssist)->AddAttributes(new plDefaultValueAttribute(true), new plGroupAttribute("Aim Assist")),
+    PL_MEMBER_PROPERTY("AimAssistSlowdown", m_fAimAssistSlowdown)->AddAttributes(new plDefaultValueAttribute(0.55f), new plClampValueAttribute(0.1f, 1.0f), new plGroupAttribute("Aim Assist")),
+    PL_MEMBER_PROPERTY("AimAssistMagnetism", m_fAimAssistMagnetism)->AddAttributes(new plDefaultValueAttribute(35.0f), new plClampValueAttribute(0.0f, 180.0f), new plGroupAttribute("Aim Assist")),
+    PL_MEMBER_PROPERTY("AimAssistRange", m_fAimAssistRange)->AddAttributes(new plDefaultValueAttribute(35.0f), new plClampValueAttribute(1.0f, 200.0f), new plGroupAttribute("Aim Assist")),
+    PL_MEMBER_PROPERTY("AimAssistConeDegrees", m_fAimAssistConeDegrees)->AddAttributes(new plDefaultValueAttribute(8.0f), new plClampValueAttribute(0.5f, 45.0f), new plGroupAttribute("Aim Assist")),
   }
   PL_END_PROPERTIES;
+  PL_BEGIN_FUNCTIONS
+  {
+    PL_SCRIPT_FUNCTION_PROPERTY(TriggerQuickMelee),
+    PL_SCRIPT_FUNCTION_PROPERTY(ThrowEquipment, In, "CookedSeconds"),
+  }
+  PL_END_FUNCTIONS;
   PL_BEGIN_ATTRIBUTES
   {
     new plCategoryAttribute("Gameplay/FPS"),
@@ -225,6 +267,17 @@ void plFpsPlayerComponent::SerializeComponent(plWorldWriter& inout_stream) const
   s << m_bInputEnabled;
   s << m_bLockMouse;
   s << m_sControls;
+  s << m_uiInteractionLayer;
+
+  // version 5: extended actions, combat polish, quick melee & throwables
+  s << a.m_sLastWeapon << a.m_sQuickMelee << a.m_sFireMode << a.m_sAltFire << a.m_sDropWeapon << a.m_sThrow << a.m_sLeanLeft << a.m_sLeanRight;
+  s << m_bSprintCancelOnFire << m_bSprintCancelOnAim << m_bAllowFireWhileSliding;
+  s << m_fQuickMeleeDamage << m_fQuickMeleeRange << m_fQuickMeleeCooldown << m_sQuickMeleeDamageType;
+  s << m_sThrowProjectilePrefab << m_sThrowAmmoItem << m_fThrowSpeed << m_fThrowFuseSeconds << m_fThrowDamage << m_fThrowRadius << m_fThrowCooldown;
+
+  // version 6: scoreboard action + gamepad aim assist
+  s << a.m_sScoreboard;
+  s << m_bGamepadAimAssist << m_fAimAssistSlowdown << m_fAimAssistMagnetism << m_fAimAssistRange << m_fAimAssistConeDegrees;
 }
 
 void plFpsPlayerComponent::DeserializeComponent(plWorldReader& inout_stream)
@@ -259,6 +312,23 @@ void plFpsPlayerComponent::DeserializeComponent(plWorldReader& inout_stream)
   // version 3: Controls
   if (inout_stream.GetComponentTypeVersion(GetStaticRTTI()) >= 3)
     s >> m_sControls;
+
+  if (inout_stream.GetComponentTypeVersion(GetStaticRTTI()) >= 4)
+    s >> m_uiInteractionLayer;
+
+  if (inout_stream.GetComponentTypeVersion(GetStaticRTTI()) >= 5)
+  {
+    s >> a.m_sLastWeapon >> a.m_sQuickMelee >> a.m_sFireMode >> a.m_sAltFire >> a.m_sDropWeapon >> a.m_sThrow >> a.m_sLeanLeft >> a.m_sLeanRight;
+    s >> m_bSprintCancelOnFire >> m_bSprintCancelOnAim >> m_bAllowFireWhileSliding;
+    s >> m_fQuickMeleeDamage >> m_fQuickMeleeRange >> m_fQuickMeleeCooldown >> m_sQuickMeleeDamageType;
+    s >> m_sThrowProjectilePrefab >> m_sThrowAmmoItem >> m_fThrowSpeed >> m_fThrowFuseSeconds >> m_fThrowDamage >> m_fThrowRadius >> m_fThrowCooldown;
+  }
+
+  if (inout_stream.GetComponentTypeVersion(GetStaticRTTI()) >= 6)
+  {
+    s >> a.m_sScoreboard;
+    s >> m_bGamepadAimAssist >> m_fAimAssistSlowdown >> m_fAimAssistMagnetism >> m_fAimAssistRange >> m_fAimAssistConeDegrees;
+  }
 }
 
 void plFpsPlayerComponent::SetMouseLocked(bool bLocked)
@@ -454,6 +524,16 @@ void plFpsPlayerComponent::Update()
   const bool bUse = scripted.m_bUse || Read(pInput, a.m_sUse) > 0.5f;
   const bool bNext = Read(pInput, a.m_sNextWeapon) > 0.5f;
   const bool bPrevious = Read(pInput, a.m_sPreviousWeapon) > 0.5f;
+  const bool bLastWeapon = Read(pInput, a.m_sLastWeapon) > 0.5f;
+  const bool bQuickMelee = Read(pInput, a.m_sQuickMelee) > 0.5f;
+  const bool bFireMode = Read(pInput, a.m_sFireMode) > 0.5f;
+  const bool bAltFire = Read(pInput, a.m_sAltFire) > 0.5f;
+  const bool bDropWeapon = Read(pInput, a.m_sDropWeapon) > 0.5f;
+  const bool bThrow = Read(pInput, a.m_sThrow) > 0.5f;
+  const float fLean = plMath::Clamp(Read(pInput, a.m_sLeanRight) - Read(pInput, a.m_sLeanLeft), -1.0f, 1.0f);
+
+  m_fQuickMeleeTimer = plMath::Max(0.0f, m_fQuickMeleeTimer - fDelta);
+  m_fThrowCooldownTimer = plMath::Max(0.0f, m_fThrowCooldownTimer - fDelta);
 
   // the player's own choice (the settings screen stores it with the input bindings) wins over the prefab's
   bool bToggleCrouch = m_bToggleCrouch;
@@ -477,8 +557,10 @@ void plFpsPlayerComponent::Update()
   {
     const float fAimScale = (pWeapon != nullptr && pWeapon->IsAiming()) ? (pWeapon->AcquireData() ? pWeapon->AcquireData()->m_fAimMoveScale : 1.0f) : 1.0f;
     pCharacter->SetMoveInput(fForward * fAimScale, fRight * fAimScale);
-    pCharacter->SetSprint(bSprint && !bAim);
+    const bool bCancelSprint = (m_bSprintCancelOnFire && (bFire || bAltFire)) || (m_bSprintCancelOnAim && bAim);
+    pCharacter->SetSprint(bSprint && !bCancelSprint);
     pCharacter->SetCrouch(bCrouch);
+    pCharacter->SetLeanInput(fLean);
 
     if (bJump && !m_bPrevJump)
       pCharacter->RequestJump();
@@ -492,9 +574,70 @@ void plFpsPlayerComponent::Update()
 
     // turn the body; the camera pitches by itself. The look input's +x turns left, a +Z rotation turns right.
     const plCameraPlayerSettings settings = plCameraPlayerSettings::Get();
-    const plVec2 vLook = bDevices ? m_LookInput.Read(pInput, settings.m_fLookSensitivity) : plVec2::MakeZero();
-    if (vLook.x != 0.0f)
-      pCharacter->AddYaw(plAngle::MakeFromRadian(-vLook.x));
+    float fLookScale = 1.0f;
+    if (const plCameraWorldModule* pCamMod = GetWorld()->GetModule<plCameraWorldModule>())
+    {
+      if (const plCameraDirectorComponent* pDirector = pCamMod->FindDirector(m_uiPlayerIndex))
+        fLookScale = pDirector->GetLookScale();
+    }
+    if (fLookScale >= 0.999f && pWeapon != nullptr && pWeapon->GetAimAmount() > 0.001f)
+    {
+      if (const plFpsWeaponData* pWData = pWeapon->AcquireData())
+        fLookScale = plMath::Lerp(1.0f, pWData->m_fAimLookScale, pWeapon->GetAimAmount());
+    }
+    plVec2 vLook = bDevices ? m_LookInput.Read(pInput, settings.m_fLookSensitivity * fLookScale) : plVec2::MakeZero();
+    float fAimAssistPull = 0.0f;
+    if (bDevices && m_bGamepadAimAssist)
+    {
+      float fStickX = 0.0f, fStickY = 0.0f;
+      plKeyState::Enum st;
+      float fPos = 0.0f, fNeg = 0.0f;
+      if (plInputManager::TryGetInputSlotState(plInputSlot_Controller0_RightStick_PosX, st, fPos)) fStickX += fPos;
+      if (plInputManager::TryGetInputSlotState(plInputSlot_Controller0_RightStick_NegX, st, fNeg)) fStickX -= fNeg;
+      if (plInputManager::TryGetInputSlotState(plInputSlot_Controller0_RightStick_PosY, st, fPos)) fStickY += fPos;
+      if (plInputManager::TryGetInputSlotState(plInputSlot_Controller0_RightStick_NegY, st, fNeg)) fStickY -= fNeg;
+      const float fStickMag = plVec2(fStickX, fStickY).GetLength();
+      if (fStickMag > 0.05f)
+      {
+        const plGameObject* pCam = nullptr;
+        if (!GetWorld()->TryGetObject(m_hCamera, pCam))
+          pCam = GetOwner();
+        const plVec3 vViewPos = pCam->GetGlobalPosition();
+        const plVec3 vViewFwd = pCam->GetGlobalDirForwards();
+        plFpsWorldModule* pFpsMod = GetWorld()->GetModule<plFpsWorldModule>();
+        float fBestSlowdown = 1.0f;
+        float fBestPull = 0.0f;
+        float fBestDistSq = plMath::MaxValue<float>();
+        if (pFpsMod != nullptr)
+        {
+          for (const plComponentHandle& hHealth : pFpsMod->GetHealthComponents())
+          {
+            const plFpsHealthComponent* pOther = nullptr;
+            if (!GetWorld()->TryGetComponent(hHealth, pOther) || pOther->IsDead() || pOther->GetOwner() == GetOwner())
+              continue;
+            if (!pFpsMod->CanDamage(pOther->GetOwner(), GetOwner()))
+              continue;
+            const plVec3 vTargetPos = pOther->GetOwner()->GetGlobalPosition() + plVec3(0.0f, 0.0f, 1.1f);
+            const AimAssistResult res = ComputeAimAssist(vViewPos, vViewFwd, vTargetPos,
+              m_fAimAssistRange, m_fAimAssistConeDegrees, m_fAimAssistSlowdown, m_fAimAssistMagnetism, fStickMag, fDelta);
+            if (res.m_bTargetInCone)
+            {
+              const float fDistSq = (vTargetPos - vViewPos).GetLengthSquared();
+              if (fDistSq < fBestDistSq)
+              {
+                fBestDistSq = fDistSq;
+                fBestSlowdown = res.m_fSlowdownScale;
+                fBestPull = res.m_fYawPullRadians;
+              }
+            }
+          }
+        }
+        vLook.x *= fBestSlowdown;
+        fAimAssistPull = fBestPull;
+      }
+    }
+    if (vLook.x != 0.0f || fAimAssistPull != 0.0f)
+      pCharacter->AddYaw(plAngle::MakeFromRadian(-vLook.x + fAimAssistPull));
 
     if (scripted.m_fTurnDegreesPerSecond != 0.0f)
       pCharacter->AddYaw(plAngle::MakeFromDegree(scripted.m_fTurnDegreesPerSecond * fDelta));
@@ -540,14 +683,43 @@ void plFpsPlayerComponent::Update()
   if (pWeapon != nullptr)
   {
     const plFpsMovementState::Enum state = pCharacter ? pCharacter->GetMovementState() : plFpsMovementState::Idle;
-    const bool bLowered = state == plFpsMovementState::Sprint || state == plFpsMovementState::Slide || state == plFpsMovementState::Ladder || state == plFpsMovementState::Mantle || plFpsMovementState::IsInWater(state);
+    const bool bSlideLowers = !m_bAllowFireWhileSliding && state == plFpsMovementState::Slide;
+    const bool bLowered = state == plFpsMovementState::Sprint || bSlideLowers || state == plFpsMovementState::Ladder || state == plFpsMovementState::Mantle || plFpsMovementState::IsInWater(state);
 
     pWeapon->SetLowered(bLowered);
     pWeapon->SetAiming(bAim);
     pWeapon->SetTriggerDown(bFire);
+    pWeapon->SetAltTriggerDown(bAltFire);
 
     if (bReload && !m_bPrevReload)
       pWeapon->Reload();
+    if (bFireMode && !m_bPrevFireMode)
+      pWeapon->CycleFireMode();
+  }
+
+  if (bQuickMelee && !m_bPrevQuickMelee)
+    TriggerQuickMelee();
+
+  // Quick-throw with cook-on-hold.
+  if (bThrow && !m_bPrevThrow && m_fThrowCooldownTimer <= 0.0f)
+  {
+    const bool bHasThrow = m_sThrowAmmoItem.IsEmpty() || (pInventory != nullptr && (pInventory->GetItemCount(m_sThrowAmmoItem) > 0 || pInventory->GetAmmo(m_sThrowAmmoItem) > 0));
+    if (bHasThrow)
+    {
+      m_bCookingThrow = true;
+      m_fThrowCookTime = 0.0f;
+    }
+  }
+  if (m_bCookingThrow)
+  {
+    m_fThrowCookTime += fDelta;
+    const bool bCookExpired = m_fThrowFuseSeconds > 0.0f && m_fThrowCookTime >= m_fThrowFuseSeconds;
+    if (!bThrow || bCookExpired)
+    {
+      ThrowEquipment(m_fThrowCookTime);
+      m_bCookingThrow = false;
+      m_fThrowCookTime = 0.0f;
+    }
   }
 
   if (pInventory != nullptr)
@@ -556,6 +728,10 @@ void plFpsPlayerComponent::Update()
       pInventory->NextWeapon();
     if (bPrevious && !m_bPrevPrevious)
       pInventory->PreviousWeapon();
+    if (bLastWeapon && !m_bPrevLastWeapon)
+      pInventory->LastWeapon();
+    if (bDropWeapon && !m_bPrevDropWeapon)
+      pInventory->DropCurrentWeapon();
 
     plUInt16 uiSlots = 0;
     if (!a.m_sWeaponSlotPrefix.IsEmpty())
@@ -595,6 +771,151 @@ void plFpsPlayerComponent::Update()
   m_bPrevUse = bUse;
   m_bPrevNext = bNext;
   m_bPrevPrevious = bPrevious;
+  m_bPrevLastWeapon = bLastWeapon;
+  m_bPrevQuickMelee = bQuickMelee;
+  m_bPrevFireMode = bFireMode;
+  m_bPrevDropWeapon = bDropWeapon;
+  m_bPrevThrow = bThrow;
+}
+
+float plFpsPlayerComponent::GetThrowCookProgress() const
+{
+  if (!m_bCookingThrow || m_fThrowFuseSeconds <= 0.0f)
+    return 0.0f;
+  return plMath::Clamp(m_fThrowCookTime / m_fThrowFuseSeconds, 0.0f, 1.0f);
+}
+
+bool plFpsPlayerComponent::TriggerQuickMelee()
+{
+  if (m_fQuickMeleeTimer > 0.0f)
+    return false;
+
+  m_fQuickMeleeTimer = plMath::Max(0.05f, m_fQuickMeleeCooldown);
+
+  plWorld* pWorld = GetWorld();
+  const plGameObject* pEye = nullptr;
+  if (!pWorld->TryGetObject(m_hCamera, pEye))
+    pEye = GetOwner();
+
+  // Trigger melee swing visual on any child viewmodel.
+  plFpsViewmodelComponent* pViewmodel = nullptr;
+  if (GetOwner()->TryGetComponentOfBaseType(pViewmodel))
+    pViewmodel->TriggerMeleeSwing();
+  else
+  {
+    for (auto it = GetOwner()->GetChildren(); it.IsValid(); ++it)
+    {
+      if (it->TryGetComponentOfBaseType(pViewmodel))
+      {
+        pViewmodel->TriggerMeleeSwing();
+        break;
+      }
+      for (auto it2 = it->GetChildren(); it2.IsValid(); ++it2)
+      {
+        if (it2->TryGetComponentOfBaseType(pViewmodel))
+        {
+          pViewmodel->TriggerMeleeSwing();
+          break;
+        }
+      }
+    }
+  }
+
+  plFpsWeaponData meleeData;
+  meleeData.m_fDamage = m_fQuickMeleeDamage;
+  meleeData.m_sDamageType = m_sQuickMeleeDamageType;
+
+  plFpsMeleeFireMode meleeMode;
+  meleeMode.m_fRange = m_fQuickMeleeRange;
+  meleeMode.m_fRadius = 0.35f;
+
+  plRandom rng;
+  plFpsFireContext ctx;
+  ctx.m_pWorld = pWorld;
+  ctx.m_pData = &meleeData;
+  ctx.m_pWeapon = GetWeapon();
+  ctx.m_pShooter = GetOwner();
+  ctx.m_vOrigin = pEye->GetGlobalPosition();
+  ctx.m_vDirection = pEye->GetGlobalDirForwards().GetNormalized();
+  ctx.m_vMuzzle = ctx.m_vOrigin;
+  ctx.m_pRandom = &rng;
+  meleeMode.Fire(ctx);
+  return true;
+}
+
+bool plFpsPlayerComponent::ThrowEquipment(float fCookedSeconds)
+{
+  if (m_fThrowCooldownTimer > 0.0f)
+    return false;
+
+  if (!m_sThrowAmmoItem.IsEmpty())
+  {
+    plFpsInventoryComponent* pInventory = GetInventory();
+    if (pInventory == nullptr)
+      return false;
+
+    if (pInventory->GetItemCount(m_sThrowAmmoItem) > 0)
+      pInventory->TakeItem(m_sThrowAmmoItem, 1);
+    else if (pInventory->GetAmmo(m_sThrowAmmoItem) > 0)
+      pInventory->TakeAmmo(m_sThrowAmmoItem, 1);
+    else
+      return false;
+  }
+
+  m_fThrowCooldownTimer = plMath::Max(0.05f, m_fThrowCooldown);
+
+  plWorld* pWorld = GetWorld();
+  const plGameObject* pEye = nullptr;
+  if (!pWorld->TryGetObject(m_hCamera, pEye))
+    pEye = GetOwner();
+
+  const plVec3 vDir = pEye->GetGlobalDirForwards().GetNormalized();
+  const plVec3 vSpawn = pEye->GetGlobalPosition() + vDir * 0.65f;
+  const plQuat qRot = plQuat::MakeShortestRotation(plVec3::MakeAxisX(), vDir);
+  const float fRemainingFuse = m_fThrowFuseSeconds > 0.0f ? plMath::Max(0.05f, m_fThrowFuseSeconds - fCookedSeconds) : 0.0f;
+
+  plGameObject* pProjObj = nullptr;
+  if (!m_sThrowProjectilePrefab.IsEmpty())
+  {
+    const plPrefabResourceHandle hPrefab = plResourceManager::LoadResource<plPrefabResource>(m_sThrowProjectilePrefab);
+    plPrefabInstantiationOptions opts;
+    plHybridArray<plGameObject*, 4> created;
+    opts.m_pCreatedRootObjectsOut = &created;
+    plPrefabResource::InstantiatePrefab(hPrefab, true, *pWorld, plTransform(vSpawn, qRot), opts);
+    if (!created.IsEmpty())
+      pProjObj = created[0];
+  }
+
+  if (pProjObj == nullptr)
+  {
+    plGameObjectDesc desc;
+    desc.m_bDynamic = true;
+    desc.m_sName.Assign("ThrownEquipment");
+    desc.m_LocalPosition = vSpawn;
+    desc.m_LocalRotation = qRot;
+    pWorld->CreateObject(desc, pProjObj);
+  }
+
+  plFpsProjectileComponent* pProj = nullptr;
+  if (!pProjObj->TryGetComponentOfBaseType(pProj))
+    plFpsProjectileComponent::CreateComponent(pProjObj, pProj);
+
+  pProj->m_vVelocity = vDir * m_fThrowSpeed;
+  pProj->m_fGravityScale = 1.0f;
+  pProj->m_fDamage = m_fThrowDamage;
+  pProj->m_fExplosionRadius = m_fThrowRadius;
+  pProj->m_fImpulse = 180.0f;
+  pProj->m_bBounce = true;
+  pProj->m_fRestitution = 0.45f;
+  pProj->m_fBounceDamping = 0.8f;
+  pProj->m_FuseTime = plTime::MakeFromSeconds(fRemainingFuse);
+  pProj->m_LifeTime = plTime::MakeFromSeconds(plMath::Max(5.0f, fRemainingFuse + 2.0f));
+  pProj->m_sDamageType = "Explosive";
+  pProj->m_sSourceName = "Grenade";
+  pProj->m_vStartPosition = vSpawn;
+  pProj->m_hShooter = GetOwner()->GetHandle();
+
+  return true;
 }
 
 void plFpsPlayerComponent::UpdateInteraction(const plInputComponent* pInput, bool bUsePressed, bool bUseHeld, float fDelta)
@@ -612,14 +933,25 @@ void plFpsPlayerComponent::UpdateInteraction(const plInputComponent* pInput, boo
 
   plFpsInteractableComponent* pBest = nullptr;
 
+  if (!bUseHeld)
+    m_bUseReleaseRequired = false;
+
+  float fMaxUseRay = 5.0f;
+  for (const plComponentHandle& h : pWorld->GetOrCreateModule<plFpsWorldModule>()->GetInteractables())
+  {
+    const plFpsInteractableComponent* pInteractable = nullptr;
+    if (pWorld->TryGetComponent(h, pInteractable) && pInteractable->IsActiveAndSimulating())
+      fMaxUseRay = plMath::Max(fMaxUseRay, plMath::Min(pInteractable->m_fUseDistance, 50.0f));
+  }
+
   // 1. what the player looks at
   if (const plPhysicsWorldModuleInterface* pPhysics = pWorld->GetModule<plPhysicsWorldModuleInterface>())
   {
-    plPhysicsQueryParameters params(0, plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic | plPhysicsShapeType::Query | plPhysicsShapeType::Trigger);
+    plPhysicsQueryParameters params(m_uiInteractionLayer, plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic | plPhysicsShapeType::Query | plPhysicsShapeType::Trigger);
     params.m_bIgnoreInitialOverlap = true;
 
     plPhysicsCastResultArray hits;
-    pPhysics->RaycastAll(hits, vEye, vDir, 5.0f, params);
+    pPhysics->RaycastAll(hits, vEye, vDir, fMaxUseRay, params);
 
     float fBest = plMath::MaxValue<float>();
     for (const plPhysicsCastResult& hit : hits.m_Results)
@@ -651,7 +983,7 @@ void plFpsPlayerComponent::UpdateInteraction(const plInputComponent* pInput, boo
       if (pPhysics == nullptr)
         return true;
 
-      plPhysicsQueryParameters params(0, plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic);
+      plPhysicsQueryParameters params(m_uiInteractionLayer, plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic);
       params.m_bIgnoreInitialOverlap = true;
 
       plPhysicsCastResultArray hits;
@@ -715,16 +1047,17 @@ void plFpsPlayerComponent::UpdateInteraction(const plInputComponent* pInput, boo
 
   if (pBest->m_HoldTime.IsPositive())
   {
-    if (bUseHeld)
+    if (bUseHeld && !m_bUseReleaseRequired)
     {
       m_fUseProgress += fDelta / pBest->m_HoldTime.AsFloatInSeconds();
       if (m_fUseProgress >= 1.0f)
       {
         pBest->Use(GetOwner()->GetHandle());
         m_fUseProgress = 0.0f;
+        m_bUseReleaseRequired = true;
       }
     }
-    else
+    else if (!bUseHeld)
     {
       m_fUseProgress = 0.0f;
     }
@@ -733,4 +1066,64 @@ void plFpsPlayerComponent::UpdateInteraction(const plInputComponent* pInput, boo
   {
     pBest->Use(GetOwner()->GetHandle());
   }
+}
+
+
+plFpsPlayerComponent::AimAssistResult plFpsPlayerComponent::ComputeAimAssist(const plVec3& vViewPos, const plVec3& vViewForward, const plVec3& vTargetPos,
+  float fRange, float fConeDegrees, float fSlowdown, float fMagnetismDegPerSec, float fStickMagnitude, float fDelta)
+{
+  AimAssistResult out;
+  if (fRange <= 0.0f || fConeDegrees <= 0.0f || fStickMagnitude <= 0.01f)
+    return out;
+
+  const plVec3 vTo = vTargetPos - vViewPos;
+  const float fDist = vTo.GetLength();
+  if (fDist < 0.25f || fDist > fRange)
+    return out;
+
+  plVec3 vFwd = vViewForward;
+  if (vFwd.NormalizeIfNotZero().Failed())
+    return out;
+
+  const plVec3 vDir = vTo / fDist;
+  const float fDot = plMath::Clamp(vFwd.Dot(vDir), -1.0f, 1.0f);
+  const float fAngleDeg = plMath::ACos(fDot).GetDegree();
+  if (fAngleDeg > fConeDegrees)
+    return out;
+
+  out.m_bTargetInCone = true;
+  const float fCenterFactor = 1.0f - plMath::Clamp(fAngleDeg / fConeDegrees, 0.0f, 1.0f);
+  out.m_fSlowdownScale = plMath::Lerp(1.0f, plMath::Clamp(fSlowdown, 0.1f, 1.0f), fCenterFactor);
+
+  // Horizontal signed angle from view forward toward target (positive turns left / +Z yaw).
+  plVec2 vFwd2(vFwd.x, vFwd.y);
+  plVec2 vDir2(vDir.x, vDir.y);
+  if (vFwd2.NormalizeIfNotZero().Succeeded() && vDir2.NormalizeIfNotZero().Succeeded())
+  {
+    const float fYawErr = plMath::ATan2(vFwd2.x * vDir2.y - vFwd2.y * vDir2.x, vFwd2.Dot(vDir2)).GetRadian();
+    const float fMaxStep = plAngle::MakeFromDegree(fMagnetismDegPerSec * plMath::Clamp(fStickMagnitude, 0.0f, 1.0f) * fCenterFactor * plMath::Max(0.0f, fDelta)).GetRadian();
+    out.m_fYawPullRadians = plMath::Clamp(fYawErr, -fMaxStep, fMaxStep);
+  }
+
+  return out;
+}
+
+bool plFpsPlayerComponent::IsScoreboardHeld() const
+{
+  if (!m_bInputEnabled)
+    return false;
+
+  const plInputComponent* pInput = nullptr;
+  if (GetOwner()->TryGetComponentOfBaseType(pInput) && !m_Actions.m_sScoreboard.IsEmpty())
+  {
+    if (pInput->GetCurrentInputState(m_Actions.m_sScoreboard, true) > 0.5f)
+      return true;
+  }
+
+  plKeyState::Enum st = plKeyState::Up;
+  float fVal = 0.0f;
+  if (plInputManager::TryGetInputSlotState(plInputSlot_KeyTab, st, fVal) && (st == plKeyState::Down || st == plKeyState::Pressed))
+    return true;
+
+  return false;
 }

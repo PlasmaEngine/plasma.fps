@@ -163,6 +163,12 @@ public:
   /// Spins the pickup around Z, in degrees per second.
   float m_fSpinSpeed = 90.0f; // [ property ]
 
+  /// Saved magazine count for dropped weapons (< 0 fills the magazine on pickup).
+  plInt32 m_iSavedMagazine = -1;
+
+  /// When true and this is a weapon pickup with no child meshes yet, instantiates the weapon's World Prefab as a child.
+  bool m_bAutoSpawnWeaponVisual = true; // [ property ]
+
   /// Spawned where the pickup is when a player takes it (a sound, a sparkle).
   plPrefabResourceHandle m_hTakenPrefab;
 

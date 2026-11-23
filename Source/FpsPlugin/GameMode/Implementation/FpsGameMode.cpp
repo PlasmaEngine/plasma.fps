@@ -1,5 +1,6 @@
 #include <FpsPlugin/FpsPCH.h>
 
+#include <Core/Interfaces/PhysicsWorldModule.h>
 #include <Core/ResourceManager/ResourceManager.h>
 #include <Foundation/Configuration/CVar.h>
 #include <FpsPlugin/Character/FpsCharacterComponent.h>
@@ -9,6 +10,7 @@
 #include <FpsPlugin/GameMode/FpsGameMode.h>
 #include <FpsPlugin/GameMode/FpsGameSession.h>
 #include <FpsPlugin/GameMode/FpsLevelComponent.h>
+#include <FpsPlugin/GameMode/FpsObjectiveComponents.h>
 #include <FpsPlugin/Items/FpsInventoryComponent.h>
 #include <FpsPlugin/Player/FpsPlayerComponent.h>
 
@@ -23,12 +25,29 @@ PL_BEGIN_STATIC_REFLECTED_ENUM(plFpsMatchPhase, 1)
   PL_ENUM_CONSTANTS(plFpsMatchPhase::None, plFpsMatchPhase::Warmup, plFpsMatchPhase::InProgress, plFpsMatchPhase::PostMatch)
 PL_END_STATIC_REFLECTED_ENUM;
 
-PL_BEGIN_STATIC_REFLECTED_TYPE(plFpsWave, plNoBase, 1, plRTTIDefaultAllocator<plFpsWave>)
+PL_BEGIN_STATIC_REFLECTED_TYPE(plFpsWaveGroup, plNoBase, 1, plRTTIDefaultAllocator<plFpsWaveGroup>)
 {
   PL_BEGIN_PROPERTIES
   {
     PL_MEMBER_PROPERTY("EnemyPrefab", m_sEnemyPrefab)->AddAttributes(new plAssetBrowserAttribute("CompatibleAsset_Prefab", plDependencyFlags::Package)),
     PL_MEMBER_PROPERTY("Count", m_uiCount)->AddAttributes(new plDefaultValueAttribute(5), new plClampValueAttribute(1, 1000)),
+    PL_MEMBER_PROPERTY("SpawnDelay", m_SpawnDelay),
+    PL_MEMBER_PROPERTY("MaxConcurrent", m_uiMaxConcurrent)->AddAttributes(new plClampValueAttribute(0, 200)),
+    PL_MEMBER_PROPERTY("Boss", m_bBoss),
+  }
+  PL_END_PROPERTIES;
+}
+PL_END_STATIC_REFLECTED_TYPE;
+
+PL_BEGIN_STATIC_REFLECTED_TYPE(plFpsWave, plNoBase, 2, plRTTIDefaultAllocator<plFpsWave>)
+{
+  PL_BEGIN_PROPERTIES
+  {
+    PL_MEMBER_PROPERTY("EnemyPrefab", m_sEnemyPrefab)->AddAttributes(new plAssetBrowserAttribute("CompatibleAsset_Prefab", plDependencyFlags::Package)),
+    PL_MEMBER_PROPERTY("Count", m_uiCount)->AddAttributes(new plDefaultValueAttribute(5), new plClampValueAttribute(1, 1000)),
+    PL_ARRAY_MEMBER_PROPERTY("Groups", m_Groups),
+    PL_MEMBER_PROPERTY("IntermissionEvent", m_sIntermissionEvent)->AddAttributes(new plGroupAttribute("Intermission")),
+    PL_MEMBER_PROPERTY("IntermissionPrefab", m_sIntermissionPrefab)->AddAttributes(new plAssetBrowserAttribute("CompatibleAsset_Prefab", plDependencyFlags::Package), new plGroupAttribute("Intermission")),
   }
   PL_END_PROPERTIES;
 }
@@ -64,12 +83,15 @@ PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsGameMode, 1, plRTTIDefaultAllocator<plFpsGa
     PL_MEMBER_PROPERTY("PlayerPrefab", m_sPlayerPrefab)->AddAttributes(new plAssetBrowserAttribute("CompatibleAsset_Prefab", plDependencyFlags::Package), new plGroupAttribute("Prefabs")),
     PL_MEMBER_PROPERTY("SpawnPlayers", m_bSpawnPlayers)->AddAttributes(new plDefaultValueAttribute(true), new plGroupAttribute("Spawning")),
     PL_ENUM_MEMBER_PROPERTY("SpawnSelection", plFpsSpawnSelection, m_SpawnSelection)->AddAttributes(new plGroupAttribute("Spawning")),
+    PL_MEMBER_PROPERTY("MinSpawnEnemyDistance", m_fMinSpawnEnemyDistance)->AddAttributes(new plClampValueAttribute(0.0f, 500.0f), new plGroupAttribute("Spawning")),
+    PL_MEMBER_PROPERTY("AvoidSpawnInEnemySight", m_bAvoidSpawnInEnemySight)->AddAttributes(new plDefaultValueAttribute(true), new plGroupAttribute("Spawning")),
+    PL_MEMBER_PROPERTY("SpawnSightCollisionLayer", m_uiSpawnSightCollisionLayer)->AddAttributes(new plDynamicEnumAttribute("PhysicsCollisionLayer"), new plGroupAttribute("Spawning")),
   }
   PL_END_PROPERTIES;
 }
 PL_END_DYNAMIC_REFLECTED_TYPE;
 
-PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsMatchMode, 1, plRTTINoAllocator)
+PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsMatchMode, 2, plRTTINoAllocator)
 {
   PL_BEGIN_PROPERTIES
   {
@@ -80,12 +102,21 @@ PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsMatchMode, 1, plRTTINoAllocator)
     PL_MEMBER_PROPERTY("Warmup", m_Warmup)->AddAttributes(new plGroupAttribute("Rules")),
     PL_MEMBER_PROPERTY("KillScore", m_iKillScore)->AddAttributes(new plDefaultValueAttribute(100), new plGroupAttribute("Score")),
     PL_MEMBER_PROPERTY("HeadshotBonus", m_iHeadshotBonus)->AddAttributes(new plDefaultValueAttribute(50), new plGroupAttribute("Score")),
+    PL_MEMBER_PROPERTY("BotPrefab", m_sBotPrefab)->AddAttributes(new plAssetBrowserAttribute("CompatibleAsset_Prefab", plDependencyFlags::Package), new plGroupAttribute("Bots")),
+    PL_MEMBER_PROPERTY("BotTeamSize", m_uiBotTeamSize)->AddAttributes(new plClampValueAttribute(0, 32), new plGroupAttribute("Bots")),
   }
   PL_END_PROPERTIES;
 }
 PL_END_DYNAMIC_REFLECTED_TYPE;
 
-PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsSinglePlayerMode, 1, plRTTIDefaultAllocator<plFpsSinglePlayerMode>)
+PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsSinglePlayerMode, 2, plRTTIDefaultAllocator<plFpsSinglePlayerMode>)
+{
+  PL_BEGIN_PROPERTIES
+  {
+    PL_MEMBER_PROPERTY("KeepInventory", m_bKeepInventory)->AddAttributes(new plDefaultValueAttribute(true), new plGroupAttribute("Spawning")),
+  }
+  PL_END_PROPERTIES;
+}
 PL_END_DYNAMIC_REFLECTED_TYPE;
 
 PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsWavesMode, 1, plRTTIDefaultAllocator<plFpsWavesMode>)
@@ -122,6 +153,47 @@ PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsTeamDeathmatchMode, 1, plRTTIDefaultAllocat
 }
 PL_END_DYNAMIC_REFLECTED_TYPE;
 
+PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsDominationMode, 1, plRTTIDefaultAllocator<plFpsDominationMode>)
+{
+  PL_BEGIN_PROPERTIES
+  {
+    PL_MEMBER_PROPERTY("Teams", m_uiTeams)->AddAttributes(new plDefaultValueAttribute(2), new plClampValueAttribute(2, 16), new plGroupAttribute("Teams")),
+    PL_MEMBER_PROPERTY("AutoBalance", m_bAutoBalance)->AddAttributes(new plDefaultValueAttribute(true), new plGroupAttribute("Teams")),
+    PL_MEMBER_PROPERTY("ScoreLimit", m_fScoreLimit)->AddAttributes(new plDefaultValueAttribute(200.0f), new plClampValueAttribute(1.0f, 100000.0f), new plGroupAttribute("Objectives")),
+    PL_MEMBER_PROPERTY("PointsPerZonePerSecond", m_fPointsPerZonePerSecond)->AddAttributes(new plDefaultValueAttribute(1.0f), new plClampValueAttribute(0.0f, 100.0f), new plGroupAttribute("Objectives")),
+  }
+  PL_END_PROPERTIES;
+}
+PL_END_DYNAMIC_REFLECTED_TYPE;
+
+PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsKothMode, 1, plRTTIDefaultAllocator<plFpsKothMode>)
+{
+  PL_BEGIN_PROPERTIES
+  {
+    PL_MEMBER_PROPERTY("Teams", m_uiTeams)->AddAttributes(new plDefaultValueAttribute(2), new plClampValueAttribute(2, 16), new plGroupAttribute("Teams")),
+    PL_MEMBER_PROPERTY("AutoBalance", m_bAutoBalance)->AddAttributes(new plDefaultValueAttribute(true), new plGroupAttribute("Teams")),
+    PL_MEMBER_PROPERTY("ScoreLimit", m_fScoreLimit)->AddAttributes(new plDefaultValueAttribute(100.0f), new plClampValueAttribute(1.0f, 100000.0f), new plGroupAttribute("Objectives")),
+    PL_MEMBER_PROPERTY("HillDuration", m_HillDuration)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(45.0)), new plGroupAttribute("Objectives")),
+    PL_MEMBER_PROPERTY("RandomOrder", m_bRandomOrder)->AddAttributes(new plGroupAttribute("Objectives")),
+  }
+  PL_END_PROPERTIES;
+}
+PL_END_DYNAMIC_REFLECTED_TYPE;
+
+PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsEliminationMode, 1, plRTTIDefaultAllocator<plFpsEliminationMode>)
+{
+  PL_BEGIN_PROPERTIES
+  {
+    PL_MEMBER_PROPERTY("Teams", m_uiTeams)->AddAttributes(new plDefaultValueAttribute(2), new plClampValueAttribute(2, 16), new plGroupAttribute("Teams")),
+    PL_MEMBER_PROPERTY("AutoBalance", m_bAutoBalance)->AddAttributes(new plDefaultValueAttribute(true), new plGroupAttribute("Teams")),
+    PL_MEMBER_PROPERTY("RoundsToWin", m_uiRoundsToWin)->AddAttributes(new plDefaultValueAttribute(3), new plClampValueAttribute(1, 99), new plGroupAttribute("Rounds")),
+    PL_MEMBER_PROPERTY("RoundTimeLimit", m_RoundTimeLimit)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(120.0)), new plGroupAttribute("Rounds")),
+    PL_MEMBER_PROPERTY("RoundEndDelay", m_RoundEndDelay)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(3.0)), new plGroupAttribute("Rounds")),
+  }
+  PL_END_PROPERTIES;
+}
+PL_END_DYNAMIC_REFLECTED_TYPE;
+
 PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsMenuGameMode, 1, plRTTIDefaultAllocator<plFpsMenuGameMode>)
 PL_END_DYNAMIC_REFLECTED_TYPE;
 // clang-format on
@@ -147,6 +219,38 @@ namespace
     }
   }
 } // namespace
+
+//////////////////////////////////////////////////////////////////////////
+// plFpsWave
+
+void plFpsWave::GetEffectiveGroups(plHybridArray<plFpsWaveGroup, 4>& out_Groups) const
+{
+  out_Groups.Clear();
+  if (!m_Groups.IsEmpty())
+  {
+    for (const plFpsWaveGroup& g : m_Groups)
+      out_Groups.PushBack(g);
+    return;
+  }
+
+  if (m_uiCount > 0 || !m_sEnemyPrefab.IsEmpty())
+  {
+    plFpsWaveGroup& g = out_Groups.ExpandAndGetRef();
+    g.m_sEnemyPrefab = m_sEnemyPrefab;
+    g.m_uiCount = m_uiCount;
+  }
+}
+
+plUInt32 plFpsWave::GetTotalCount() const
+{
+  if (m_Groups.IsEmpty())
+    return m_uiCount;
+
+  plUInt32 uiTotal = 0;
+  for (const plFpsWaveGroup& g : m_Groups)
+    uiTotal += g.m_uiCount;
+  return uiTotal;
+}
 
 //////////////////////////////////////////////////////////////////////////
 // plFpsGameMode
@@ -367,6 +471,13 @@ bool plFpsGameMode::CanDamage(const plGameObject* pVictim, const plGameObject* p
   return true;
 }
 
+bool plFpsGameMode::GetAiGoal(const plGameObject* pAi, plVec3& out_vGoal) const
+{
+  PL_IGNORE_UNUSED(pAi);
+  PL_IGNORE_UNUSED(out_vGoal);
+  return false;
+}
+
 const plFpsSpawnPointComponent* plFpsGameMode::PickSpawnPoint(plFpsSpawnUse::Enum use, plUInt16 uiTeam, bool bTeamMatters, const plGameObject* pSpawning)
 {
   plHybridArray<const plFpsSpawnPointComponent*, 32> candidates;
@@ -423,6 +534,20 @@ const plFpsSpawnPointComponent* plFpsGameMode::PickSpawnPoint(plFpsSpawnUse::Enu
       candidates = free;
   }
 
+  // Prefer spawn points outside minimum enemy distance and out of enemy line-of-sight.
+  if (m_fMinSpawnEnemyDistance > 0.0f || m_bAvoidSpawnInEnemySight)
+  {
+    plHybridArray<const plFpsSpawnPointComponent*, 32> safe;
+    for (const plFpsSpawnPointComponent* pPoint : candidates)
+    {
+      if (IsSpawnPointSafe(pPoint->GetOwner()->GetGlobalPosition(), uiTeam, bTeamMatters, pSpawning))
+        safe.PushBack(pPoint);
+    }
+
+    if (!safe.IsEmpty())
+      candidates = safe;
+  }
+
   switch (m_SpawnSelection)
   {
     case plFpsSpawnSelection::Random:
@@ -459,8 +584,70 @@ const plFpsSpawnPointComponent* plFpsGameMode::PickSpawnPoint(plFpsSpawnUse::Enu
   }
 }
 
+bool plFpsGameMode::IsSpawnPointSafe(const plVec3& vSpawnPos, plUInt16 uiTeam, bool bTeamMatters, const plGameObject* pSpawning) const
+{
+  if (m_pWorld == nullptr)
+    return true;
+
+  const plFpsWorldModule* pModule = GetModule();
+  if (pModule == nullptr)
+    return true;
+
+  const plGameObject* pSpawningRoot = pSpawning ? GetRoot(pSpawning) : nullptr;
+  const float fMinDistSq = m_fMinSpawnEnemyDistance * m_fMinSpawnEnemyDistance;
+  const plPhysicsWorldModuleInterface* pPhysics = m_bAvoidSpawnInEnemySight ? m_pWorld->GetModuleReadOnly<plPhysicsWorldModuleInterface>() : nullptr;
+  const plVec3 vSpawnEye = vSpawnPos + plVec3(0.0f, 0.0f, 1.6f);
+
+  bool bSafe = true;
+  ForEachLiving(m_pWorld, pModule, [&](const plFpsHealthComponent* pHealth)
+    {
+      if (!bSafe)
+        return;
+
+      const plGameObject* pEnemyRoot = GetRoot(pHealth->GetOwner());
+      if (pSpawningRoot != nullptr && pEnemyRoot == pSpawningRoot)
+        return;
+
+      if (bTeamMatters && pEnemyRoot->GetTeamID() == uiTeam)
+        return;
+
+      const plVec3 vEnemyPos = pHealth->GetOwner()->GetGlobalPosition();
+      const float fDistSq = (vEnemyPos - vSpawnPos).GetLengthSquared();
+      if (fMinDistSq > 0.0f && fDistSq < fMinDistSq)
+      {
+        bSafe = false;
+        return;
+      }
+
+      if (pPhysics != nullptr)
+      {
+        const plVec3 vEnemyEye = vEnemyPos + plVec3(0.0f, 0.0f, 1.6f);
+        const plVec3 vDelta = vSpawnEye - vEnemyEye;
+        const float fDist = vDelta.GetLength();
+        if (fDist < 0.25f)
+        {
+          bSafe = false;
+          return;
+        }
+
+        plPhysicsQueryParameters query(m_uiSpawnSightCollisionLayer);
+        query.m_ShapeTypes = plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic;
+        plPhysicsCastResult hit;
+        if (!pPhysics->Raycast(hit, vEnemyEye, vDelta / fDist, fDist - 0.1f, query))
+        {
+          // Unobstructed line-of-sight between a living enemy and this spawn point.
+          bSafe = false;
+        }
+      } });
+
+  return bSafe;
+}
+
 void plFpsGameMode::RespawnPlayer(plFpsPlayerComponent* pPlayer)
 {
+  if (!plFpsWorldModule::IsWorldAuthority(GetWorld()))
+    return;
+
   plGameObject* pObject = pPlayer->GetOwner();
 
   if (const plFpsSpawnPointComponent* pPoint = PickSpawnPoint(plFpsSpawnUse::Players, pObject->GetTeamID(), UsesTeams(), pObject))
@@ -481,8 +668,14 @@ void plFpsGameMode::RespawnPlayer(plFpsPlayerComponent* pPlayer)
   if (plFpsHealthComponent* pHealth = pPlayer->GetHealth())
     pHealth->Revive();
 
-  if (plFpsInventoryComponent* pInventory = pPlayer->GetInventory())
+  if (plFpsInventoryComponent* pInventory = pPlayer->GetInventory(); pInventory != nullptr && ResetsInventoryOnRespawn())
     pInventory->ResetToStart();
+
+  if (plFpsWorldModule* pModule = GetWorld()->GetModule<plFpsWorldModule>())
+  {
+    if (pModule->m_OnAuthoritativeRespawn.IsValid())
+      pModule->m_OnAuthoritativeRespawn(pObject->GetHandle(), pObject->GetGlobalTransform());
+  }
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -495,11 +688,184 @@ void plFpsMatchMode::OnEnter()
 {
   m_PendingRespawns.Clear();
   m_LivesUsed.Clear();
+  m_Bots.Clear();
+  m_BotKillsPerTeam.Clear();
   m_bPlayersWon = false;
   m_sResult.Clear();
   m_Phase = plFpsMatchPhase::None;
 
   SetPhase(m_Warmup.IsPositive() ? plFpsMatchPhase::Warmup : plFpsMatchPhase::InProgress);
+}
+
+void plFpsMatchMode::OnStart()
+{
+  SUPER::OnStart();
+  SpawnBots();
+}
+
+plUInt16 plFpsMatchMode::GetBotSpawnTeam(plUInt32 uiBotIndex, plUInt16 uiTeam) const
+{
+  // without teams every bot is its own side; 100 keeps clear of the players' team ids
+  return UsesTeams() ? uiTeam : static_cast<plUInt16>(100 + uiBotIndex);
+}
+
+bool plFpsMatchMode::IsBotAlive(const Bot& bot) const
+{
+  plGameObject* pObject = nullptr;
+  if (!GetWorld()->TryGetObject(bot.m_hObject, pObject))
+    return false;
+
+  const plFpsHealthComponent* pHealth = plFpsUtils::FindComponentInChildren<plFpsHealthComponent>(pObject);
+  return pHealth == nullptr || !pHealth->IsDead();
+}
+
+bool plFpsMatchMode::SpawnBot(Bot& inout_bot)
+{
+  plWorld* pWorld = GetWorld();
+
+  // the body of a bot that died stays until its health component removes it; a new life does not wait for that
+  if (!inout_bot.m_hObject.IsInvalidated())
+  {
+    pWorld->DeleteObjectDelayed(inout_bot.m_hObject);
+    inout_bot.m_hObject.Invalidate();
+  }
+
+  plTransform t = plTransform::MakeIdentity();
+  if (const plFpsSpawnPointComponent* pPoint = PickSpawnPoint(plFpsSpawnUse::Players, inout_bot.m_uiTeam, UsesTeams()))
+    t = pPoint->GetOwner()->GetGlobalTransform();
+
+  plHybridArray<plGameObjectHandle, 1> roots;
+  if (!SpawnPrefab(m_sBotPrefab, t, &roots, &inout_bot.m_uiTeam) || roots.IsEmpty())
+    return false;
+
+  inout_bot.m_hObject = roots[0];
+  inout_bot.m_bDead = false;
+  return true;
+}
+
+void plFpsMatchMode::SpawnBots()
+{
+  if (m_sBotPrefab.IsEmpty() || m_uiBotTeamSize == 0 || !plFpsWorldModule::IsWorldAuthority(GetWorld()))
+    return;
+
+  const plUInt16 uiTeams = plMath::Max<plUInt16>(1, GetTeamCount());
+
+  for (plUInt16 uiTeam = 0; uiTeam < uiTeams; ++uiTeam)
+  {
+    // the players on this team take places first; without teams every player takes one
+    plUInt32 uiPlayers = 0;
+    for (const plComponentHandle& h : GetModule()->GetPlayers())
+    {
+      plFpsPlayerComponent* pPlayer = nullptr;
+      if (GetWorld()->TryGetComponent(h, pPlayer) && (!UsesTeams() || pPlayer->GetOwner()->GetTeamID() == uiTeam))
+        ++uiPlayers;
+    }
+
+    for (plUInt32 i = uiPlayers; i < m_uiBotTeamSize; ++i)
+    {
+      Bot bot;
+      bot.m_uiTeam = GetBotSpawnTeam(m_Bots.GetCount(), uiTeam);
+      if (SpawnBot(bot))
+        m_Bots.PushBack(bot);
+    }
+  }
+}
+
+void plFpsMatchMode::RespawnAllBots()
+{
+  for (Bot& bot : m_Bots)
+    SpawnBot(bot);
+}
+
+void plFpsMatchMode::UpdateBots(plTime now)
+{
+  for (Bot& bot : m_Bots)
+  {
+    if (IsBotAlive(bot))
+      continue;
+
+    if (!bot.m_bDead)
+    {
+      bot.m_bDead = true;
+      bot.m_DiedAt = now;
+    }
+
+    if (RespawnsBots() && !IsMatchOver() && now - bot.m_DiedAt >= m_RespawnDelay * m_ActiveDifficulty.m_fRespawnDelayScale)
+      SpawnBot(bot);
+  }
+}
+
+bool plFpsMatchMode::IsBot(const plGameObject* pObject) const
+{
+  if (pObject == nullptr)
+    return false;
+
+  const plGameObject* pRoot = GetRoot(pObject);
+  for (const Bot& bot : m_Bots)
+  {
+    if (bot.m_hObject == pRoot->GetHandle())
+      return true;
+  }
+
+  return false;
+}
+
+plUInt32 plFpsMatchMode::GetBotCount(plUInt16 uiTeam) const
+{
+  plUInt32 uiCount = 0;
+  for (const Bot& bot : m_Bots)
+  {
+    if (bot.m_uiTeam == uiTeam)
+      ++uiCount;
+  }
+  return uiCount;
+}
+
+plUInt32 plFpsMatchMode::GetLivingBotCount(plUInt16 uiTeam) const
+{
+  plUInt32 uiCount = 0;
+  for (const Bot& bot : m_Bots)
+  {
+    if (bot.m_uiTeam == uiTeam && IsBotAlive(bot))
+      ++uiCount;
+  }
+  return uiCount;
+}
+
+plInt32 plFpsMatchMode::GetBotKills(plUInt16 uiTeam) const
+{
+  plInt32 iKills = 0;
+  m_BotKillsPerTeam.TryGetValue(uiTeam, iKills);
+  return iKills;
+}
+
+bool plFpsMatchMode::FindNearestEnemy(const plGameObject* pAi, plVec3& out_vPosition) const
+{
+  const plVec3 vFrom = pAi->GetGlobalPosition();
+  float fBest = plMath::MaxValue<float>();
+  bool bFound = false;
+
+  ForEachLiving(GetWorld(), GetModule(), [&](const plFpsHealthComponent* pHealth)
+    {
+      if (!IsEnemy(pHealth->GetOwner(), pAi))
+        return;
+
+      const plVec3 vPos = pHealth->GetOwner()->GetGlobalPosition();
+      const float fDist = (vPos - vFrom).GetLengthSquared();
+      if (fDist < fBest)
+      {
+        fBest = fDist;
+        out_vPosition = vPos;
+        bFound = true;
+      } });
+
+  return bFound;
+}
+
+bool plFpsMatchMode::GetAiGoal(const plGameObject* pAi, plVec3& out_vGoal) const
+{
+  // the mode's bots hunt; the level's own AIs keep to their encounters
+  return IsBot(pAi) && FindNearestEnemy(pAi, out_vGoal);
 }
 
 void plFpsMatchMode::SetPhase(plFpsMatchPhase::Enum phase)
@@ -530,6 +896,7 @@ void plFpsMatchMode::SetPhase(plFpsMatchPhase::Enum phase)
         pPlayer->m_iKills = 0;
         pPlayer->m_iScore = 0;
         pPlayer->m_iDeaths = 0;
+        pPlayer->m_iAssists = 0;
       }
     }
 
@@ -625,6 +992,21 @@ void plFpsMatchMode::OnGameEvent(const plFpsGameEvent& e)
     pModule->RaiseEvent(score);
   }
 
+  // a bot's kill counts for its team (and for itself, in modes without teams)
+  if (m_Phase == plFpsMatchPhase::InProgress && pKiller != nullptr && pKillerPlayer == nullptr && (pVictim == nullptr || IsEnemy(pVictim, pKiller)))
+  {
+    const plGameObject* pKillerRoot = GetRoot(pKiller);
+    for (Bot& bot : m_Bots)
+    {
+      if (bot.m_hObject == pKillerRoot->GetHandle())
+      {
+        ++bot.m_iKills;
+        ++m_BotKillsPerTeam[bot.m_uiTeam];
+        break;
+      }
+    }
+  }
+
   if (pVictimPlayer != nullptr && !IsMatchOver())
   {
     plUInt32& uiUsed = m_LivesUsed[pVictimPlayer->GetHandle()];
@@ -667,6 +1049,8 @@ void plFpsMatchMode::OnGameEvent(const plFpsGameEvent& e)
 void plFpsMatchMode::OnUpdate()
 {
   plWorld* pWorld = GetWorld();
+  if (!plFpsWorldModule::IsWorldAuthority(pWorld))
+    return;
   const plTime now = GetTime();
 
   if (cvar_FpsDebugEndMatch != 0)
@@ -688,6 +1072,8 @@ void plFpsMatchMode::OnUpdate()
     if (pWorld->TryGetComponent(hPlayer, pPlayer))
       RespawnPlayer(pPlayer);
   }
+
+  UpdateBots(now);
 
   if (m_Phase == plFpsMatchPhase::Warmup)
   {
@@ -728,6 +1114,27 @@ plString plFpsMatchMode::GetObjectiveText() const
 // plFpsSinglePlayerMode
 
 plFpsSinglePlayerMode::plFpsSinglePlayerMode() = default;
+
+namespace
+{
+  bool IsPlayerSide(const plGameObject* pObject)
+  {
+    return pObject != nullptr && plFpsUtils::FindComponentInParents<plFpsPlayerComponent>(const_cast<plGameObject*>(pObject)) != nullptr;
+  }
+} // namespace
+
+bool plFpsSinglePlayerMode::CanDamage(const plGameObject* pVictim, const plGameObject* pInstigator) const
+{
+  if (m_bFriendlyFire || pVictim == nullptr || pInstigator == nullptr || GetRoot(pVictim) == GetRoot(pInstigator))
+    return true;
+
+  return IsPlayerSide(pVictim) != IsPlayerSide(pInstigator);
+}
+
+bool plFpsSinglePlayerMode::IsEnemy(const plGameObject* pVictim, const plGameObject* pKiller) const
+{
+  return GetRoot(pVictim) != GetRoot(pKiller) && IsPlayerSide(pVictim) != IsPlayerSide(pKiller);
+}
 plFpsSinglePlayerMode::~plFpsSinglePlayerMode() = default;
 
 //////////////////////////////////////////////////////////////////////////
@@ -742,6 +1149,8 @@ void plFpsWavesMode::OnEnter()
   m_uiToSpawn = 0;
   m_bWaitingForWave = false;
   m_Enemies.Clear();
+  m_ActiveGroups.Clear();
+  m_uiNextGroupCursor = 0;
   m_Waves.Clear();
 
   if (m_bUseInlineWaves)
@@ -755,8 +1164,16 @@ void plFpsWavesMode::OnEnter()
 
   for (const plFpsWave& w : m_Waves)
   {
-    if (!w.m_sEnemyPrefab.IsEmpty())
-      plResourceManager::PreloadResource(plResourceManager::LoadResource<plPrefabResource>(w.m_sEnemyPrefab));
+    plHybridArray<plFpsWaveGroup, 4> groups;
+    w.GetEffectiveGroups(groups);
+    for (const plFpsWaveGroup& g : groups)
+    {
+      if (!g.m_sEnemyPrefab.IsEmpty())
+        plResourceManager::PreloadResource(plResourceManager::LoadResource<plPrefabResource>(g.m_sEnemyPrefab));
+    }
+
+    if (!w.m_sIntermissionPrefab.IsEmpty())
+      plResourceManager::PreloadResource(plResourceManager::LoadResource<plPrefabResource>(w.m_sIntermissionPrefab));
   }
 
   SUPER::OnEnter();
@@ -798,16 +1215,47 @@ bool plFpsWavesMode::IsEnemyAlive(const Enemy& enemy) const
   return !GetWorld()->TryGetComponent(enemy.m_hHealth, pHealth) || !pHealth->IsDead();
 }
 
+plUInt32 plFpsWavesMode::GetGroupAliveCount(plUInt32 uiGroupIndex) const
+{
+  plUInt32 uiAlive = 0;
+  for (const Enemy& enemy : m_Enemies)
+  {
+    if (enemy.m_uiGroupIndex == uiGroupIndex && IsEnemyAlive(enemy))
+      ++uiAlive;
+  }
+  return uiAlive;
+}
+
 void plFpsWavesMode::StartWave(plInt32 iWave)
 {
   m_iWave = iWave;
   m_bWaitingForWave = false;
+  m_ActiveGroups.Clear();
+  m_uiNextGroupCursor = 0;
+  m_uiToSpawn = 0;
 
+  const plTime now = GetTime();
   const plFpsWave& wave = *GetWave(iWave);
-  // the difficulty sizes the wave; a wave with enemies keeps at least one
-  m_uiToSpawn = wave.m_uiCount == 0 ? 0u : plMath::Max(1u, (plUInt32)plMath::Round(wave.m_uiCount * m_ActiveDifficulty.m_fWaveSizeScale));
-  m_hWavePrefab = wave.m_sEnemyPrefab.IsEmpty() ? plPrefabResourceHandle() : plResourceManager::LoadResource<plPrefabResource>(wave.m_sEnemyPrefab);
-  m_NextSpawn = GetTime();
+
+  plHybridArray<plFpsWaveGroup, 4> groups;
+  wave.GetEffectiveGroups(groups);
+
+  for (const plFpsWaveGroup& g : groups)
+  {
+    const plUInt32 uiCount = g.m_uiCount == 0 ? 0u : (g.m_bBoss ? g.m_uiCount : plMath::Max(1u, (plUInt32)plMath::Round(g.m_uiCount * m_ActiveDifficulty.m_fWaveSizeScale)));
+    if (uiCount == 0)
+      continue;
+
+    GroupRuntime& rt = m_ActiveGroups.ExpandAndGetRef();
+    rt.m_hPrefab = g.m_sEnemyPrefab.IsEmpty() ? plPrefabResourceHandle() : plResourceManager::LoadResource<plPrefabResource>(g.m_sEnemyPrefab);
+    rt.m_uiRemaining = uiCount;
+    rt.m_uiMaxConcurrent = g.m_uiMaxConcurrent;
+    rt.m_ReadyTime = now + g.m_SpawnDelay;
+    rt.m_bBoss = g.m_bBoss;
+    m_uiToSpawn += uiCount;
+  }
+
+  m_NextSpawn = now;
 
   plFpsGameEvent e;
   e.m_Type = plFpsGameEvent::Type::WaveStarted;
@@ -815,42 +1263,99 @@ void plFpsWavesMode::StartWave(plInt32 iWave)
   GetModule()->RaiseEvent(e);
 }
 
-void plFpsWavesMode::SpawnEnemy()
+bool plFpsWavesMode::TrySpawnNextEnemy(plTime now)
 {
-  if (!m_hWavePrefab.IsValid())
+  if (m_ActiveGroups.IsEmpty())
   {
     m_uiToSpawn = 0;
-    return;
+    return false;
   }
 
-  const plFpsSpawnPointComponent* pPoint = PickSpawnPoint(plFpsSpawnUse::Enemies, 0, false);
+  const plUInt32 uiGroupCount = m_ActiveGroups.GetCount();
+  plUInt32 uiSelected = plInvalidIndex;
+
+  bool bAnyValidPrefabRemaining = false;
+  for (plUInt32 offset = 0; offset < uiGroupCount; ++offset)
+  {
+    const plUInt32 idx = (m_uiNextGroupCursor + offset) % uiGroupCount;
+    const GroupRuntime& g = m_ActiveGroups[idx];
+    if (g.m_uiRemaining == 0)
+      continue;
+    if (!g.m_hPrefab.IsValid())
+      continue;
+
+    bAnyValidPrefabRemaining = true;
+    if (now < g.m_ReadyTime)
+      continue;
+
+    if (g.m_uiMaxConcurrent > 0 && GetGroupAliveCount(idx) >= g.m_uiMaxConcurrent)
+      continue;
+
+    uiSelected = idx;
+    m_uiNextGroupCursor = (idx + 1) % uiGroupCount;
+    break;
+  }
+
+  if (!bAnyValidPrefabRemaining)
+  {
+    for (GroupRuntime& g : m_ActiveGroups)
+      g.m_uiRemaining = 0;
+    m_uiToSpawn = 0;
+    return false;
+  }
+
+  if (uiSelected == plInvalidIndex)
+    return false;
+
+  const plFpsSpawnPointComponent* pPoint = PickSpawnPoint(plFpsSpawnUse::Enemies, m_uiEnemyTeam, false);
   if (pPoint == nullptr)
   {
     plLog::Warning("FPS waves: wave {} has enemies but the level has no spawn point for enemies.", m_iWave);
+    for (GroupRuntime& g : m_ActiveGroups)
+      g.m_uiRemaining = 0;
     m_uiToSpawn = 0;
-    return;
+    return false;
   }
 
+  GroupRuntime& group = m_ActiveGroups[uiSelected];
   plDynamicArray<plGameObject*> roots;
   plPrefabInstantiationOptions options;
   options.m_pCreatedRootObjectsOut = &roots;
   options.m_pOverrideTeamID = &m_uiEnemyTeam;
 
-  plPrefabResource::InstantiatePrefab(m_hWavePrefab, true, *GetWorld(), pPoint->GetOwner()->GetGlobalTransform(), options);
+  plPrefabResource::InstantiatePrefab(group.m_hPrefab, true, *GetWorld(), pPoint->GetOwner()->GetGlobalTransform(), options);
 
   for (plGameObject* pRoot : roots)
   {
-    // the enemy plays at the difficulty (its AI applies it again when it starts; once is all it takes)
     ApplyDifficultyToAi(plFpsUtils::FindComponentInChildren<plFpsAiShooterComponent>(pRoot));
 
     Enemy& enemy = m_Enemies.ExpandAndGetRef();
     enemy.m_hObject = pRoot->GetHandle();
+    enemy.m_uiGroupIndex = uiSelected;
 
     if (const plFpsHealthComponent* pHealth = plFpsUtils::FindComponentInChildren<plFpsHealthComponent>(pRoot))
       enemy.m_hHealth = pHealth->GetHandle();
   }
 
-  --m_uiToSpawn;
+  --group.m_uiRemaining;
+  if (m_uiToSpawn > 0)
+    --m_uiToSpawn;
+
+  return true;
+}
+
+void plFpsWavesMode::TriggerIntermission(const plFpsWave& wave)
+{
+  if (!wave.m_sIntermissionPrefab.IsEmpty())
+  {
+    plTransform t = plTransform::MakeIdentity();
+    if (const plFpsWaveSpawnerComponent* pSpawner = plFpsWaveSpawnerComponent::FindInWorld(GetWorld()))
+      t = pSpawner->GetOwner()->GetGlobalTransform();
+    else if (const plFpsSpawnPointComponent* pPoint = PickSpawnPoint(plFpsSpawnUse::Players, 0, false))
+      t = pPoint->GetOwner()->GetGlobalTransform();
+
+    SpawnPrefab(wave.m_sIntermissionPrefab, t);
+  }
 }
 
 void plFpsWavesMode::UpdateMatch()
@@ -886,8 +1391,8 @@ void plFpsWavesMode::UpdateMatch()
     const plUInt32 uiMaxAlive = plMath::Max(1u, (plUInt32)plMath::Round(m_uiMaxAlive * m_ActiveDifficulty.m_fMaxAliveScale));
     if (now >= m_NextSpawn && m_Enemies.GetCount() < uiMaxAlive)
     {
-      SpawnEnemy();
-      m_NextSpawn = now + m_SpawnInterval;
+      if (TrySpawnNextEnemy(now))
+        m_NextSpawn = now + m_SpawnInterval;
     }
     return;
   }
@@ -897,10 +1402,17 @@ void plFpsWavesMode::UpdateMatch()
 
   if (!m_bWaitingForWave)
   {
+    const plFpsWave* pClearedWave = GetWave(m_iWave);
+
     plFpsGameEvent e;
     e.m_Type = plFpsGameEvent::Type::WaveCleared;
     e.m_fValue = (float)m_iWave;
+    if (pClearedWave != nullptr)
+      e.m_sText = pClearedWave->m_sIntermissionEvent;
     GetModule()->RaiseEvent(e);
+
+    if (pClearedWave != nullptr)
+      TriggerIntermission(*pClearedWave);
 
     if (m_iWave >= (plInt32)m_Waves.GetCount())
     {
@@ -969,6 +1481,15 @@ void plFpsDeathmatchMode::CheckEnd()
       plStringBuilder s;
       s.SetFormat("{} wins", pPlayer->GetOwner()->GetName());
       EndMatch(pPlayer->GetOwner()->GetHandle(), s);
+      return;
+    }
+  }
+
+  for (const Bot& bot : m_Bots)
+  {
+    if (bot.m_iKills >= (plInt32)m_uiScoreLimit)
+    {
+      EndMatch(plGameObjectHandle(), "A bot wins");
       return;
     }
   }
@@ -1064,6 +1585,12 @@ void plFpsTeamDeathmatchMode::CheckEnd()
       teamKills[pPlayer->GetOwner()->GetTeamID()] += pPlayer->m_iKills;
   }
 
+  for (plUInt16 uiTeam = 0; uiTeam < m_uiTeams; ++uiTeam)
+  {
+    if (const plInt32 iBotKills = GetBotKills(uiTeam); iBotKills > 0)
+      teamKills[uiTeam] += iBotKills;
+  }
+
   for (auto it : teamKills)
   {
     if (it.Value() < (plInt32)m_uiScoreLimit)
@@ -1079,6 +1606,530 @@ void plFpsTeamDeathmatchMode::CheckEnd()
     EndMatch(plGameObjectHandle(), s, bPlayersWon);
     return;
   }
+}
+
+namespace
+{
+  void AutoBalancePlayerTeams(plWorld* pWorld, plFpsWorldModule* pModule, plUInt16 uiTeams)
+  {
+    if (uiTeams == 0)
+      return;
+
+    plHybridArray<plUInt32, 16> members;
+    members.SetCount(uiTeams);
+
+    plHybridArray<plFpsPlayerComponent*, 16> unassigned;
+    for (const plComponentHandle& h : pModule->GetPlayers())
+    {
+      plFpsPlayerComponent* pPlayer = nullptr;
+      if (!pWorld->TryGetComponent(h, pPlayer))
+        continue;
+
+      const plInt32 iPreferred = plFpsGameSession::Get().GetPlayer(pPlayer->m_uiPlayerIndex).m_iPreferredTeam;
+      if (iPreferred >= 0 && iPreferred < (plInt32)uiTeams)
+      {
+        pPlayer->GetOwner()->SetTeamID((plUInt16)iPreferred);
+        ++members[iPreferred];
+      }
+      else
+      {
+        unassigned.PushBack(pPlayer);
+      }
+    }
+
+    for (plFpsPlayerComponent* pPlayer : unassigned)
+    {
+      plUInt32 uiSmallest = 0;
+      for (plUInt32 t = 1; t < members.GetCount(); ++t)
+      {
+        if (members[t] < members[uiSmallest])
+          uiSmallest = t;
+      }
+
+      pPlayer->GetOwner()->SetTeamID((plUInt16)uiSmallest);
+      ++members[uiSmallest];
+    }
+  }
+} // namespace
+
+//////////////////////////////////////////////////////////////////////////
+// plFpsDominationMode
+
+plFpsDominationMode::plFpsDominationMode() = default;
+plFpsDominationMode::~plFpsDominationMode() = default;
+
+void plFpsDominationMode::OnEnter()
+{
+  m_TeamScores.Clear();
+  SUPER::OnEnter();
+}
+
+void plFpsDominationMode::OnStart()
+{
+  if (m_bAutoBalance && m_uiTeams > 0)
+    AutoBalancePlayerTeams(GetWorld(), GetModule(), m_uiTeams);
+
+  SUPER::OnStart();
+}
+
+float plFpsDominationMode::GetTeamScore(plUInt16 uiTeam) const
+{
+  float fScore = 0.0f;
+  m_TeamScores.TryGetValue(uiTeam, fScore);
+  return fScore;
+}
+
+void plFpsDominationMode::UpdateMatch()
+{
+  plWorld* pWorld = GetWorld();
+  plFpsWorldModule* pModule = GetModule();
+  const float fDt = (float)pWorld->GetClock().GetTimeDiff().GetSeconds();
+  if (fDt <= 0.0f)
+    return;
+
+  for (const plComponentHandle& hZone : pModule->GetCaptureZones())
+  {
+    const plFpsCaptureZoneComponent* pZone = nullptr;
+    if (!pWorld->TryGetComponent(hZone, pZone) || !pZone->IsActiveZone() || pZone->IsContested())
+      continue;
+
+    const plUInt16 uiOwner = pZone->GetOwnerTeam();
+    if (uiOwner == plFpsCaptureZoneComponent::NeutralTeam)
+      continue;
+
+    float& fScore = m_TeamScores[uiOwner];
+    fScore += pZone->m_fPointsPerSecond * m_fPointsPerZonePerSecond * fDt;
+
+    if (m_fScoreLimit > 0.0f && fScore >= m_fScoreLimit)
+    {
+      bool bPlayersWon = false;
+      if (const plFpsPlayerComponent* pLocal = pModule->FindPlayer(0))
+        bPlayersWon = pLocal->GetOwner()->GetTeamID() == uiOwner;
+
+      plStringBuilder s;
+      s.SetFormat("Team {} dominates", uiOwner);
+      EndMatch(plGameObjectHandle(), s, bPlayersWon);
+      return;
+    }
+  }
+}
+
+bool plFpsDominationMode::GetAiGoal(const plGameObject* pAi, plVec3& out_vGoal) const
+{
+  if (!IsBot(pAi))
+    return false;
+
+  plWorld* pWorld = GetWorld();
+  const plUInt16 uiTeam = GetRoot(pAi)->GetTeamID();
+  const plVec3 vFrom = pAi->GetGlobalPosition();
+  float fBest = plMath::MaxValue<float>();
+  bool bFound = false;
+
+  for (const plComponentHandle& hZone : GetModule()->GetCaptureZones())
+  {
+    const plFpsCaptureZoneComponent* pZone = nullptr;
+    if (!pWorld->TryGetComponent(hZone, pZone) || !pZone->IsActiveZone())
+      continue;
+
+    // a zone the team holds needs no visit unless someone contests it
+    if (pZone->GetOwnerTeam() == uiTeam && !pZone->IsContested())
+      continue;
+
+    const plVec3 vZone = pZone->GetOwner()->GetGlobalPosition();
+    const float fDist = (vZone - vFrom).GetLengthSquared();
+    if (fDist < fBest)
+    {
+      fBest = fDist;
+      out_vGoal = vZone;
+      bFound = true;
+    }
+  }
+
+  return bFound || FindNearestEnemy(pAi, out_vGoal);
+}
+
+plString plFpsDominationMode::GetObjectiveText() const
+{
+  plString s = SUPER::GetObjectiveText();
+  if (!s.IsEmpty())
+    return s;
+
+  plStringBuilder sb;
+  sb.SetFormat("Domination  -  T0: {}  /  T1: {}  (Goal {})",
+    (plInt32)plMath::Floor(GetTeamScore(0)),
+    (plInt32)plMath::Floor(GetTeamScore(1)),
+    (plInt32)plMath::Round(m_fScoreLimit));
+  return sb;
+}
+
+//////////////////////////////////////////////////////////////////////////
+// plFpsKothMode
+
+plFpsKothMode::plFpsKothMode() = default;
+plFpsKothMode::~plFpsKothMode() = default;
+
+void plFpsKothMode::OnEnter()
+{
+  m_TeamScores.Clear();
+  m_uiActiveHill = 0;
+  m_bHillInitialized = false;
+  SUPER::OnEnter();
+}
+
+void plFpsKothMode::OnStart()
+{
+  if (m_bAutoBalance && m_uiTeams > 0)
+    AutoBalancePlayerTeams(GetWorld(), GetModule(), m_uiTeams);
+
+  SUPER::OnStart();
+}
+
+float plFpsKothMode::GetTeamScore(plUInt16 uiTeam) const
+{
+  float fScore = 0.0f;
+  m_TeamScores.TryGetValue(uiTeam, fScore);
+  return fScore;
+}
+
+void plFpsKothMode::ActivateHill(plUInt32 uiIndex)
+{
+  plWorld* pWorld = GetWorld();
+  plFpsWorldModule* pModule = GetModule();
+  const auto& zones = pModule->GetCaptureZones();
+  if (zones.IsEmpty())
+    return;
+
+  m_uiActiveHill = uiIndex % zones.GetCount();
+  m_HillActivatedAt = GetTime();
+  m_bHillInitialized = true;
+
+  for (plUInt32 i = 0; i < zones.GetCount(); ++i)
+  {
+    plFpsCaptureZoneComponent* pZone = nullptr;
+    if (!pWorld->TryGetComponent(zones[i], pZone))
+      continue;
+
+    const bool bShouldBeActive = (i == m_uiActiveHill);
+    pZone->SetActiveZone(bShouldBeActive);
+    if (bShouldBeActive)
+      pZone->ResetZone();
+  }
+}
+
+void plFpsKothMode::UpdateMatch()
+{
+  plWorld* pWorld = GetWorld();
+  plFpsWorldModule* pModule = GetModule();
+  const auto& zones = pModule->GetCaptureZones();
+  if (zones.IsEmpty())
+    return;
+
+  if (!m_bHillInitialized)
+    ActivateHill(0);
+
+  const plTime now = GetTime();
+  if (zones.GetCount() > 1 && m_HillDuration.IsPositive() && now - m_HillActivatedAt >= m_HillDuration)
+  {
+    plUInt32 uiNext = (m_uiActiveHill + 1) % zones.GetCount();
+    if (m_bRandomOrder)
+    {
+      uiNext = m_Random.UIntInRange(zones.GetCount());
+      if (uiNext == m_uiActiveHill)
+        uiNext = (uiNext + 1) % zones.GetCount();
+    }
+    ActivateHill(uiNext);
+  }
+
+  const float fDt = (float)pWorld->GetClock().GetTimeDiff().GetSeconds();
+  if (fDt <= 0.0f || m_uiActiveHill >= zones.GetCount())
+    return;
+
+  const plFpsCaptureZoneComponent* pActive = nullptr;
+  if (!pWorld->TryGetComponent(zones[m_uiActiveHill], pActive) || !pActive->IsActiveZone() || pActive->IsContested())
+    return;
+
+  const plUInt16 uiOwner = pActive->GetOwnerTeam();
+  if (uiOwner == plFpsCaptureZoneComponent::NeutralTeam)
+    return;
+
+  float& fScore = m_TeamScores[uiOwner];
+  fScore += pActive->m_fPointsPerSecond * fDt;
+
+  if (m_fScoreLimit > 0.0f && fScore >= m_fScoreLimit)
+  {
+    bool bPlayersWon = false;
+    if (const plFpsPlayerComponent* pLocal = pModule->FindPlayer(0))
+      bPlayersWon = pLocal->GetOwner()->GetTeamID() == uiOwner;
+
+    plStringBuilder s;
+    s.SetFormat("Team {} holds the hill", uiOwner);
+    EndMatch(plGameObjectHandle(), s, bPlayersWon);
+  }
+}
+
+bool plFpsKothMode::GetAiGoal(const plGameObject* pAi, plVec3& out_vGoal) const
+{
+  if (!IsBot(pAi))
+    return false;
+
+  const auto& zones = GetModule()->GetCaptureZones();
+  const plFpsCaptureZoneComponent* pHill = nullptr;
+  if (m_uiActiveHill < zones.GetCount() && GetWorld()->TryGetComponent(zones[m_uiActiveHill], pHill) && pHill->IsActiveZone())
+  {
+    out_vGoal = pHill->GetOwner()->GetGlobalPosition();
+    return true;
+  }
+
+  return FindNearestEnemy(pAi, out_vGoal);
+}
+
+plString plFpsKothMode::GetObjectiveText() const
+{
+  plString s = SUPER::GetObjectiveText();
+  if (!s.IsEmpty())
+    return s;
+
+  plStringBuilder sb;
+  sb.SetFormat("King of the Hill  -  T0: {}  /  T1: {}  (Goal {})",
+    (plInt32)plMath::Floor(GetTeamScore(0)),
+    (plInt32)plMath::Floor(GetTeamScore(1)),
+    (plInt32)plMath::Round(m_fScoreLimit));
+  return sb;
+}
+
+//////////////////////////////////////////////////////////////////////////
+// plFpsEliminationMode
+
+plFpsEliminationMode::plFpsEliminationMode()
+{
+  // Elimination rounds have no mid-round respawns; plFpsEliminationMode manages round resets itself.
+  m_uiLives = 0;
+}
+
+plFpsEliminationMode::~plFpsEliminationMode() = default;
+
+void plFpsEliminationMode::OnEnter()
+{
+  m_TeamRoundWins.Clear();
+  m_uiCurrentRound = 0;
+  m_bBetweenRounds = false;
+  SUPER::OnEnter();
+}
+
+void plFpsEliminationMode::OnStart()
+{
+  if (m_bAutoBalance && m_uiTeams > 0)
+    AutoBalancePlayerTeams(GetWorld(), GetModule(), m_uiTeams);
+
+  SUPER::OnStart();
+}
+
+void plFpsEliminationMode::OnMatchStarted()
+{
+  StartNextRound();
+}
+
+plUInt32 plFpsEliminationMode::GetTeamRoundWins(plUInt16 uiTeam) const
+{
+  plUInt32 uiWins = 0;
+  m_TeamRoundWins.TryGetValue(uiTeam, uiWins);
+  return uiWins;
+}
+
+void plFpsEliminationMode::StartNextRound()
+{
+  m_bBetweenRounds = false;
+  ++m_uiCurrentRound;
+  m_RoundStart = GetTime();
+
+  plWorld* pWorld = GetWorld();
+  plFpsWorldModule* pModule = GetModule();
+
+  // Respawn every player fresh for the new round.
+  for (const plComponentHandle& h : pModule->GetPlayers())
+  {
+    plFpsPlayerComponent* pPlayer = nullptr;
+    if (pWorld->TryGetComponent(h, pPlayer))
+      RespawnPlayer(pPlayer);
+  }
+
+  // the first round's bots spawn with the match (OnStart); later rounds bring every bot back
+  if (m_uiCurrentRound > 1)
+    RespawnAllBots();
+
+  // Reset carry objectives and capture zones between rounds.
+  for (const plComponentHandle& h : pModule->GetCaptureZones())
+  {
+    plFpsCaptureZoneComponent* pZone = nullptr;
+    if (pWorld->TryGetComponent(h, pZone))
+      pZone->ResetZone();
+  }
+  for (const plComponentHandle& h : pModule->GetCarryObjectives())
+  {
+    plFpsCarryObjectiveComponent* pObj = nullptr;
+    if (pWorld->TryGetComponent(h, pObj))
+      pObj->ReturnHome();
+  }
+}
+
+void plFpsEliminationMode::AwardRoundToTeam(plUInt16 uiTeam, plStringView sReason)
+{
+  if (IsMatchOver() || m_bBetweenRounds)
+    return;
+
+  plUInt32& uiWins = m_TeamRoundWins[uiTeam];
+  ++uiWins;
+
+  if (m_uiRoundsToWin > 0 && uiWins >= m_uiRoundsToWin)
+  {
+    bool bPlayersWon = false;
+    if (const plFpsPlayerComponent* pLocal = GetModule()->FindPlayer(0))
+      bPlayersWon = pLocal->GetOwner()->GetTeamID() == uiTeam;
+
+    plStringBuilder s;
+    s.SetFormat("Team {} wins ({})", uiTeam, sReason);
+    EndMatch(plGameObjectHandle(), s, bPlayersWon);
+    return;
+  }
+
+  m_bBetweenRounds = true;
+  m_NextRoundAt = GetTime() + m_RoundEndDelay;
+}
+
+void plFpsEliminationMode::OnGameEvent(const plFpsGameEvent& e)
+{
+  if (e.m_Type == plFpsGameEvent::Type::Died)
+  {
+    // Suppress base class mid-round respawn while still tracking kill score and round elimination.
+    plWorld* pWorld = GetWorld();
+    plFpsWorldModule* pModule = GetModule();
+
+    plGameObject* pVictim = nullptr;
+    pWorld->TryGetObject(e.m_hObject, pVictim);
+    plGameObject* pKiller = nullptr;
+    pWorld->TryGetObject(e.m_hInstigator, pKiller);
+
+    plFpsPlayerComponent* pVictimPlayer = pVictim ? plFpsUtils::FindComponentInParents<plFpsPlayerComponent>(pVictim) : nullptr;
+    plFpsPlayerComponent* pKillerPlayer = pKiller ? plFpsUtils::FindComponentInParents<plFpsPlayerComponent>(pKiller) : nullptr;
+
+    if (GetPhase() == plFpsMatchPhase::InProgress && pKillerPlayer != nullptr && pKillerPlayer != pVictimPlayer && (pVictim == nullptr || IsEnemy(pVictim, pKiller)))
+    {
+      ++pKillerPlayer->m_iKills;
+      pKillerPlayer->m_iScore += m_iKillScore + (e.m_Zone == plFpsHitZone::Head ? m_iHeadshotBonus : 0);
+
+      plFpsGameEvent score;
+      score.m_Type = plFpsGameEvent::Type::ScoreChanged;
+      score.m_hObject = pKillerPlayer->GetOwner()->GetHandle();
+      score.m_fValue = (float)pKillerPlayer->m_iScore;
+      pModule->RaiseEvent(score);
+    }
+
+    if (GetPhase() == plFpsMatchPhase::InProgress)
+      CheckEnd();
+    return;
+  }
+
+  SUPER::OnGameEvent(e);
+}
+
+void plFpsEliminationMode::CheckEnd()
+{
+  if (m_bBetweenRounds || IsMatchOver())
+    return;
+
+  plWorld* pWorld = GetWorld();
+  plFpsWorldModule* pModule = GetModule();
+
+  plHashTable<plUInt32, plUInt32> alivePerTeam;
+  plHashTable<plUInt32, plUInt32> totalPerTeam;
+
+  for (const plComponentHandle& h : pModule->GetPlayers())
+  {
+    plFpsPlayerComponent* pPlayer = nullptr;
+    if (!pWorld->TryGetComponent(h, pPlayer))
+      continue;
+
+    const plUInt32 uiTeam = pPlayer->GetOwner()->GetTeamID();
+    ++totalPerTeam[uiTeam];
+    if (pPlayer->GetHealth() == nullptr || !pPlayer->GetHealth()->IsDead())
+      ++alivePerTeam[uiTeam];
+  }
+
+  for (plUInt16 uiTeam = 0; uiTeam < m_uiTeams; ++uiTeam)
+  {
+    if (const plUInt32 uiBots = GetBotCount(uiTeam); uiBots > 0)
+    {
+      totalPerTeam[uiTeam] += uiBots;
+      alivePerTeam[uiTeam] += GetLivingBotCount(uiTeam);
+    }
+  }
+
+  // Need at least 2 participating teams to resolve an elimination round.
+  if (totalPerTeam.GetCount() < 2)
+    return;
+
+  plUInt32 uiTeamsAlive = 0;
+  plUInt16 uiSurvivingTeam = 0;
+  for (auto it : totalPerTeam)
+  {
+    plUInt32 uiAlive = 0;
+    alivePerTeam.TryGetValue(it.Key(), uiAlive);
+    if (uiAlive > 0)
+    {
+      ++uiTeamsAlive;
+      uiSurvivingTeam = (plUInt16)it.Key();
+    }
+  }
+
+  if (uiTeamsAlive == 1)
+  {
+    AwardRoundToTeam(uiSurvivingTeam, "Elimination");
+  }
+  else if (uiTeamsAlive == 0)
+  {
+    // Mutual wipe: start next round without awarding points.
+    m_bBetweenRounds = true;
+    m_NextRoundAt = GetTime() + m_RoundEndDelay;
+  }
+}
+
+void plFpsEliminationMode::UpdateMatch()
+{
+  const plTime now = GetTime();
+
+  if (m_uiCurrentRound == 0)
+  {
+    StartNextRound();
+    return;
+  }
+
+  if (m_bBetweenRounds)
+  {
+    if (now >= m_NextRoundAt)
+      StartNextRound();
+    return;
+  }
+
+  if (m_RoundTimeLimit.IsPositive() && now - m_RoundStart >= m_RoundTimeLimit)
+  {
+    // Time expired: award round to defending team 0 (or restart if tied).
+    AwardRoundToTeam(0, "Time expired");
+  }
+}
+
+plString plFpsEliminationMode::GetObjectiveText() const
+{
+  plString s = SUPER::GetObjectiveText();
+  if (!s.IsEmpty())
+    return s;
+
+  plStringBuilder sb;
+  sb.SetFormat("Round {}  -  T0: {}  /  T1: {}  (First to {})",
+    m_uiCurrentRound,
+    GetTeamRoundWins(0),
+    GetTeamRoundWins(1),
+    m_uiRoundsToWin);
+  return sb;
 }
 
 //////////////////////////////////////////////////////////////////////////

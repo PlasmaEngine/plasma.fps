@@ -308,6 +308,25 @@ public static class PlasmaPackageSdk
         AddSiblingPluginImport(rules, context, "plasma.cameras", "plCamerasPlugin");
     }
 
+    /// \brief plasma.ai: navmesh path following, crowd avoidance and cover for the FPS AI.
+    public static void ConfigureAiSibling(ModuleRules rules, BuildContext context)
+    {
+        var aiRoot = AddSiblingPluginImport(rules, context, "plasma.ai", "plAiPlugin");
+
+        // The navigation headers hold Detour types (path corridor, query filter); only headers are needed, the FPS
+        // code never calls a Detour function that plAiPlugin does not export.
+        var recastRoot = Path.Combine(aiRoot, "ThirdParty", "Recast");
+        rules.PublicIncludePaths.Add(Path.Combine(aiRoot, "ThirdParty"));
+        rules.PublicIncludePaths.Add(Path.Combine(recastRoot, "Recast", "Include"));
+        rules.PublicIncludePaths.Add(Path.Combine(recastRoot, "Detour", "Include"));
+        rules.PublicIncludePaths.Add(Path.Combine(recastRoot, "DetourTileCache", "Include"));
+        rules.PublicIncludePaths.Add(Path.Combine(recastRoot, "DetourCrowd", "Include"));
+
+        // Part of the binary interface: plasma.ai builds with 64-bit polygon references, so dtPolyRef and every
+        // Detour struct holding one must have the same size here.
+        rules.PublicDefinitions.Add("DT_POLYREF64=1");
+    }
+
     private static string LibraryFileName(BuildContext context, string outputName)
     {
         return outputName + (context.Platform == TargetPlatform.Windows ? ".lib" : context.Platform == TargetPlatform.Mac ? ".dylib" : ".so");

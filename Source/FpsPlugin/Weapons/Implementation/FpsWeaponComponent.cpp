@@ -1,6 +1,10 @@
 #include <FpsPlugin/FpsPCH.h>
 
+#include <CamerasPlugin/Core/CameraDirectorComponent.h>
 #include <CamerasPlugin/Core/CameraMessages.h>
+#include <CamerasPlugin/Core/CameraWorldModule.h>
+#include <CamerasPlugin/Modifiers/EffectModifiers.h>
+#include <FpsPlugin/Player/FpsPlayerComponent.h>
 #include <Core/WorldSerializer/WorldReader.h>
 #include <Core/WorldSerializer/WorldWriter.h>
 #include <FpsPlugin/Character/FpsCharacterComponent.h>
@@ -28,6 +32,8 @@ PL_BEGIN_COMPONENT_TYPE(plFpsWeaponComponent, 1, plComponentMode::Dynamic)
   PL_BEGIN_FUNCTIONS
   {
     PL_SCRIPT_FUNCTION_PROPERTY(SetTriggerDown, In, "Down"),
+    PL_SCRIPT_FUNCTION_PROPERTY(SetAltTriggerDown, In, "Down"),
+    PL_SCRIPT_FUNCTION_PROPERTY(CycleFireMode),
     PL_SCRIPT_FUNCTION_PROPERTY(SetAiming, In, "Aiming"),
     PL_SCRIPT_FUNCTION_PROPERTY(SetLowered, In, "Lowered"),
     PL_SCRIPT_FUNCTION_PROPERTY(Reload),
@@ -83,6 +89,44 @@ void plFpsWeaponComponent::SetAimObjectReference(const char* szReference)
     return;
 
   m_hAimObject = resolver(szReference, GetHandle(), "AimObject");
+}
+
+void plFpsWeaponComponent::OnDeactivated()
+{
+  if (m_bCameraZoomDriven)
+    UpdateCameraZoom(nullptr, false);
+
+  SUPER::OnDeactivated();
+}
+
+void plFpsWeaponComponent::UpdateCameraZoom(const plFpsWeaponData* pData, bool bZoomed)
+{
+  const plFpsPlayerComponent* pPlayer = plFpsUtils::FindComponentInParents<plFpsPlayerComponent>(GetOwner());
+  if (pPlayer == nullptr)
+    return;
+
+  plCameraWorldModule* pCamMod = GetWorld()->GetModule<plCameraWorldModule>();
+  if (pCamMod == nullptr)
+    return;
+
+  plCameraDirectorComponent* pDirector = pCamMod->FindDirector(pPlayer->m_uiPlayerIndex);
+  if (pDirector == nullptr)
+    return;
+
+  m_bCameraZoomDriven = true;
+  pDirector->ForEachModifier<plCameraZoomModifier>([&](plCameraZoomModifier* pZoom)
+  {
+    // Weapon component owns ADS zoom so reload/sprint/toggle-ADS and per-weapon FOV scale stay authoritative.
+    if (!pZoom->m_sAction.IsEmpty())
+      pZoom->m_sAction.Clear();
+    if (pData != nullptr)
+    {
+      pZoom->m_fFovScale = plMath::Clamp(pData->m_fAimFovScale, 0.05f, 1.0f);
+      pZoom->m_BlendTime = pData->m_AimTime;
+      pZoom->m_fLookScale = plMath::Clamp(pData->m_fAimLookScale, 0.05f, 1.0f);
+    }
+  });
+  pDirector->SetZoomed(bZoomed);
 }
 
 void plFpsWeaponComponent::OnSimulationStarted()
@@ -151,7 +195,9 @@ void plFpsWeaponComponent::Equip(const plFpsWeaponDataResourceHandle& hData, plI
   m_fBloom = 0.0f;
   m_fCooldown = 0.0f;
   m_bNeedsRelease = m_bTriggerDown;
+  m_bAltNeedsRelease = m_bAltTriggerDown;
   m_uiBurstRemaining = 0;
+  m_bHasTriggerModeOverride = false;
 
   if (!m_hData.IsValid())
   {
@@ -159,7 +205,7 @@ void plFpsWeaponComponent::Equip(const plFpsWeaponDataResourceHandle& hData, plI
     return;
   }
 
-  plResourceManager::PreloadResource(m_hData);
+  m_bPrefabsPreloaded = false;
 
   // the data may still be loading: Update finishes the equip once it is there
   m_iPendingMagazine = iMagazine;
@@ -172,6 +218,11 @@ void plFpsWeaponComponent::Holster()
 {
   m_hData.Invalidate();
   m_State = plFpsWeaponState::Holstered;
+  m_bAiming = false;
+  m_fAimAmount = 0.0f;
+  m_bPrefabsPreloaded = false;
+  if (m_bCameraZoomDriven)
+    UpdateCameraZoom(nullptr, false);
 }
 
 void plFpsWeaponComponent::SetTriggerDown(bool bDown)
@@ -180,6 +231,58 @@ void plFpsWeaponComponent::SetTriggerDown(bool bDown)
     m_bNeedsRelease = false;
 
   m_bTriggerDown = bDown;
+}
+
+void plFpsWeaponComponent::SetAltTriggerDown(bool bDown)
+{
+  if (!bDown)
+    m_bAltNeedsRelease = false;
+
+  m_bAltTriggerDown = bDown;
+}
+
+plFpsTriggerMode::Enum plFpsWeaponComponent::GetActiveTriggerMode() const
+{
+  if (m_bHasTriggerModeOverride)
+    return m_TriggerModeOverride;
+  if (const plFpsWeaponData* pData = AcquireData())
+    return pData->m_TriggerMode;
+  return plFpsTriggerMode::Automatic;
+}
+
+bool plFpsWeaponComponent::CycleFireMode()
+{
+  const plFpsWeaponData* pData = AcquireData();
+  if (pData == nullptr || pData->m_AllowedTriggerModes.GetValue() == 0)
+    return false;
+
+  plFpsTriggerMode::Enum modes[3];
+  plUInt32 uiModeCount = 0;
+  if (pData->m_AllowedTriggerModes.IsSet(plFpsTriggerModeFlags::Automatic))
+    modes[uiModeCount++] = plFpsTriggerMode::Automatic;
+  if (pData->m_AllowedTriggerModes.IsSet(plFpsTriggerModeFlags::SemiAuto))
+    modes[uiModeCount++] = plFpsTriggerMode::SemiAuto;
+  if (pData->m_AllowedTriggerModes.IsSet(plFpsTriggerModeFlags::Burst))
+    modes[uiModeCount++] = plFpsTriggerMode::Burst;
+
+  if (uiModeCount < 2)
+    return false;
+
+  const plFpsTriggerMode::Enum current = GetActiveTriggerMode();
+  plUInt32 uiIndex = 0;
+  for (plUInt32 i = 0; i < uiModeCount; ++i)
+  {
+    if (modes[i] == current)
+    {
+      uiIndex = (i + 1) % uiModeCount;
+      break;
+    }
+  }
+
+  m_TriggerModeOverride = modes[uiIndex];
+  m_bHasTriggerModeOverride = true;
+  m_uiBurstRemaining = 0;
+  return m_TriggerModeOverride != current;
 }
 
 void plFpsWeaponComponent::SetAiming(bool bAiming)
@@ -321,7 +424,7 @@ bool plFpsWeaponComponent::FireOnce()
   return true;
 }
 
-void plFpsWeaponComponent::FireShot(const plFpsWeaponData& data)
+void plFpsWeaponComponent::FireShot(const plFpsWeaponData& data, bool bAltFire)
 {
   plWorld* pWorld = GetWorld();
 
@@ -349,8 +452,12 @@ void plFpsWeaponComponent::FireShot(const plFpsWeaponData& data)
   ctx.m_fSpreadDegrees = data.ComputeSpread(movement, m_bAiming, m_fBloom);
   ctx.m_pRandom = &m_Random;
 
-  if (data.m_pFireMode != nullptr)
-    data.m_pFireMode->Fire(ctx);
+  plFpsWorldModule* pModule = pWorld->GetOrCreateModule<plFpsWorldModule>();
+  const bool bAuthority = pModule == nullptr || pModule->IsAuthority();
+
+  const plFpsFireMode* pMode = (bAltFire && data.m_pAltFireMode != nullptr) ? data.m_pAltFireMode : data.m_pFireMode;
+  if (bAuthority && pMode != nullptr)
+    pMode->Fire(ctx);
 
   const bool bUsesAmmo = !data.m_sAmmoType.IsEmpty() && data.m_uiMagazineSize > 0;
   if (bUsesAmmo)
@@ -399,7 +506,22 @@ void plFpsWeaponComponent::FireShot(const plFpsWeaponData& data)
     e.m_sText = data.m_sDisplayName;
     e.m_vPosition = ctx.m_vOrigin;
     e.m_vDirection = ctx.m_vDirection;
-    pWorld->GetOrCreateModule<plFpsWorldModule>()->RaiseEvent(e);
+    if (pModule != nullptr)
+      pModule->RaiseEvent(e);
+  }
+
+  if (pModule != nullptr && pModule->m_OnWeaponFiredRequest.IsValid())
+  {
+    plFpsFireReplicationEvent rep;
+    rep.m_hWeapon = GetOwner()->GetHandle();
+    rep.m_hShooter = m_hShooter;
+    rep.m_vOrigin = ctx.m_vOrigin;
+    rep.m_vDirection = ctx.m_vDirection;
+    rep.m_vMuzzle = ctx.m_vMuzzle;
+    rep.m_fSpreadDegrees = ctx.m_fSpreadDegrees;
+    rep.m_bAltFire = bAltFire;
+    rep.m_uiShotCounter = m_uiShotCounter;
+    pModule->m_OnWeaponFiredRequest(rep);
   }
 }
 
@@ -421,6 +543,8 @@ void plFpsWeaponComponent::Update()
   {
     m_fAimAmount = 0.0f;
     m_bAiming = false;
+    if (m_bCameraZoomDriven)
+      UpdateCameraZoom(nullptr, false);
     return;
   }
 
@@ -429,6 +553,11 @@ void plFpsWeaponComponent::Update()
     return;
 
   const plFpsWeaponData& data = *pData;
+  if (!m_bPrefabsPreloaded)
+  {
+    data.PreloadPrefabs();
+    m_bPrefabsPreloaded = true;
+  }
   const bool bUsesAmmo = !data.m_sAmmoType.IsEmpty() && data.m_uiMagazineSize > 0;
 
   // equipping
@@ -476,6 +605,7 @@ void plFpsWeaponComponent::Update()
     const float fAimSpeed = data.m_AimTime.IsPositive() ? fDelta / data.m_AimTime.AsFloatInSeconds() : 1.0f;
     m_fAimAmount = plMath::Clamp(m_fAimAmount + (m_bAiming ? fAimSpeed : -fAimSpeed), 0.0f, 1.0f);
   }
+  UpdateCameraZoom(&data, m_bAiming);
 
   // bloom and recoil recover while not firing
   if (m_fTimeSinceShot > data.GetShotInterval() * 1.5f)
@@ -488,23 +618,27 @@ void plFpsWeaponComponent::Update()
   constexpr plUInt32 uiMaxShotsPerFrame = 8;
   plUInt32 uiShotsThisFrame = 0;
 
+  const plFpsTriggerMode::Enum triggerMode = m_bHasTriggerModeOverride ? (plFpsTriggerMode::Enum)m_TriggerModeOverride.GetValue() : (plFpsTriggerMode::Enum)data.m_TriggerMode.GetValue();
+
   while (m_State == plFpsWeaponState::Ready && m_fCooldown <= 0.0f && uiShotsThisFrame < uiMaxShotsPerFrame)
   {
-    const bool bWantsShot = (m_uiBurstRemaining > 0) || (m_bTriggerDown && !m_bNeedsRelease);
+    const bool bWantsAlt = data.m_pAltFireMode != nullptr && m_bAltTriggerDown && !m_bAltNeedsRelease;
+    const bool bWantsPrimary = (m_uiBurstRemaining > 0) || (m_bTriggerDown && !m_bNeedsRelease);
+    const bool bWantsShot = bWantsPrimary || bWantsAlt;
 
     if (!bWantsShot)
       break;
 
+    const bool bUseAlt = !bWantsPrimary && bWantsAlt;
+
     if (bUsesAmmo && m_uiMagazine < data.m_uiAmmoPerShot)
     {
-      // empty with nothing left to reload: wait for a new pull. An automatic weapon keeps firing after the reload
-      // while the trigger stays down.
       m_uiBurstRemaining = 0;
-      m_bNeedsRelease = data.m_TriggerMode != plFpsTriggerMode::Automatic;
+      m_bNeedsRelease = triggerMode != plFpsTriggerMode::Automatic;
+      m_bAltNeedsRelease = true;
 
       if (!Reload())
       {
-        // nothing to reload either: one dry click per pull
         m_bNeedsRelease = true;
         SpawnWeaponEffect(data.m_hEmptyPrefab);
       }
@@ -512,18 +646,25 @@ void plFpsWeaponComponent::Update()
       break;
     }
 
-    if (m_uiBurstRemaining == 0 && data.m_TriggerMode == plFpsTriggerMode::Burst)
+    if (!bUseAlt && m_uiBurstRemaining == 0 && triggerMode == plFpsTriggerMode::Burst)
       m_uiBurstRemaining = data.m_uiBurstCount;
 
-    FireShot(data);
+    FireShot(data, bUseAlt);
     m_fCooldown += data.GetShotInterval();
     ++uiShotsThisFrame;
 
-    if (m_uiBurstRemaining > 0)
-      --m_uiBurstRemaining;
+    if (bUseAlt)
+    {
+      m_bAltNeedsRelease = true;
+    }
+    else
+    {
+      if (m_uiBurstRemaining > 0)
+        --m_uiBurstRemaining;
 
-    if (data.m_TriggerMode != plFpsTriggerMode::Automatic && m_uiBurstRemaining == 0)
-      m_bNeedsRelease = true;
+      if (triggerMode != plFpsTriggerMode::Automatic && m_uiBurstRemaining == 0)
+        m_bNeedsRelease = true;
+    }
 
     // the last round reloads by itself
     if (bUsesAmmo && m_uiMagazine < data.m_uiAmmoPerShot)

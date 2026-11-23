@@ -3,6 +3,7 @@
 #include <EditorFramework/Assets/AssetCurator.h>
 #include <EditorFramework/EditorApp/EditorApp.h>
 #include <EditorPluginFps/AssetEditors/FpsWeaponEditorView.h>
+#include <FpsPlugin/Hud/FpsHudComponent.h>
 #include <Foundation/Utilities/ConversionUtils.h>
 #include <ToolsFoundation/Document/Document.h>
 
@@ -1130,6 +1131,39 @@ void plFpsWeaponEditorView::DrawRange()
   if (!m_Result.m_sNote.IsEmpty())
     PutText(writer, ox, h - 40.0f, m_Result.m_sNote, BadColor(), s_uiNormal, plUiTextHAlign::Center);
 
+  // ADS Zoom FOV preview frame + fire-mode & alt-fire badge (Phase 5B)
+  {
+    const float fAimScale = plMath::Clamp(m_pWeapon->m_fAimFovScale, 0.1f, 1.5f);
+    const float fBaseVFov = plFpsHudComponent::ComputeVerticalFovFromHorizontal(90.0f, 16.0f / 9.0f);
+    const float fAdsVFov = fBaseVFov * fAimScale;
+
+    if (fAimScale < 0.99f)
+    {
+      const float fw = w * fAimScale;
+      const float fh = h * fAimScale;
+      const plRectFloat adsRect((w - fw) * 0.5f, (h - fh) * 0.5f, fw, fh);
+      const plVec2 adsBox[] = {plVec2(adsRect.x, adsRect.y), plVec2(adsRect.Right(), adsRect.y), plVec2(adsRect.Right(), adsRect.Bottom()), plVec2(adsRect.x, adsRect.Bottom()), plVec2(adsRect.x, adsRect.y)};
+      writer.Polyline(adsBox, WithAlpha(Accent(), 95), 1.0f, 4.0f, 3.0f);
+    }
+
+    plStringBuilder sModes;
+    if (m_pWeapon->m_AllowedTriggerModes.IsSet(plFpsTriggerModeFlags::Automatic) || m_pWeapon->m_TriggerMode == plFpsTriggerMode::Automatic)
+      sModes.AppendWithSeparator("/", "AUTO");
+    if (m_pWeapon->m_AllowedTriggerModes.IsSet(plFpsTriggerModeFlags::Burst) || m_pWeapon->m_TriggerMode == plFpsTriggerMode::Burst)
+      sModes.AppendWithSeparator("/", "BURST");
+    if (m_pWeapon->m_AllowedTriggerModes.IsSet(plFpsTriggerModeFlags::SemiAuto) || m_pWeapon->m_TriggerMode == plFpsTriggerMode::SemiAuto)
+      sModes.AppendWithSeparator("/", "SEMI");
+    if (sModes.IsEmpty())
+      sModes = "SINGLE";
+    if (m_pWeapon->m_pAltFireMode != nullptr)
+      sModes.Append(" + ALT");
+
+    const plString sZoom = Fmt("ADS {}x ({}\xC2\xB0 vFOV \xC2\xB7 look {}x \xC2\xB7 {} s)  \xC2\xB7  {}",
+      plArgF(1.0f / fAimScale, 2), plArgF(fAdsVFov, 1), plArgF(m_pWeapon->m_fAimLookScale, 2),
+      plArgF(m_pWeapon->m_AimTime.GetSeconds(), 2), sModes);
+    PutText(writer, 10.0f, h - 29.0f, sZoom, Dim(), s_uiTiny);
+  }
+
   // rounds left in the magazine, or swings made
   const plUInt32 uiMagazine = plFpsWeaponLab::GetShotsPerMagazine(*m_pWeapon);
   const plString sAmmo = uiMagazine > 0 ? Fmt("{} / {}", uiMagazine - plMath::Min(uiFired, uiMagazine), uiMagazine) : Fmt("{} swings", uiFired);
@@ -1459,6 +1493,26 @@ void plFpsWeaponEditorView::DrawFalloff()
   const float xProbe = X(fProbe);
   writer.Line(plVec2(xProbe, s_fChartTop), plVec2(xProbe, fBottom), Foreground(), 1.0f, 2.0f, 3.0f);
   writer.Circle(plVec2(xProbe, Y(damageAt(fProbe, plFpsHitZone::Torso))), 3.5f, Foreground());
+
+  // Bullet penetration depth & retained-damage overlay (Phase 5B)
+  if (const auto* pHitscan = plDynamicCast<const plFpsHitscanFireMode*>(weapon.m_pFireMode))
+  {
+    if (pHitscan->m_uiMaxPenetrations > 0)
+    {
+      plStringBuilder sPen;
+      sPen.SetFormat("Penetration: {} wall{} (power {})", pHitscan->m_uiMaxPenetrations,
+        pHitscan->m_uiMaxPenetrations == 1 ? "" : "s", plArgF(pHitscan->m_fPenetrationPower, 1));
+      const float fProbeDmg = damageAt(fProbe, plFpsHitZone::Torso);
+      for (plUInt32 uiDepth = 1; uiDepth <= plMath::Min<plUInt32>(pHitscan->m_uiMaxPenetrations, 4u); ++uiDepth)
+      {
+        const float fRetained = plFpsHitscanFireMode::ComputePenetratedDamage(fProbeDmg, pHitscan->m_fPenetrationDamageRetention, uiDepth);
+        sPen.AppendFormat("  \xC2\xB7  #{} {} dmg", uiDepth, plArgF(fRetained, 1));
+        const float yPen = Y(fRetained);
+        writer.Circle(plVec2(xProbe + uiDepth * 7.0f, yPen), 2.5f, WithAlpha(Accent(), 200));
+      }
+      PutText(writer, s_fChartLeft, s_fChartTop + 12.0f, sPen, Accent(), s_uiTiny);
+    }
+  }
 
   writer.PopClip();
   Publish(writer, s_szFalloff);

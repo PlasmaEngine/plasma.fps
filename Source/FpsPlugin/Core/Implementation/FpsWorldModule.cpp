@@ -9,6 +9,7 @@
 #include <FpsPlugin/Damage/FpsHealthComponent.h>
 #include <FpsPlugin/Damage/FpsHitZoneComponent.h>
 #include <FpsPlugin/GameMode/FpsGameSession.h>
+#include <FpsPlugin/GameMode/FpsObjectiveComponents.h>
 #include <FpsPlugin/Items/FpsInteractableComponent.h>
 #include <FpsPlugin/Menu/FpsMenuComponent.h>
 #include <FpsPlugin/Player/FpsPlayerComponent.h>
@@ -146,6 +147,26 @@ void plFpsWorldModule::RegisterInteractable(plFpsInteractableComponent* pInterac
 void plFpsWorldModule::UnregisterInteractable(plFpsInteractableComponent* pInteractable)
 {
   m_Interactables.RemoveAndSwap(pInteractable->GetHandle());
+}
+
+void plFpsWorldModule::RegisterCaptureZone(plFpsCaptureZoneComponent* pZone)
+{
+  AddHandle(m_CaptureZones, pZone->GetHandle());
+}
+
+void plFpsWorldModule::UnregisterCaptureZone(plFpsCaptureZoneComponent* pZone)
+{
+  m_CaptureZones.RemoveAndSwap(pZone->GetHandle());
+}
+
+void plFpsWorldModule::RegisterCarryObjective(plFpsCarryObjectiveComponent* pObjective)
+{
+  AddHandle(m_CarryObjectives, pObjective->GetHandle());
+}
+
+void plFpsWorldModule::UnregisterCarryObjective(plFpsCarryObjectiveComponent* pObjective)
+{
+  m_CarryObjectives.RemoveAndSwap(pObjective->GetHandle());
 }
 
 namespace
@@ -451,6 +472,53 @@ void plFpsWorldModule::HostPauseMenu()
     plFpsMenuComponent::CreateComponent(pOwner, pMenu);
     pMenu->SetHosted(true);
   }
+}
+
+namespace
+{
+  bool ReadGameSettingBool(plStringView sKey, bool bDefault)
+  {
+    if (plGameApplication* pApp = plGameApplication::GetGameApplicationInstance())
+    {
+      const plVariantDictionary values = pApp->GetGameSettings().GetEffectiveSettings();
+      if (const plVariant* pVal = values.GetValue(sKey); pVal != nullptr && pVal->CanConvertTo<bool>())
+        return pVal->ConvertTo<bool>();
+    }
+    return bDefault;
+  }
+
+  float ReadGameSettingFloat(plStringView sKey, float fDefault)
+  {
+    if (plGameApplication* pApp = plGameApplication::GetGameApplicationInstance())
+    {
+      const plVariantDictionary values = pApp->GetGameSettings().GetEffectiveSettings();
+      if (const plVariant* pVal = values.GetValue(sKey); pVal != nullptr && pVal->CanConvertTo<float>())
+        return pVal->ConvertTo<float>();
+    }
+    return fDefault;
+  }
+} // namespace
+
+bool plFpsWorldModule::IsReducedMotionEnabled()
+{
+  return ReadGameSettingBool("Accessibility.ReducedMotion", false);
+}
+
+float plFpsWorldModule::GetAccessibilityScreenShakeScale()
+{
+  if (IsReducedMotionEnabled())
+    return 0.0f;
+  return plMath::Clamp(ReadGameSettingFloat("Accessibility.ScreenShake", 1.0f), 0.0f, 1.0f);
+}
+
+float plFpsWorldModule::GetAccessibilityUiScale()
+{
+  return plMath::Clamp(ReadGameSettingFloat("Accessibility.UiScale", 1.0f), 0.5f, 2.0f);
+}
+
+float plFpsWorldModule::GetAccessibilityTextScale()
+{
+  return plMath::Clamp(ReadGameSettingFloat("Accessibility.TextScale", 1.0f), 0.5f, 2.0f);
 }
 
 bool plFpsWorldModule::IsShotViewEnabled()
@@ -793,4 +861,53 @@ void plFpsWorldModule::DrawHitZones(const plDebugRendererContext& context, const
       }
     }
   }
+}
+
+bool plFpsWorldModule::TryAcquireFiringSlot(plComponentHandle hAi)
+{
+  if (hAi.IsInvalidated())
+    return false;
+
+  // Prune dead or destroyed AI handles.
+  for (plInt32 i = (plInt32)m_ActiveFiringAi.GetCount() - 1; i >= 0; --i)
+  {
+    const plComponent* pComp = nullptr;
+    if (!GetWorld()->TryGetComponent(m_ActiveFiringAi[i], pComp) || !pComp->IsActiveAndSimulating())
+      m_ActiveFiringAi.RemoveAtAndSwap((plUInt32)i);
+  }
+
+  if (m_ActiveFiringAi.Contains(hAi))
+    return true;
+
+  if (m_uiMaxConcurrentFiringAi > 0 && m_ActiveFiringAi.GetCount() >= m_uiMaxConcurrentFiringAi)
+    return false;
+
+  m_ActiveFiringAi.PushBack(hAi);
+  return true;
+}
+
+void plFpsWorldModule::ReleaseFiringSlot(plComponentHandle hAi)
+{
+  m_ActiveFiringAi.RemoveAndSwap(hAi);
+}
+
+plUInt32 plFpsWorldModule::GetActiveFiringSlotCount() const
+{
+  return m_ActiveFiringAi.GetCount();
+}
+
+bool plFpsWorldModule::QueryAiNavigation(const plGameObject* pAi, const plVec3& vGoal, plVec3& out_vSteerDir) const
+{
+  if (!m_AiNavigationProvider.IsValid() || pAi == nullptr)
+    return false;
+
+  return m_AiNavigationProvider(pAi, vGoal, out_vSteerDir);
+}
+
+bool plFpsWorldModule::IsWorldAuthority(const plWorld* pWorld)
+{
+  if (pWorld == nullptr)
+    return true;
+  const plFpsWorldModule* pModule = pWorld->GetModule<plFpsWorldModule>();
+  return pModule == nullptr || pModule->IsAuthority();
 }

@@ -24,6 +24,14 @@ public:
   plTime m_LifeTime = plTime::MakeFromSeconds(5.0);
   float m_fExplosionRadius = 0.0f;
   float m_fImpulse = 0.0f;
+  plUInt8 m_uiCollisionLayer = 0;
+
+  /// Throwable / bouncing grenade settings. When FuseTime > 0, detonates on timer instead of first impact.
+  bool m_bBounce = false;
+  float m_fRestitution = 0.45f;
+  float m_fBounceDamping = 0.85f;
+  plUInt8 m_uiMaxBounces = 6;
+  plTime m_FuseTime = plTime::MakeZero();
   plString m_sImpactInteraction;
   plPrefabResourceHandle m_hImpactPrefab;
 
@@ -43,5 +51,7 @@ protected:
   void Explode(const plVec3& vPosition, const plVec3& vNormal);
 
   plTime m_Age;
+  plUInt8 m_uiBounceCount = 0;
+  bool m_bAtRest = false;
   bool m_bDone = false;
 };

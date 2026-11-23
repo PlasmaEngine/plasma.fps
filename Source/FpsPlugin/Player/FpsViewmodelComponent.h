@@ -59,6 +59,29 @@ public:
   /// How far the weapon rolls over during a reload, to show the magazine well.
   plAngle m_ReloadRoll = plAngle::MakeFromDegree(32.0f); // [ property ]
 
+  /// Anti-wall clipping: forward sphere cast retracts and cants the viewmodel when close to a wall. Zero disables.
+  float m_fWallCheckDistance = 0.65f;  // [ property ]
+  float m_fWallRetractMax = 0.25f;     // [ property ]
+  plUInt8 m_uiWallCheckLayer = 0;      // [ property ]
+
+  /// Procedural roll when strafing and cant when crouching, plus jump/land vertical spring impulse.
+  plAngle m_StrafeRoll = plAngle::MakeFromDegree(2.5f);   // [ property ]
+  plAngle m_CrouchCant = plAngle::MakeFromDegree(6.0f);   // [ property ]
+  float m_fJumpLandSpring = 0.04f;                        // [ property ]
+
+  /// \brief Triggers a dedicated melee slash/lunge animation curve (used for melee weapons and quick-melee).
+  void TriggerMeleeSwing(float fDuration = 0.32f); // [ scriptable ]
+
+  struct MeleePose
+  {
+    plVec3 m_vOffset = plVec3::MakeZero();
+    plAngle m_Pitch;
+    plAngle m_Yaw;
+    plAngle m_Roll;
+  };
+
+  static MeleePose ComputeMeleePose(float fProgress);
+
   /// \brief The procedural reload: where the weapon is at \a fProgress (0-1 through the reload, or through one round for
   /// per-round reloads) while \a fWeight (0-1) blends the reload pose in and out.
   ///
@@ -102,5 +125,13 @@ private:
   plVec3 m_vMagazineRest = plVec3::MakeZero();
   float m_fKick = 0.0f;
   float m_fKickVelocity = 0.0f;
+  float m_fWallRetract = 0.0f;
+  float m_fStrafeRollAmount = 0.0f;
+  float m_fCrouchCantAmount = 0.0f;
+  float m_fJumpDip = 0.0f;
+  float m_fJumpDipVelocity = 0.0f;
+  float m_fMeleeTime = -1.0f;
+  float m_fMeleeDuration = 0.32f;
+  bool m_bWasGrounded = true;
   plVec3 m_vLastOwnerPos = plVec3::MakeZero();
 };

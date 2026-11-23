@@ -8,22 +8,33 @@ struct plFpsGameEvent;
 class plUiDrawListWriter;
 class plBlackboard;
 
+/// \brief One row of the match scoreboard, sorted by team then score.
+struct PL_FPS_DLL plFpsScoreboardEntry
+{
+  plString m_sName;
+  plInt32 m_iKills = 0;
+  plInt32 m_iDeaths = 0;
+  plInt32 m_iAssists = 0;
+  plInt32 m_iScore = 0;
+  plUInt16 m_uiTeam = 0;
+  bool m_bAlive = true;
+};
+
+/// \brief Projected 3D-to-2D world marker (capture zone, carry objective, or threat).
+struct PL_FPS_DLL plFpsHudMarker
+{
+  plString m_sLabel;
+  plVec2 m_vScreenNormalized = plVec2(0.5f, 0.5f); ///< [0..1] in viewport space (0,0 top-left)
+  float m_fDistance = 0.0f;
+  plColorGammaUB m_Color = plColorGammaUB(240, 240, 240, 230);
+  bool m_bOffscreen = false;
+};
+
 using plFpsHudComponentManager = plComponentManagerSimple<class plFpsHudComponent, plComponentUpdateType::WhenSimulating>;
 
-/// \brief Feeds the player's HUD.
-///
-/// Put it next to the plFpsPlayerComponent, together with a plBlackboardComponent. Every frame it writes the player's
-/// state to that blackboard, where any GameUi document bound to it can show it:
-///
-///   Fps.Health, Fps.HealthMax, Fps.Armor, Fps.ArmorMax, Fps.Ammo, Fps.Reserve, Fps.Weapon, Fps.Spread, Fps.State,
-///   Fps.Prompt, Fps.UseProgress, Fps.Score, Fps.Objective, Fps.Breath
-///
-/// and draws the parts that are drawings rather than values into GameUi draw lists (plUiDrawList elements bind them):
-///
-///   FpsHud.Center (400x400: crosshair, hit marker, damage direction), FpsHud.Status (380x90: health and armour),
-///   FpsHud.Ammo (300x100), FpsHud.Feed (460x160: kill feed), FpsHud.Prompt (640x56), FpsHud.Objective (460x40)
-///
-/// The package's Default HUD document places all six; a game can restyle it or build its own from the values.
+/// \brief Feeds the player's HUD with dynamic viewport aspect FOV, percentage low-ammo warning, live input glyphs,
+/// fire-mode & weapon-slot strip, reload prompt, edge damage vignette, underwater tint, 3D projected objective
+/// markers, Tab-hold scoreboard, and Accessibility (UiScale, TextScale, ReducedMotion) support.
 class PL_FPS_DLL plFpsHudComponent : public plComponent
 {
   PL_DECLARE_COMPONENT_TYPE(plFpsHudComponent, plComponent, plFpsHudComponentManager);
@@ -49,8 +60,11 @@ public:
   plColorGammaUB m_CrosshairColor = plColorGammaUB(240, 240, 240, 230); // [ property ]
   plColorGammaUB m_AccentColor = plColorGammaUB(11, 222, 179, 255);     // [ property ]
 
-  /// The key shown in front of the Use prompt, e.g. "E".
+  /// Fallback key shown in front of the Use prompt when no active input binding is found, e.g. "E".
   plString m_sUseKey = "E"; // [ property ]
+
+  /// Magazine fraction at or below which ammo turns red and shows the reload warning (default 25%).
+  float m_fLowAmmoThreshold = 0.25f; // [ property ]
 
   plTime m_HitMarkerTime = plTime::MakeFromSeconds(0.25);       // [ property ]
   plTime m_DamageIndicatorTime = plTime::MakeFromSeconds(1.2); // [ property ]
@@ -66,20 +80,40 @@ public:
   void SetKillPrefabFile(plStringView sFile) { m_hKillPrefab = plFpsUtils::LoadEffectPrefab(sFile); } // [ property ]
   plStringView GetKillPrefabFile() const { return plFpsUtils::GetResourceId(m_hKillPrefab); }           // [ property ]
 
+  /// \brief Converts horizontal camera FOV (degrees) and actual viewport aspect ratio (width/height) to vertical FOV (degrees).
+  static float ComputeVerticalFovFromHorizontal(float fHorizontalFovDegrees, float fAspectRatio);
+
   /// \brief The crosshair gap, in px at 1080 lines, for a spread of \a fSpreadDegrees with a vertical field of view of
   /// \a fVerticalFovDegrees.
   static float SpreadToPixels(float fSpreadDegrees, float fVerticalFovDegrees, float fScreenHeight = 1080.0f);
+
+  /// \brief Returns true when \a uiAmmo / \a uiMagSize is at or below \a fThreshold (percentage-based low-ammo check).
+  static bool IsLowAmmo(plUInt32 uiAmmo, plUInt32 uiMagSize, float fThreshold = 0.25f);
+
+  /// \brief Resolves the live bound key/gamepad glyph for \a sAction in \a sInputSet, falling back to \a sFallback.
+  static plString ResolveActionGlyph(plStringView sInputSet, plStringView sAction, plStringView sFallback);
+
+  /// \brief Projects \a vWorldPos through \a mViewProjection into normalized [0..1] screen coordinates (clamped to edge when offscreen).
+  static bool ProjectMarker(const plMat4& mViewProjection, const plVec3& vWorldPos, plVec2& out_vNormalizedScreen, bool& out_bOffscreen);
+
+  /// \brief Collects and sorts the current match scoreboard entries across all registered players in this world.
+  void BuildScoreboard(plDynamicArray<plFpsScoreboardEntry>& out_Entries) const;
+
+  const plDynamicArray<plFpsHudMarker>& GetWorldMarkers() const { return m_WorldMarkers; }
 
 private:
   void Update();
   void OnGameEvent(const plFpsGameEvent& e);
 
-  void DrawCenter(plUiDrawListWriter& w, float fSpreadPx, bool bAiming, bool bDim) const;
-  void DrawStatus(plUiDrawListWriter& w, float fHealth, float fHealthMax, float fArmor, float fArmorMax) const;
-  void DrawAmmo(plUiDrawListWriter& w, plUInt32 uiAmmo, plUInt32 uiReserve, plStringView sWeapon, float fReload, bool bUsesAmmo) const;
-  void DrawFeed(plUiDrawListWriter& w) const;
-  void DrawPrompt(plUiDrawListWriter& w, plStringView sPrompt, float fProgress) const;
-  void DrawObjective(plUiDrawListWriter& w, plStringView sText) const;
+  void DrawCenter(plUiDrawListWriter& w, float fSpreadPx, bool bAiming, bool bDim, float fUiScale) const;
+  void DrawStatus(plUiDrawListWriter& w, float fHealth, float fHealthMax, float fArmor, float fArmorMax, float fUiScale, float fTextScale) const;
+  void DrawAmmo(plUiDrawListWriter& w, plUInt32 uiAmmo, plUInt32 uiMagSize, plUInt32 uiReserve, plStringView sWeapon, plStringView sFireMode, plStringView sReloadGlyph, float fReload, bool bUsesAmmo, plInt32 iActiveSlot, plInt32 iWeaponCount, float fUiScale, float fTextScale) const;
+  void DrawFeed(plUiDrawListWriter& w, float fUiScale, float fTextScale) const;
+  void DrawPrompt(plUiDrawListWriter& w, plStringView sUseGlyph, plStringView sPrompt, float fProgress, float fUiScale, float fTextScale) const;
+  void DrawObjective(plUiDrawListWriter& w, plStringView sText, float fUiScale, float fTextScale) const;
+  void DrawOverlay(plUiDrawListWriter& w, float fDamageVignette, float fUnderwaterAlpha) const;
+  void DrawMarkers(plUiDrawListWriter& w, float fUiScale, float fTextScale) const;
+  void DrawScoreboard(plUiDrawListWriter& w, const plDynamicArray<plFpsScoreboardEntry>& entries, float fUiScale, float fTextScale) const;
 
   struct HitMarker
   {
@@ -104,10 +138,13 @@ private:
   HitMarker m_HitMarker;
   plDeque<DamageIndicator> m_DamageIndicators;
   plDeque<FeedEntry> m_Feed;
+  plDynamicArray<plFpsHudMarker> m_WorldMarkers;
   plTime m_Now;
   plTime m_LastConfirmTime = plTime::MakeFromSeconds(-1.0);
+  plTime m_LastDamagedTime = plTime::MakeFromSeconds(-10.0);
   bool m_bLastConfirmKill = false;
   float m_fViewYawRadians = 0.0f;
   plVec3 m_vViewPosition = plVec3::MakeZero();
+  float m_fUnderwaterAlpha = 0.0f;
   bool m_bSubscribed = false;
 };

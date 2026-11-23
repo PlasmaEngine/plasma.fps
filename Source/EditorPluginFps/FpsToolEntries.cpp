@@ -9,6 +9,12 @@
 #include <EditorUi/MenuBuilder.h>
 #include <FpsPlugin/GameMode/FpsGameModeComponent.h>
 #include <FpsPlugin/GameMode/FpsLevelComponent.h>
+#include <FpsPlugin/GameMode/FpsAiShooterComponent.h>
+#include <FpsPlugin/Hud/FpsHudComponent.h>
+#include <FpsPlugin/Player/FpsPlayerComponent.h>
+#include <GameEngine/Gameplay/BlackboardComponent.h>
+#include <ToolsFoundation/Object/ObjectAccessorBase.h>
+
 #include <GuiFoundation/Action/ActionManager.h>
 #include <GuiFoundation/Action/BaseActions.h>
 #include <GuiFoundation/PropertyGrid/PropertyGridExtension.h>
@@ -121,6 +127,7 @@ namespace FpsToolEntriesDetail
       pTitle->m_Color = Foreground();
 
       const float fButton = MeasureText("Edit Waves", FontSize - 1) + 20.0f;
+      const float fMigrate = MeasureText("Migrate", FontSize - 1) + 18.0f;
       auto* pButton = Button(context.m_pParent, "Edit Waves", context.m_RegisterAction("EditWaves"));
       pButton->m_sName = "Fps.EditWaves";
       pButton->m_vAnchorMin = pButton->m_vAnchorMax = plVec2(1, 0);
@@ -134,7 +141,20 @@ namespace FpsToolEntriesDetail
         pCaption->m_Color = Foreground();
       }
 
-      pTitle->m_vOffsets = plVec4(31, 4, -fButton - 12, 24);
+      auto* pMigrateBtn = Button(context.m_pParent, "Migrate", context.m_RegisterAction("Migrate"));
+      pMigrateBtn->m_sName = "Fps.MigrateGameMode";
+      pMigrateBtn->m_vAnchorMin = pMigrateBtn->m_vAnchorMax = plVec2(1, 0);
+      pMigrateBtn->m_vOffsets = plVec4(-fButton - fMigrate - 12, 4, fMigrate, 24);
+      pMigrateBtn->m_Color = plColorGammaUB(0x4A, 0x3A, 0x22);
+      pMigrateBtn->m_HoverColor = plColorGammaUB(0x61, 0x4C, 0x2D);
+      pMigrateBtn->m_vCornerRadius = plVec4(4);
+      if (auto* pCaption = plDynamicCast<plUiText*>(pMigrateBtn->m_Children[0]))
+      {
+        pCaption->m_uiFontSize = FontSize - 1;
+        pCaption->m_Color = plColorGammaUB(0xF2, 0xC1, 0x4E);
+      }
+
+      pTitle->m_vOffsets = plVec4(31, 4, -fButton - fMigrate - 18, 24);
 
       // a hairline under the header, as under every object header
       auto* pLine = Panel(context.m_pParent);
@@ -149,12 +169,83 @@ namespace FpsToolEntriesDetail
 
     plStatus Execute(plStringView command, Context& context) const override
     {
-      if (command != "EditWaves")
-        return plStatus("Unknown command.");
+      if (command == "EditWaves")
+      {
+        plEditorUiRuntime::RunAfterFrame([]()
+          { plFpsWavesPanel::Open(); });
+        return plStatus(PL_SUCCESS);
+      }
 
-      plEditorUiRuntime::RunAfterFrame([]()
-        { plFpsWavesPanel::Open(); });
-      return plStatus(PL_SUCCESS);
+      if (command == "Migrate")
+      {
+        const auto selection = context.m_Model.GetSelection();
+        plDocument* pDoc = context.m_Model.GetDocument();
+        plObjectAccessorBase* pAcc = pDoc != nullptr ? pDoc->GetObjectAccessor() : nullptr;
+        if (selection.IsEmpty() || pAcc == nullptr)
+          return plStatus("No object selected.");
+
+        const plDocumentObject* pLegacy = FindGameMode(selection[0].m_pObject);
+        if (pLegacy == nullptr)
+          return plStatus("No deprecated plFpsGameModeComponent found.");
+
+        const plDocumentObject* pOwner = pLegacy->GetParent();
+        if (pOwner == nullptr)
+          return plStatus("Deprecated component has no owner object.");
+
+        pAcc->StartTransaction("Migrate plFpsGameModeComponent to Level + Wave Spawner");
+
+        // Create plFpsLevelComponent if not already on owner
+        bool bHasLevel = false;
+        for (const plDocumentObject* pChild : pOwner->GetChildren())
+        {
+          if (pChild->GetType() != nullptr && pChild->GetType()->IsDerivedFrom(plGetStaticRTTI<plFpsLevelComponent>()))
+            bHasLevel = true;
+        }
+        if (!bHasLevel)
+        {
+          plUuid levelGuid;
+          pAcc->AddObjectByName(pOwner, "Components", -1, plGetStaticRTTI<plFpsLevelComponent>(), levelGuid).IgnoreResult();
+        }
+
+        // Create plFpsWaveSpawnerComponent and copy wave tuning + waves
+        plUuid spawnerGuid;
+        if (pAcc->AddObjectByName(pOwner, "Components", -1, plGetStaticRTTI<plFpsWaveSpawnerComponent>(), spawnerGuid).Succeeded())
+        {
+          if (const plDocumentObject* pSpawner = pAcc->GetObject(spawnerGuid))
+          {
+            const plIReflectedTypeAccessor& src = pLegacy->GetTypeAccessor();
+            for (const char* szProp : {"WaveDelay", "SpawnInterval", "MaxAlive", "InfiniteWaves"})
+            {
+              if (src.GetValue(szProp).IsValid())
+                pAcc->SetValueByName(pSpawner, szProp, src.GetValue(szProp)).IgnoreResult();
+            }
+
+            const plInt32 iWaveCount = src.GetCount("Waves");
+            for (plInt32 i = 0; i < iWaveCount; ++i)
+            {
+              const plDocumentObject* pSrcWave = pAcc->GetObject(src.GetValue("Waves", i).ConvertTo<plUuid>());
+              if (pSrcWave == nullptr)
+                continue;
+              plUuid newWaveGuid;
+              if (pAcc->AddObjectByName(pSpawner, "Waves", -1, plGetStaticRTTI<plFpsWave>(), newWaveGuid).Succeeded())
+              {
+                if (const plDocumentObject* pDstWave = pAcc->GetObject(newWaveGuid))
+                {
+                  pAcc->SetValueByName(pDstWave, "EnemyPrefab", pSrcWave->GetTypeAccessor().GetValue("EnemyPrefab")).IgnoreResult();
+                  pAcc->SetValueByName(pDstWave, "Count", pSrcWave->GetTypeAccessor().GetValue("Count")).IgnoreResult();
+                }
+              }
+            }
+          }
+        }
+
+        pAcc->RemoveObject(pLegacy).IgnoreResult();
+        pAcc->FinishTransaction();
+        plLog::Success("Migrated deprecated plFpsGameModeComponent on '{}' to plFpsLevelComponent + plFpsWaveSpawnerComponent.", pOwner->GetTypeAccessor().GetValue("Name").ConvertTo<plString>());
+        return plStatus(PL_SUCCESS);
+      }
+
+      return plStatus("Unknown command.");
     }
   };
 
@@ -279,6 +370,39 @@ namespace FpsToolEntriesDetail
 
         if (pMode != nullptr && pMode->m_bSpawnPlayers && !SceneHasComponent(pRoot, plGetStaticRTTI<plFpsSpawnPointComponent>()))
           sWarning.AppendWithSeparator(" ", "The mode spawns players, but the level has no FPS Spawn Point.");
+      }
+
+      // Scene Validator checks (Phase 5B): deprecated component & HUD blackboard check
+      {
+        const plDocumentObject* pRoot = pLevel->GetDocumentObjectManager()->GetRootObject();
+        if (SceneHasComponent(pRoot, plGetStaticRTTI<plFpsGameModeComponent>()))
+          sWarning.AppendWithSeparator(" ", "Scene still contains deprecated plFpsGameModeComponent (select it to Migrate).");
+
+        auto checkHudBb = [](auto& self, const plDocumentObject* pObj, bool& bMissingBb) -> void
+        {
+          bool bHasHud = false;
+          bool bHasBb = false;
+          for (const plDocumentObject* pChild : pObj->GetChildren())
+          {
+            if (pChild->GetParentProperty() == "Components" && pChild->GetType() != nullptr)
+            {
+              if (pChild->GetType()->IsDerivedFrom(plGetStaticRTTI<plFpsHudComponent>()))
+                bHasHud = true;
+              if (pChild->GetType()->IsDerivedFrom(plGetStaticRTTI<plBlackboardComponent>()))
+                bHasBb = true;
+            }
+            else
+            {
+              self(self, pChild, bMissingBb);
+            }
+          }
+          if (bHasHud && !bHasBb)
+            bMissingBb = true;
+        };
+        bool bMissingHudBb = false;
+        checkHudBb(checkHudBb, pRoot, bMissingHudBb);
+        if (bMissingHudBb)
+          sWarning.AppendWithSeparator(" ", "plFpsHudComponent has no sibling plBlackboardComponent.");
       }
 
       auto* pIcon = SvgImage(context.m_pParent, IconPath(Icon::Sequence));

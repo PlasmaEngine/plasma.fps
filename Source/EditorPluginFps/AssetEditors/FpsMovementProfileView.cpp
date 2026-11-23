@@ -536,6 +536,16 @@ void plFpsMovementProfileView::DrawSlide(float fSlideTime)
     writer.Rect(plRectFloat(x0 + d * S - 6.0f, fGround - 10.0f, 16.0f, 10.0f), WithAlpha(CapsuleColor(), 46));
   }
 
+  // Slope-aware slide comparison: -15 deg uphill vs flat vs +15 deg downhill (Phase 5B)
+  const float fSlideDown = plFpsMovementMath::ComputeSlideOnSlope(profile, 15.0f).m_fDistance;
+  const float fSlideUp = plFpsMovementMath::ComputeSlideOnSlope(profile, -15.0f).m_fDistance;
+  const float xDown = plMath::Min(w - 18.0f, x0 + fSlideDown * S);
+  const float xUp = plMath::Max(x0 + 4.0f, x0 + fSlideUp * S);
+  writer.Line(plVec2(xUp, fGround - 18.0f), plVec2(xUp, fGround + 4.0f), WithAlpha(HoldColor(), 190), 1.5f);
+  PutText(writer, xUp, fGround - 24.0f, Fmt("up {}m", plArgF(fSlideUp, 1)), HoldColor(), s_uiTiny, plUiTextHAlign::Center);
+  writer.Line(plVec2(xDown, fGround - 18.0f), plVec2(xDown, fGround + 4.0f), WithAlpha(GoodColor(), 200), 1.5f);
+  PutText(writer, xDown, fGround - 24.0f, Fmt("down {}m", plArgF(fSlideDown, 1)), GoodColor(), s_uiTiny, plUiTextHAlign::Center);
+
   const float xEnd = x0 + slide.m_fDistance * S;
   writer.Line(plVec2(xEnd, fGround - 30.0f), plVec2(xEnd, fGround + 6.0f), White());
   writer.Text(plRectFloat(xEnd - 60.0f, fGround - 44.0f, 120.0f, 18.0f), Fmt("{} m", plArgF(slide.m_fDistance, 1)), Foreground(), s_uiNormal, plUiTextHAlign::Center);
@@ -746,7 +756,20 @@ void plFpsMovementProfileView::DrawSpeeds()
   writer.PopClip();
   Publish(writer, s_szSpeeds);
 
-  const Piece pieces[] = {{"Aiming multiplies ground speed by the weapon's AimMoveScale.", Muted()}};
+  plStringBuilder sMeta;
+  if (profile.m_fFallDamageMax > 0.0f)
+    sMeta.SetFormat("Fall damage: safe \xE2\x89\xA4 {} m \xC2\xB7 lethal \xE2\x89\xA5 {} m ({} max dmg)",
+      plArgF(plFpsMovementMath::ComputeFallSafeHeight(profile), 1),
+      plArgF(plFpsMovementMath::ComputeFallLethalHeight(profile), 1),
+      plArgF(profile.m_fFallDamageMax, 0));
+  else
+    sMeta = "Fall damage: off";
+  if (profile.m_fMaxStamina > 0.0f)
+    sMeta.AppendFormat("  \xC2\xB7  Stamina {}", plArgF(profile.m_fMaxStamina, 0));
+  if (profile.m_fLeanMaxAngle > 0.0f)
+    sMeta.AppendFormat("  \xC2\xB7  Lean {}\xC2\xB0", plArgF(profile.m_fLeanMaxAngle, 0));
+
+  const Piece pieces[] = {{sMeta, Foreground()}, {"  \xC2\xB7  ADS scales speed by AimMoveScale.", Muted()}};
   DrawLine(s_szSpeedsLine, pieces);
 }
 

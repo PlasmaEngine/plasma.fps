@@ -1,5 +1,5 @@
 // plasma.fps — FPS framework: player movement, health and damage, weapons, inventory, pickups, interaction,
-// viewmodel, HUD, game modes and AI hooks.
+// viewmodel, HUD, accessibility, game modes, AI combat, editor tools, and multiplayer authority hooks.
 //
 // The AUTHORED manifest, kept in source next to the plugin. Component hashes and sizes are NOT
 // here: the packaging step computes those and emits them into the published manifest.
@@ -16,13 +16,13 @@ PackageInfo
 
 	string %MinEngineVersion{"0.12.0"}
 	string %MaxEngineVersion{""}
-	string %AbiTag{"win64-msvc19-0.12.0-abi7-dev"}
+	string %AbiTag{"win64-msvc19-0.12.1-abi7-dev"}
 
 	string %DisplayName{"FPS Framework"}
 	string %Category{"Gameplay"}
-	string %Description{"A first person shooter framework: an FPS character (walk, sprint, crouch, slide, jump, ladders, mantle), health and armour with damage types and hit zones, data-driven weapons (hitscan, projectile, melee; spread, recoil patterns, damage falloff, reload), inventory and ammo, pickups, Use interaction, a procedural viewmodel, a default HUD, game modes with spawning, respawn, score and waves, and a Damage Trace debug view.
+	string %Description{"A first-person shooter framework: FPS movement (walk, sprint, crouch, slope-aware slide, jump, fall damage, ladders, mantle, swim, stamina, lean), health and armour with damage types, hit zones and ragdoll death, data-driven weapons (hitscan with penetration, bouncing/fused projectiles, melee, select-fire/alt-fire, spread, recoil patterns, damage falloff, reload, ADS camera zoom), inventory with weapon drops and world visuals, pickups, Use interaction, a procedural wall-retracting viewmodel, aspect-aware HUD with markers/scoreboard/accessibility, gamepad aim assist, spatial AI with squad firing budgets and optional navigation hooks, layered character animation, multi-squad waves and objective modes (Deathmatch, TDM, Waves, Domination, KOTH, Elimination), multiplayer authority hooks, and Weapon Lab / Movement / Waves / Damage Trace editor tools.
 
-Requires Jolt Physics and Gameplay Cameras."}
+Built on the engine's packages rather than beside them: Jolt Physics (character, ragdolls, triggers), Gameplay Cameras, AI (navigation, perception, squads, cover, encounters), Game UI (HUD and menus) and Particles (effects)."}
 
 	string %EditorPlugins{"plEditorPluginFps"}
 	string %EditorEnginePlugins{"plEnginePluginFps"}
@@ -31,9 +31,12 @@ Requires Jolt Physics and Gameplay Cameras."}
 
 	Requires { string %Id{"plasma.jolt"} string %Range{"^1.0"} }
 	Requires { string %Id{"plasma.cameras"} string %Range{"^1.0"} }
+	Requires { string %Id{"plasma.ai"} string %Range{"^1.5"} }
+	Requires { string %Id{"plasma.gameui"} string %Range{"^1.5"} }
+	Requires { string %Id{"plasma.particles"} string %Range{"^1.10"} }
 
 	// ---- assets ---------------------------------------------------------------
-	// Sample weapons, damage types, prefabs, the Range scene and shape icons, mounted as a data directory.
+	// Zero-dependency starter damage types, movement & controls profiles, built-in game modes, and editor shape icons.
 	Mount { string %Path{"Assets"} string %RootName{"plasma.fps"} bool %Writable{false} }
 
 	// Titles of the Waves and Damage Trace panels.
@@ -43,6 +46,8 @@ Requires Jolt Physics and Gameplay Cameras."}
 	Component { string %Name{"manifest"} string %Platform{"any"} }
 	Component { string %Name{"runtime-win64"} string %Platform{"win64"} }
 	Component { string %Name{"editor-win64"} string %Platform{"win64"} }
+	Component { string %Name{"runtime-linux64"} string %Platform{"linux64"} }
+	Component { string %Name{"editor-linux64"} string %Platform{"linux64"} }
 	Component { string %Name{"tool"} string %Platform{"any"} string %Path{"EditorIcons"} }
 	Component { string %Name{"localization"} string %Platform{"any"} }
 }

@@ -13,6 +13,10 @@ using plFpsDoorComponentManager = plComponentManagerSimple<class plFpsDoorCompon
 /// Put it on the same object as a plFpsInteractableComponent (which shows the prompt, checks the key item and sends
 /// plMsgFpsUse). Each use toggles the door; with Auto Close it shuts again by itself. The object needs a kinematic
 /// physics actor with the door's shape so the collision moves with it.
+///
+/// While closed, the doorway is blocked on the AI navmesh through a plAiNavBlockerComponent (plasma.ai), so AI plans its
+/// paths around a shut door instead of into it. Place one on the door or a child of it to size the blocked doorway; a door
+/// without one gets one the size of its bounds.
 class PL_FPS_DLL plFpsDoorComponent : public plComponent
 {
   PL_DECLARE_COMPONENT_TYPE(plFpsDoorComponent, plComponent, plFpsDoorComponentManager);
@@ -70,9 +74,13 @@ private:
   /// Whether a living character stands where the door closes (inside its bounds, a little enlarged).
   bool IsDoorwayBlocked() const;
 
+  /// Blocks the doorway on the navmesh while the door is closed: finds (or adds) the nav blocker and switches it.
+  void UpdateNavBlocker();
+
   plVec3 m_vClosedPosition = plVec3::MakeZero();
   float m_fAmount = 0.0f;
   bool m_bWantOpen = false;
   bool m_bMoving = false;
   plTime m_OpenSince;
+  plComponentHandle m_hNavBlocker;
 };

@@ -29,6 +29,7 @@ public:
 
 protected:
   virtual void OnSimulationStarted() override;
+  virtual void OnDeactivated() override;
 
   //////////////////////////////////////////////////////////////////////////
   // plFpsWeaponComponent
@@ -51,8 +52,15 @@ public:
   void Equip(const plFpsWeaponDataResourceHandle& hData, plInt32 iMagazine = -1);
   void Holster();
 
-  void SetTriggerDown(bool bDown); // [ scriptable ]
-  void SetAiming(bool bAiming);    // [ scriptable ]
+  void SetTriggerDown(bool bDown);    // [ scriptable ]
+  void SetAltTriggerDown(bool bDown); // [ scriptable ]
+  void SetAiming(bool bAiming);       // [ scriptable ]
+
+  /// rief Cycles through the weapon's AllowedTriggerModes. Returns true if the trigger mode changed.
+  bool CycleFireMode(); // [ scriptable ]
+
+  /// rief Active trigger mode (override from CycleFireMode, or weapon's default TriggerMode).
+  plFpsTriggerMode::Enum GetActiveTriggerMode() const;
 
   /// \brief Can not fire while lowered (the player sprints, slides, climbs).
   void SetLowered(bool bLowered); // [ scriptable ]
@@ -105,11 +113,12 @@ private:
   const char* DummyGetter() const { return nullptr; }
 
   void Update();
-  void FireShot(const plFpsWeaponData& data);
+  void FireShot(const plFpsWeaponData& data, bool bAltFire = false);
   void SpawnWeaponEffect(const plPrefabResourceHandle& hPrefab);
   void FinishReload(const plFpsWeaponData& data);
   plFpsInventoryComponent* FindInventory() const;
   const plFpsCharacterComponent* FindCharacter() const;
+  void UpdateCameraZoom(const plFpsWeaponData* pData, bool bZoomed);
   plUInt32 TakeReserve(const plFpsWeaponData& data, plUInt32 uiWanted);
 
   plFpsWeaponDataResourceHandle m_hData;
@@ -124,11 +133,17 @@ private:
   plUInt8 m_uiBurstRemaining = 0;
 
   bool m_bTriggerDown = false;
+  bool m_bAltTriggerDown = false;
+  bool m_bAltNeedsRelease = false;
   bool m_bNeedsRelease = false;
+  bool m_bHasTriggerModeOverride = false;
+  plEnum<plFpsTriggerMode> m_TriggerModeOverride;
   bool m_bAimInput = false;
   bool m_bAiming = false;
   bool m_bLowered = false;
   bool m_bReloadAfterEquip = false;
+  bool m_bCameraZoomDriven = false;
+  bool m_bPrefabsPreloaded = false;
 
   float m_fCooldown = 0.0f;
   float m_fStateTimer = 0.0f;

@@ -1,0 +1,94 @@
+HeaderV2
+{
+o
+{
+	Uuid %id{u4{4987085334917487795,11868231046009789424}}
+	s %t{"plAssetDocumentInfo"}
+	u3 %v{2}
+	s %n{"Header"}
+	p
+	{
+		s %AssetType{"CustomData"}
+		VarArray %Dependencies{}
+		Uuid %DocumentID{u4{4987085334917487795,11868231046009789424}}
+		u4 %Hash{17739527199789042664}
+		VarArray %MetaInfo{}
+		VarArray %Outputs{}
+		VarArray %PackageDeps{}
+		VarArray %References{}
+	}
+}
+}
+Objects
+{
+o
+{
+	Uuid %id{u4{4426652660504018703,8466996924259202490}}
+	s %t{"plFpsPlayerActions"}
+	u3 %v{1}
+	p
+	{
+		s %Aim{"Aim"}
+		s %AltFire{"AltFire"}
+		s %Crouch{"Crouch"}
+		s %DropWeapon{"DropWeapon"}
+		s %Fire{"Fire"}
+		s %FireMode{"FireMode"}
+		s %Jump{"Jump"}
+		s %LastWeapon{"LastWeapon"}
+		s %LeanLeft{"LeanLeft"}
+		s %LeanRight{"LeanRight"}
+		s %Move{"Move"}
+		s %MoveBackward{"MoveBackward"}
+		s %MoveForward{"MoveForward"}
+		s %NextWeapon{"NextWeapon"}
+		s %PreviousWeapon{"PreviousWeapon"}
+		s %QuickMelee{"QuickMelee"}
+		s %Reload{"Reload"}
+		s %Scoreboard{"Scoreboard"}
+		s %Sprint{"Sprint"}
+		s %StrafeLeft{"StrafeLeft"}
+		s %StrafeRight{"StrafeRight"}
+		s %Throw{"Throw"}
+		s %Use{"Use"}
+		s %WeaponSlotPrefix{"Weapon"}
+	}
+}
+o
+{
+	Uuid %id{u4{11604885164882466572,8405180734489534993}}
+	s %t{"plFpsControls"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Actions{u4{4426652660504018703,8466996924259202490}}
+	}
+}
+o
+{
+	Uuid %id{u4{7746819463544808513,5573141019927236772}}
+	s %t{"plCustomDataAssetProperties"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Type{u4{11604885164882466572,8405180734489534993}}
+	}
+}
+o
+{
+	Uuid %id{u4{13928155157941509107,16696818578464614580}}
+	s %t{"plDocumentRoot"}
+	u3 %v{1}
+	s %n{"ObjectTree"}
+	p
+	{
+		VarArray %Children
+		{
+			Uuid{u4{7746819463544808513,5573141019927236772}}
+		}
+	}
+}
+}
+Types
+{
+}

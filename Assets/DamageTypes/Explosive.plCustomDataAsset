@@ -1,0 +1,151 @@
+HeaderV2
+{
+o
+{
+	Uuid %id{u4{2827742686228149312,7227051507699770504}}
+	s %t{"plAssetDocumentInfo"}
+	u3 %v{2}
+	s %n{"Header"}
+	p
+	{
+		s %AssetType{"CustomData"}
+		VarArray %Dependencies{}
+		Uuid %DocumentID{u4{2827742686228149312,7227051507699770504}}
+		u4 %Hash{4830949384654750381}
+		VarArray %MetaInfo{}
+		VarArray %Outputs{}
+		VarArray %PackageDeps{}
+		VarArray %References{}
+	}
+}
+}
+Objects
+{
+o
+{
+	Uuid %id{u4{13708902072218396844,10916653302836931672}}
+	s %t{"plFpsDamageType"}
+	u3 %v{1}
+	p
+	{
+		f %ArmorAbsorb{0xCDCC4C3F}
+		f %ArmorPenetration{0xCDCC4C3E}
+		s %DisplayName{"Explosive"}
+		s %ImpactInteraction{""}
+		b %UsesFalloff{0}
+		b %UsesHitZones{0}
+	}
+}
+o
+{
+	Uuid %id{u4{15466936342174301003,15441962438586092849}}
+	s %t{"plCustomDataAssetProperties"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Type{u4{13708902072218396844,10916653302836931672}}
+	}
+}
+o
+{
+	Uuid %id{u4{18096612296587978288,6449934965513159559}}
+	s %t{"plDocumentRoot"}
+	u3 %v{1}
+	s %n{"ObjectTree"}
+	p
+	{
+		VarArray %Children
+		{
+			Uuid{u4{15466936342174301003,15441962438586092849}}
+		}
+	}
+}
+}
+Types
+{
+o
+{
+	Uuid %id{u4{2864485257691418732,2361853881746426983}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plReflectedClass"}
+		s %PluginName{"plEditorPluginAssets"}
+		VarArray %Properties{}
+		s %TypeName{"plCustomDataAssetProperties"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{7009381072334277535,9659459603664967231}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plReflectedClass"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plDocumentRoot"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{16805028388171762652,10458731576877933846}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plReflectedClass"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plCustomData"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{12252722412789126645,12541980209462428657}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plCustomData"}
+		s %PluginName{"plEditorPluginFps"}
+		VarArray %Properties{}
+		s %TypeName{"plFpsDamageType"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{13033624727069548121,17368468367984449402}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plReflectedClass"}
+		u3 %TypeVersion{1}
+	}
+}
+}

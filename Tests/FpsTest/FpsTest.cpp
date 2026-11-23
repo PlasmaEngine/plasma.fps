@@ -517,6 +517,8 @@ void RunMovementTests(void (*check)(bool, const char*, double)); // Tests/FpsTes
 void RunMenuTests(void (*check)(bool, const char*, double));     // Tests/FpsTest/MenuTest.cpp
 void RunGameModeTests(void (*check)(bool, const char*, double)); // Tests/FpsTest/GameModeTest.cpp
 void RunComponentUxTests(void (*check)(bool, const char*, double)); // Tests/FpsTest/ComponentUxTest.cpp
+void RunPlanPhaseTests(void (*check)(bool, const char*, double));   // Tests/FpsTest/PlanPhaseTests.cpp
+void RunAiNavigationTests(void (*check)(bool, const char*, double)); // Tests/FpsTest/AiNavigationTest.cpp
 
 namespace
 {
@@ -557,6 +559,8 @@ int main(int argc, const char** argv)
   RunMenuTests(Check);
   RunGameModeTests(Check);
   RunComponentUxTests(Check);
+  RunPlanPhaseTests(Check);
+  RunAiNavigationTests(Check);
 
   std::printf("\n%u checks, %u failed\n", s_uiChecks, s_uiFailures);
 

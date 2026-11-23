@@ -16,6 +16,23 @@ class plFpsPlayerComponent;
 class plFpsHealthComponent;
 class plFpsLadderComponent;
 class plFpsInteractableComponent;
+class plFpsCaptureZoneComponent;
+struct plMsgFpsDamage;
+
+/// \brief Fire replication payload emitted when a weapon fires (used by optional networking bridges).
+struct PL_FPS_DLL plFpsFireReplicationEvent
+{
+  plGameObjectHandle m_hWeapon;
+  plGameObjectHandle m_hShooter;
+  plVec3 m_vOrigin = plVec3::MakeZero();
+  plVec3 m_vDirection = plVec3::MakeAxisX();
+  plVec3 m_vMuzzle = plVec3::MakeZero();
+  float m_fSpreadDegrees = 0.0f;
+  bool m_bAltFire = false;
+  plUInt32 m_uiShotCounter = 0;
+};
+
+class plFpsCarryObjectiveComponent;
 
 /// \brief Something that happened in an FPS game. Raised through plFpsWorldModule::m_Events.
 ///
@@ -35,7 +52,9 @@ struct PL_FPS_DLL plFpsGameEvent
     WaveCleared,  ///< m_fValue = wave number.
     MatchEnded,   ///< m_hObject won (invalid: nobody, the enemies, or the players together). m_fValue = 1 when the players won. m_sText = reason.
     ModeChanged,  ///< The session started a game mode in this world. m_sText = its display name.
-    PhaseChanged, ///< The match phase changed. m_fValue = the plFpsMatchPhase, m_sText = the mode's display name.
+    PhaseChanged,          ///< The match phase changed. m_fValue = the plFpsMatchPhase, m_sText = the mode's display name.
+    ObjectiveCaptured,     ///< m_hObject = zone/objective, m_fValue = capturing team id, m_sText = objective name.
+    ObjectiveStateChanged, ///< m_hObject = carry objective, m_hInstigator = carrier, m_fValue = state enum, m_sText = objective name.
   };
 
   Type m_Type = Type::Damaged;
@@ -173,6 +192,14 @@ public:
   void UnregisterInteractable(plFpsInteractableComponent* pInteractable);
   const plDynamicArray<plComponentHandle>& GetInteractables() const { return m_Interactables; }
 
+  void RegisterCaptureZone(plFpsCaptureZoneComponent* pZone);
+  void UnregisterCaptureZone(plFpsCaptureZoneComponent* pZone);
+  const plDynamicArray<plComponentHandle>& GetCaptureZones() const { return m_CaptureZones; }
+
+  void RegisterCarryObjective(plFpsCarryObjectiveComponent* pObjective);
+  void UnregisterCarryObjective(plFpsCarryObjectiveComponent* pObjective);
+  const plDynamicArray<plComponentHandle>& GetCarryObjectives() const { return m_CarryObjectives; }
+
   /// \brief The game mode the session runs in this world, or nullptr. The HUD reads its objective.
   class plFpsGameMode* GetActiveMode() const;
 
@@ -214,6 +241,35 @@ public:
     plString m_sHit; ///< name of the object hit, empty for a miss
   };
 
+  /// \brief Squad firing-slot budget: caps how many AIs fire bursts simultaneously (0 = unlimited).
+  void SetMaxConcurrentFiringAi(plUInt32 uiMax) { m_uiMaxConcurrentFiringAi = uiMax; }
+  plUInt32 GetMaxConcurrentFiringAi() const { return m_uiMaxConcurrentFiringAi; }
+  bool TryAcquireFiringSlot(plComponentHandle hAi);
+  void ReleaseFiringSlot(plComponentHandle hAi);
+  plUInt32 GetActiveFiringSlotCount() const;
+
+  /// \brief Multiplayer authority boundary (defaults to true in single-player with zero overhead).
+  /// Bind m_AuthorityDelegate from an optional plasma.networking bridge to return false on non-authoritative clients.
+  plDelegate<bool()> m_AuthorityDelegate;
+  bool IsAuthority() const { return !m_AuthorityDelegate.IsValid() || m_AuthorityDelegate(); }
+  static bool IsWorldAuthority(const plWorld* pWorld);
+
+  /// \brief Optional networking hooks (zero hard dependency on plasma.networking).
+  plDelegate<void(const plFpsFireReplicationEvent&)> m_OnWeaponFiredRequest;
+  plDelegate<void(plGameObjectHandle hTarget, const plMsgFpsDamage& msg)> m_OnAuthoritativeDamage;
+  plDelegate<void(plGameObjectHandle hPlayer, const plTransform& spawnTransform)> m_OnAuthoritativeRespawn;
+
+  /// \brief Optional external navigation hook (e.g. bound by a plasma.ai NavMesh adapter without adding a hard dependency).
+  /// Returns true and writes a unit world-space steering direction into \a out_vSteerDir when a path is available.
+  plDelegate<bool(const plGameObject* pAi, const plVec3& vGoal, plVec3& out_vSteerDir)> m_AiNavigationProvider;
+  bool QueryAiNavigation(const plGameObject* pAi, const plVec3& vGoal, plVec3& out_vSteerDir) const;
+
+  /// \brief Accessibility settings read from plGameSettings (defaults to neutral when no game app is running).
+  static bool IsReducedMotionEnabled();
+  static float GetAccessibilityScreenShakeScale();
+  static float GetAccessibilityUiScale();
+  static float GetAccessibilityTextScale();
+
   /// \brief Whether rays should be recorded (cvar Fps.Debug.Shots).
   static bool IsShotViewEnabled();
 
@@ -243,6 +299,8 @@ private:
   plDynamicArray<plComponentHandle> m_Health;
   plDynamicArray<plComponentHandle> m_Ladders;
   plDynamicArray<plComponentHandle> m_Interactables;
+  plDynamicArray<plComponentHandle> m_CaptureZones;
+  plDynamicArray<plComponentHandle> m_CarryObjectives;
   plDeque<plFpsDamageRecord> m_DamageRecords;
   plUInt32 m_uiNextDamageRecordId = 1;
 
@@ -251,4 +309,7 @@ private:
   void DrawShots() const;
   plDeque<ShotRecord> m_Shots;
   plUInt32 m_uiShotsRecorded = 0;
+
+  plUInt32 m_uiMaxConcurrentFiringAi = 4;
+  plDynamicArray<plComponentHandle> m_ActiveFiringAi;
 };

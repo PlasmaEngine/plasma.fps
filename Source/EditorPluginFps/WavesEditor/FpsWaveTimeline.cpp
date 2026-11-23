@@ -109,7 +109,7 @@ void plFpsWaveSimulation::Simulate(const plFpsWaveTimelineSettings& settings, pl
   {
     iWave = iNewWave;
     bWaiting = false;
-    uiToSpawn = settings.m_Waves[iNewWave - 1].m_uiCount;
+    uiToSpawn = settings.m_Waves[iNewWave - 1].GetTotalCount();
     fNextSpawn = t;
     out_timeline.m_Waves[iNewWave - 1].m_fStart = t;
   };
@@ -117,7 +117,14 @@ void plFpsWaveSimulation::Simulate(const plFpsWaveTimelineSettings& settings, pl
   auto spawnEnemy = [&](double t)
   {
     // the runtime gives up on a wave whose prefab is missing, or when no spawn point allows enemies
-    if (settings.m_Waves[iWave - 1].m_sEnemyPrefab.IsEmpty() || settings.m_uiEnemySpawnPoints == 0)
+    const plFpsWave& curWave = settings.m_Waves[iWave - 1];
+    bool bHasPrefab = !curWave.m_sEnemyPrefab.IsEmpty();
+    for (const plFpsWaveGroup& g : curWave.m_Groups)
+    {
+      if (!g.m_sEnemyPrefab.IsEmpty() && g.m_uiCount > 0)
+        bHasPrefab = true;
+    }
+    if (!bHasPrefab || settings.m_uiEnemySpawnPoints == 0)
     {
       uiToSpawn = 0;
       return;

@@ -6,6 +6,7 @@
 #include <FpsPlugin/Core/FpsWorldModule.h>
 #include <FpsPlugin/Damage/FpsHealthComponent.h>
 #include <FpsPlugin/Items/FpsInventoryComponent.h>
+#include <FpsPlugin/Weapons/FpsWeaponData.h>
 #include <FpsPlugin/Items/FpsPickupComponent.h>
 #include <FpsPlugin/Player/FpsPlayerComponent.h>
 #include <Foundation/Serialization/ReflectionSerializer.h>
@@ -70,7 +71,7 @@ PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsGrantItem, 1, plRTTIDefaultAllocator<plFpsG
 }
 PL_END_DYNAMIC_REFLECTED_TYPE;
 
-PL_BEGIN_COMPONENT_TYPE(plFpsPickupComponent, 3, plComponentMode::Dynamic)
+PL_BEGIN_COMPONENT_TYPE(plFpsPickupComponent, 4, plComponentMode::Dynamic)
 {
   PL_BEGIN_PROPERTIES
   {
@@ -81,6 +82,7 @@ PL_BEGIN_COMPONENT_TYPE(plFpsPickupComponent, 3, plComponentMode::Dynamic)
     PL_MEMBER_PROPERTY("Radius", m_fRadius)->AddAttributes(new plDefaultValueAttribute(0.8f), new plClampValueAttribute(0.05f, 20.0f)),
     PL_MEMBER_PROPERTY("RespawnTime", m_RespawnTime)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(20.0))),
     PL_MEMBER_PROPERTY("SpinSpeed", m_fSpinSpeed)->AddAttributes(new plDefaultValueAttribute(90.0f)),
+    PL_MEMBER_PROPERTY("AutoSpawnWeaponVisual", m_bAutoSpawnWeaponVisual)->AddAttributes(new plDefaultValueAttribute(true)),
     PL_ACCESSOR_PROPERTY("TakenPrefab", GetTakenPrefabFile, SetTakenPrefabFile)->AddAttributes(new plAssetBrowserAttribute("CompatibleAsset_Prefab", plDependencyFlags::Package)),
   }
   PL_END_PROPERTIES;
@@ -185,6 +187,8 @@ void plFpsPickupComponent::SerializeComponent(plWorldWriter& inout_stream) const
     if (bValid)
       plReflectionSerializer::WriteObjectToBinary(s, pGrant->GetDynamicRTTI(), pGrant);
   }
+
+  s << m_bAutoSpawnWeaponVisual;
 }
 
 void plFpsPickupComponent::DeserializeComponent(plWorldReader& inout_stream)
@@ -223,6 +227,9 @@ void plFpsPickupComponent::DeserializeComponent(plWorldReader& inout_stream)
         pType->GetAllocator()->Deallocate(pObject);
     }
   }
+
+  if (inout_stream.GetComponentTypeVersion(GetStaticRTTI()) >= 4)
+    s >> m_bAutoSpawnWeaponVisual;
 }
 
 bool plFpsPickupComponent::GiveLegacy(const plFpsPickupGrant::Target& target) const
@@ -231,9 +238,9 @@ bool plFpsPickupComponent::GiveLegacy(const plFpsPickupGrant::Target& target) co
   {
     case plFpsPickupType::Weapon:
     {
-      plFpsGrantWeapon grant;
-      grant.m_sWeapon = m_sItem;
-      return grant.Give(target);
+      if (target.m_pInventory == nullptr || m_sItem.IsEmpty())
+        return false;
+      return target.m_pInventory->GiveWeapon(m_sItem, m_iSavedMagazine);
     }
 
     case plFpsPickupType::Ammo:
@@ -275,6 +282,39 @@ void plFpsPickupComponent::OnSimulationStarted()
   SUPER::OnSimulationStarted();
 
   plFpsUtils::PreloadEffectPrefab(m_hTakenPrefab);
+
+  // D-02: Auto-instantiate m_hWorldPrefab for weapon pickups that have no custom child mesh yet.
+  if (m_bAutoSpawnWeaponVisual && GetOwner()->GetChildCount() == 0)
+  {
+    plStringView sWeaponAsset;
+    if (!m_Grants.IsEmpty())
+    {
+      for (const plFpsPickupGrant* pGrant : m_Grants)
+      {
+        if (const auto* pW = plDynamicCast<const plFpsGrantWeapon*>(pGrant); pW != nullptr && !pW->m_sWeapon.IsEmpty())
+        {
+          sWeaponAsset = pW->m_sWeapon;
+          break;
+        }
+      }
+    }
+    else if (m_Type == plFpsPickupType::Weapon && !m_sItem.IsEmpty())
+    {
+      sWeaponAsset = m_sItem;
+    }
+
+    if (!sWeaponAsset.IsEmpty())
+    {
+      const auto hWeapon = plResourceManager::LoadResource<plFpsWeaponDataResource>(sWeaponAsset);
+      plResourceLock<plFpsWeaponDataResource> pRes(hWeapon, plResourceAcquireMode::BlockTillLoaded_NeverFail);
+      if (pRes.GetAcquireResult() == plResourceAcquireResult::Final && pRes->GetData() != nullptr && pRes->GetData()->m_hWorldPrefab.IsValid())
+      {
+        plPrefabInstantiationOptions options;
+        options.m_hParent = GetOwner()->GetHandle();
+        plPrefabResource::InstantiatePrefab(pRes->GetData()->m_hWorldPrefab, true, *GetWorld(), plTransform::MakeIdentity(), options);
+      }
+    }
+  }
 
   SetAvailable(true);
 }

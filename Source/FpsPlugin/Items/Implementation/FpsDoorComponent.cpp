@@ -1,5 +1,6 @@
 #include <FpsPlugin/FpsPCH.h>
 
+#include <AiPlugin/Navigation/Components/NavBlockerComponent.h>
 #include <Core/WorldSerializer/WorldReader.h>
 #include <Core/WorldSerializer/WorldWriter.h>
 #include <FpsPlugin/Core/FpsMessages.h>
@@ -90,6 +91,58 @@ void plFpsDoorComponent::OnSimulationStarted()
   GetOwner()->SetLocalPosition(m_vClosedPosition + ComputeOffset(m_vOpenOffset, m_fAmount));
 }
 
+void plFpsDoorComponent::UpdateNavBlocker()
+{
+  // mostly shut counts as shut: an agent cannot get through the gap
+  const bool bBlock = m_fAmount < 0.75f;
+
+  plAiNavBlockerComponent* pBlocker = nullptr;
+  if (!GetWorld()->TryGetComponent(m_hNavBlocker, pBlocker))
+  {
+    // one placed with the door: on it or on a direct child
+    if (!GetOwner()->TryGetComponentOfBaseType(pBlocker))
+    {
+      for (auto it = GetOwner()->GetChildren(); it.IsValid() && pBlocker == nullptr; ++it)
+        it->TryGetComponentOfBaseType(pBlocker);
+    }
+
+    // none placed: one the size of the door, on a child at the centre of its bounds (the mesh need not be centred on
+    // the door's origin), so it moves with the door
+    if (pBlocker == nullptr)
+    {
+      const plBoundingBoxSphere bounds = GetOwner()->GetGlobalBounds();
+      if (!bounds.IsValid())
+        return; // the mesh has not loaded yet
+
+      const plBoundingBox box = bounds.GetBox();
+
+      plGameObjectDesc desc;
+      desc.m_sName.Assign("NavBlocker");
+      desc.m_hParent = GetOwner()->GetHandle();
+      desc.m_bDynamic = true;
+      desc.m_LocalPosition = GetOwner()->GetGlobalTransform().GetInverse().TransformPosition(box.GetCenter());
+
+      // the box is sized from world-aligned bounds, so it stays world-aligned however the door is turned
+      desc.m_LocalRotation = GetOwner()->GetGlobalRotation().GetInverse();
+
+      // and unscaled: a grey-box door is often a cube scaled to size
+      const plVec3 vScale = GetOwner()->GetGlobalScaling();
+      desc.m_LocalScaling.Set(1.0f / plMath::Max(vScale.x, 0.001f), 1.0f / plMath::Max(vScale.y, 0.001f), 1.0f / plMath::Max(vScale.z, 0.001f));
+
+      plGameObject* pChild = nullptr;
+      GetWorld()->CreateObject(desc, pChild);
+
+      plAiNavBlockerComponent::CreateComponent(pChild, pBlocker);
+      pBlocker->m_vBoxSize = box.GetHalfExtents() * 2.0f;
+      pBlocker->m_Mode = plAiNavBlockerMode::Block;
+    }
+
+    m_hNavBlocker = pBlocker->GetHandle();
+  }
+
+  pBlocker->SetBlocked(bBlock);
+}
+
 void plFpsDoorComponent::Open()
 {
   m_bWantOpen = true;
@@ -140,6 +193,8 @@ bool plFpsDoorComponent::IsDoorwayBlocked() const
 
 void plFpsDoorComponent::Update()
 {
+  UpdateNavBlocker();
+
   const float fTarget = m_bWantOpen ? 1.0f : 0.0f;
   const plTime now = GetWorld()->GetClock().GetAccumulatedTime();
 

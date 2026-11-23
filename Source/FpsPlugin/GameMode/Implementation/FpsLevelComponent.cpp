@@ -58,7 +58,7 @@ PL_BEGIN_COMPONENT_TYPE(plFpsLevelComponent, 1, plComponentMode::Static)
 }
 PL_END_COMPONENT_TYPE;
 
-PL_BEGIN_COMPONENT_TYPE(plFpsWaveSpawnerComponent, 1, plComponentMode::Static)
+PL_BEGIN_COMPONENT_TYPE(plFpsWaveSpawnerComponent, 2, plComponentMode::Static)
 {
   PL_BEGIN_PROPERTIES
   {
@@ -259,6 +259,19 @@ void plFpsWaveSpawnerComponent::SerializeComponent(plWorldWriter& inout_stream) 
   {
     s << w.m_sEnemyPrefab;
     s << w.m_uiCount;
+
+    // v2: multi-squad groups + intermission hooks
+    s << w.m_Groups.GetCount();
+    for (const plFpsWaveGroup& g : w.m_Groups)
+    {
+      s << g.m_sEnemyPrefab;
+      s << g.m_uiCount;
+      s << g.m_SpawnDelay;
+      s << g.m_uiMaxConcurrent;
+      s << g.m_bBoss;
+    }
+    s << w.m_sIntermissionEvent;
+    s << w.m_sIntermissionPrefab;
   }
 }
 
@@ -266,6 +279,7 @@ void plFpsWaveSpawnerComponent::DeserializeComponent(plWorldReader& inout_stream
 {
   SUPER::DeserializeComponent(inout_stream);
   auto& s = inout_stream.GetStream();
+  const plTypeVersion uiVersion = inout_stream.GetComponentTypeVersion(GetStaticRTTI());
 
   plUInt32 uiCount = 0;
   s >> uiCount;
@@ -274,6 +288,23 @@ void plFpsWaveSpawnerComponent::DeserializeComponent(plWorldReader& inout_stream
   {
     s >> w.m_sEnemyPrefab;
     s >> w.m_uiCount;
+
+    if (uiVersion >= 2)
+    {
+      plUInt32 uiGroupCount = 0;
+      s >> uiGroupCount;
+      w.m_Groups.SetCount(uiGroupCount);
+      for (plFpsWaveGroup& g : w.m_Groups)
+      {
+        s >> g.m_sEnemyPrefab;
+        s >> g.m_uiCount;
+        s >> g.m_SpawnDelay;
+        s >> g.m_uiMaxConcurrent;
+        s >> g.m_bBoss;
+      }
+      s >> w.m_sIntermissionEvent;
+      s >> w.m_sIntermissionPrefab;
+    }
   }
 }
 

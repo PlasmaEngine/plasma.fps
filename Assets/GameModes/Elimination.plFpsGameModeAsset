@@ -1,0 +1,69 @@
+HeaderV2
+{
+o
+{
+	Uuid %id{u4{17342595714922003613,3888032676458085815}}
+	s %t{"plAssetDocumentInfo"}
+	u3 %v{2}
+	s %n{"Header"}
+	p
+	{
+		s %AssetType{"FpsGameMode"}
+		VarArray %Dependencies{}
+		Uuid %DocumentID{u4{17342595714922003613,3888032676458085815}}
+		u4 %Hash{2451794424618952110}
+		VarArray %MetaInfo{}
+		VarArray %Outputs{}
+		VarArray %PackageDeps{}
+		VarArray %References{}
+	}
+}
+}
+Objects
+{
+o
+{
+	Uuid %id{u4{4605701369187571920,9099409652036438628}}
+	s %t{"plFpsGameModeData"}
+	u3 %v{1}
+	p
+	{
+		s %BasedOn{""}
+		s %Description{"Round-based tactical play with no mid-round respawns."}
+		s %DisplayName{"Elimination"}
+		Uuid %Mode{u4{9031640999365747597,11475275884070123343}}
+		VarArray %OverriddenProperties{}
+	}
+}
+o
+{
+	Uuid %id{u4{9031640999365747597,11475275884070123343}}
+	s %t{"plFpsEliminationMode"}
+	u3 %v{1}
+	p
+	{
+		b %SpawnPlayers{1}
+		s %SpawnSelection{"plFpsSpawnSelection::InOrder"}
+		Time %Warmup{d{0x0000000000001440}}
+		u3 %RoundsToWin{4}
+		Time %RoundEndDelay{d{0x0000000000000840}}
+	}
+}
+o
+{
+	Uuid %id{u4{18096612296587978288,6449934965513159559}}
+	s %t{"plDocumentRoot"}
+	u3 %v{1}
+	s %n{"ObjectTree"}
+	p
+	{
+		VarArray %Children
+		{
+			Uuid{u4{4605701369187571920,9099409652036438628}}
+		}
+	}
+}
+}
+Types
+{
+}

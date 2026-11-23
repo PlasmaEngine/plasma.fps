@@ -185,3 +185,68 @@ float plFpsMovementMath::StepBreath(const plFpsMovementProfile& profile, bool bU
   inout_fDrownTimer -= 1.0f;
   return profile.m_fDrownDamagePerSecond;
 }
+
+float plFpsMovementMath::ComputeFallDamage(const plFpsMovementProfile& profile, float fLandingSpeed)
+{
+  if (profile.m_fFallDamageMax <= 0.0f || fLandingSpeed <= profile.m_fFallDamageMinSpeed)
+    return 0.0f;
+
+  const float fSpan = profile.m_fFallDamageMaxSpeed - profile.m_fFallDamageMinSpeed;
+  if (fSpan <= 0.001f)
+    return profile.m_fFallDamageMax;
+
+  const float fFraction = plMath::Saturate((fLandingSpeed - profile.m_fFallDamageMinSpeed) / fSpan);
+  return fFraction * profile.m_fFallDamageMax;
+}
+
+float plFpsMovementMath::ComputeFallSafeHeight(const plFpsMovementProfile& profile)
+{
+  const float v = plMath::Max(0.0f, profile.m_fFallDamageMinSpeed);
+  return (v * v) / (2.0f * Gravity);
+}
+
+float plFpsMovementMath::ComputeFallLethalHeight(const plFpsMovementProfile& profile)
+{
+  const float v = plMath::Max(profile.m_fFallDamageMinSpeed, profile.m_fFallDamageMaxSpeed);
+  return (v * v) / (2.0f * Gravity);
+}
+
+plFpsMovementMath::SlideInfo plFpsMovementMath::ComputeSlideOnSlope(const plFpsMovementProfile& profile, float fSlopeDegrees)
+{
+  SlideInfo info;
+  if (!profile.m_bSlideEnabled)
+  {
+    info.m_Outcome = SlideOutcome::Disabled;
+    return info;
+  }
+  if (profile.m_fSprintSpeed < profile.m_fSlideMinSpeed)
+  {
+    info.m_Outcome = SlideOutcome::TooSlow;
+    return info;
+  }
+
+  info.m_Outcome = SlideOutcome::Slides;
+  info.m_fStartSpeed = profile.m_fSprintSpeed + profile.m_fSlideBoost;
+
+  const float fSlopeSin = plMath::Sin(plAngle::MakeFromDegree(plMath::Clamp(fSlopeDegrees, -60.0f, 60.0f)));
+  const float fNetDecel = profile.m_fSlideFriction - fSlopeSin * profile.m_fSlideSlopeAccel;
+  const float fMaxDuration = fSlopeSin > 0.1f ? profile.m_fSlideMaxDuration * 2.0f : profile.m_fSlideMaxDuration;
+
+  if (fNetDecel <= 0.01f)
+  {
+    // Downhill steep enough to sustain or accelerate the slide up to max extended duration.
+    info.m_bSlowedToCrouch = false;
+    info.m_fDuration = fMaxDuration;
+    const float fAccel = -fNetDecel;
+    info.m_fEndSpeed = plMath::Min(info.m_fStartSpeed + fAccel * info.m_fDuration, info.m_fStartSpeed * 1.5f);
+    info.m_fDistance = 0.5f * (info.m_fStartSpeed + info.m_fEndSpeed) * info.m_fDuration;
+    return info;
+  }
+
+  const float fToCrouch = plMath::Max(0.0f, info.m_fStartSpeed - profile.m_fCrouchSpeed) / fNetDecel;
+  info.m_bSlowedToCrouch = fToCrouch <= fMaxDuration;
+  info.m_fDuration = plMath::Min(fToCrouch, fMaxDuration);
+  info.m_fEndSpeed = info.m_fStartSpeed - fNetDecel * info.m_fDuration;
+  info.m_fDistance = info.m_fStartSpeed * info.m_fDuration - 0.5f * fNetDecel * info.m_fDuration * info.m_fDuration;
+  return info;
+}

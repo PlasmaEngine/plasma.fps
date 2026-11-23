@@ -2,7 +2,9 @@
 
 #include <Core/WorldSerializer/WorldReader.h>
 #include <Core/WorldSerializer/WorldWriter.h>
+#include <FpsPlugin/Core/FpsWorldModule.h>
 #include <FpsPlugin/Items/FpsInventoryComponent.h>
+#include <FpsPlugin/Items/FpsPickupComponent.h>
 #include <FpsPlugin/Weapons/FpsWeaponComponent.h>
 
 // clang-format off
@@ -17,13 +19,14 @@ PL_BEGIN_STATIC_REFLECTED_TYPE(plFpsItemAmount, plNoBase, 1, plRTTIDefaultAlloca
 }
 PL_END_STATIC_REFLECTED_TYPE;
 
-PL_BEGIN_COMPONENT_TYPE(plFpsInventoryComponent, 1, plComponentMode::Static)
+PL_BEGIN_COMPONENT_TYPE(plFpsInventoryComponent, 2, plComponentMode::Static)
 {
   PL_BEGIN_PROPERTIES
   {
     PL_ARRAY_MEMBER_PROPERTY("StartWeapons", m_StartWeapons)->AddAttributes(new plAssetBrowserAttribute("CompatibleAsset_FpsWeapon")),
     PL_ARRAY_MEMBER_PROPERTY("StartAmmo", m_StartAmmo),
     PL_ARRAY_MEMBER_PROPERTY("StartItems", m_StartItems),
+    PL_MEMBER_PROPERTY("MaxWeapons", m_uiMaxWeapons)->AddAttributes(new plDefaultValueAttribute((plUInt8)0), new plClampValueAttribute((plUInt8)0, (plUInt8)16)),
   }
   PL_END_PROPERTIES;
   PL_BEGIN_ATTRIBUTES
@@ -44,6 +47,8 @@ PL_BEGIN_COMPONENT_TYPE(plFpsInventoryComponent, 1, plComponentMode::Static)
     PL_SCRIPT_FUNCTION_PROPERTY(NextWeapon),
     PL_SCRIPT_FUNCTION_PROPERTY(PreviousWeapon),
     PL_SCRIPT_FUNCTION_PROPERTY(LastWeapon),
+    PL_SCRIPT_FUNCTION_PROPERTY(DropCurrentWeapon),
+    PL_SCRIPT_FUNCTION_PROPERTY(DropWeapon, In, "Index"),
     PL_SCRIPT_FUNCTION_PROPERTY(GetAmmo, In, "AmmoType"),
     PL_SCRIPT_FUNCTION_PROPERTY(GiveAmmo, In, "AmmoType", In, "Amount"),
     PL_SCRIPT_FUNCTION_PROPERTY(TakeAmmo, In, "AmmoType", In, "Amount"),
@@ -81,6 +86,8 @@ void plFpsInventoryComponent::SerializeComponent(plWorldWriter& inout_stream) co
     s << a.m_sName;
     s << a.m_uiAmount;
   }
+
+  s << m_uiMaxWeapons;
 }
 
 void plFpsInventoryComponent::DeserializeComponent(plWorldReader& inout_stream)
@@ -109,6 +116,9 @@ void plFpsInventoryComponent::DeserializeComponent(plWorldReader& inout_stream)
     s >> a.m_sName;
     s >> a.m_uiAmount;
   }
+
+  if (inout_stream.GetComponentTypeVersion(GetStaticRTTI()) >= 2)
+    s >> m_uiMaxWeapons;
 }
 
 void plFpsInventoryComponent::OnSimulationStarted()
@@ -178,25 +188,46 @@ plString plFpsInventoryComponent::GetWeaponName(plUInt32 uiIndex) const
   return pData ? pData->m_sDisplayName : plString();
 }
 
-bool plFpsInventoryComponent::HasWeapon(plStringView sWeaponData) const
+bool plFpsInventoryComponent::HasWeaponHandle(const plFpsWeaponDataResourceHandle& hData) const
 {
+  if (!hData.IsValid())
+    return false;
+
   for (const Weapon& w : m_Weapons)
   {
-    if (w.m_hData.GetResourceID() == sWeaponData)
+    if (w.m_hData == hData)
       return true;
   }
 
   return false;
 }
 
-bool plFpsInventoryComponent::GiveWeapon(plStringView sWeaponData, plInt32 iMagazine)
+bool plFpsInventoryComponent::HasWeapon(plStringView sWeaponData) const
 {
   if (sWeaponData.IsEmpty())
     return false;
 
-  if (HasWeapon(sWeaponData))
+  for (const Weapon& w : m_Weapons)
   {
-    plFpsWeaponDataResourceHandle hData = plResourceManager::LoadResource<plFpsWeaponDataResource>(sWeaponData);
+    if (w.m_hData.GetResourceID() == sWeaponData)
+      return true;
+  }
+
+  const plFpsWeaponDataResourceHandle hData = plResourceManager::LoadResource<plFpsWeaponDataResource>(sWeaponData);
+  return HasWeaponHandle(hData);
+}
+
+bool plFpsInventoryComponent::GiveWeapon(plStringView sWeaponData, plInt32 iMagazine)
+{
+  if (!plFpsWorldModule::IsWorldAuthority(GetWorld()))
+    return false;
+
+  if (sWeaponData.IsEmpty())
+    return false;
+
+  const plFpsWeaponDataResourceHandle hData = plResourceManager::LoadResource<plFpsWeaponDataResource>(sWeaponData);
+  if (HasWeaponHandle(hData))
+  {
     plResourceLock<plFpsWeaponDataResource> pRes(hData, plResourceAcquireMode::BlockTillLoaded_NeverFail);
 
     if (pRes.GetAcquireResult() != plResourceAcquireResult::Final || pRes->GetData() == nullptr || pRes->GetData()->m_sAmmoType.IsEmpty())
@@ -206,12 +237,93 @@ bool plFpsInventoryComponent::GiveWeapon(plStringView sWeaponData, plInt32 iMaga
     return GiveAmmo(pRes->GetData()->m_sAmmoType, uiAmount) > 0;
   }
 
+  const bool bSwappedFull = (m_uiMaxWeapons > 0 && m_Weapons.GetCount() >= m_uiMaxWeapons);
+  if (bSwappedFull)
+  {
+    const plInt32 iDropIdx = m_iCurrent >= 0 ? m_iCurrent : 0;
+    DropWeapon(iDropIdx);
+  }
+
   auto& w = m_Weapons.ExpandAndGetRef();
-  w.m_hData = plResourceManager::LoadResource<plFpsWeaponDataResource>(sWeaponData);
+  w.m_hData = hData;
   w.m_iMagazine = iMagazine;
 
-  if (m_iCurrent < 0)
+  if (m_iCurrent < 0 || bSwappedFull)
     SelectWeapon(m_Weapons.GetCount() - 1);
+
+  return true;
+}
+
+bool plFpsInventoryComponent::DropCurrentWeapon()
+{
+  return DropWeapon(m_iCurrent);
+}
+
+bool plFpsInventoryComponent::DropWeapon(plInt32 iIndex)
+{
+  if (!plFpsWorldModule::IsWorldAuthority(GetWorld()))
+    return false;
+
+  if (iIndex < 0 || iIndex >= (plInt32)m_Weapons.GetCount())
+    return false;
+
+  StoreCurrentMagazine();
+
+  const Weapon dropped = m_Weapons[iIndex];
+  const plString sWeaponId = dropped.m_hData.IsValid() ? plString(dropped.m_hData.GetResourceID()) : plString();
+
+  m_Weapons.RemoveAtAndCopy((plUInt32)iIndex);
+
+  // Spawn a world pickup slightly in front of the owner preserving remaining magazine ammo.
+  if (!sWeaponId.IsEmpty() && GetWorld() != nullptr)
+  {
+    plWorld* pWorld = GetWorld();
+    const plVec3 vFwd = GetOwner()->GetGlobalDirForwards();
+    plGameObjectDesc desc;
+    desc.m_bDynamic = true;
+    desc.m_sName.Assign("DroppedWeapon");
+    desc.m_LocalPosition = GetOwner()->GetGlobalPosition() + vFwd * 1.4f + plVec3(0.0f, 0.0f, 0.35f);
+    desc.m_LocalRotation = GetOwner()->GetGlobalRotation();
+
+    plGameObject* pDroppedObj = nullptr;
+    pWorld->CreateObject(desc, pDroppedObj);
+
+    plFpsPickupComponent* pPickup = nullptr;
+    plFpsPickupComponent::CreateComponent(pDroppedObj, pPickup);
+    pPickup->m_Type = plFpsPickupType::Weapon;
+    pPickup->m_sItem = sWeaponId;
+    pPickup->m_iSavedMagazine = dropped.m_iMagazine;
+    pPickup->m_RespawnTime = plTime::MakeZero();
+    pPickup->m_fSpinSpeed = 0.0f;
+    pPickup->m_bAutoSpawnWeaponVisual = true;
+  }
+
+  // Re-index current/previous selection cleanly.
+  if (m_Weapons.IsEmpty())
+  {
+    m_iCurrent = -1;
+    m_iPrevious = -1;
+    if (plFpsWeaponComponent* pWeapon = FindWeaponComponent())
+      pWeapon->Holster();
+  }
+  else
+  {
+    if (m_iPrevious == iIndex)
+      m_iPrevious = -1;
+    else if (m_iPrevious > iIndex)
+      --m_iPrevious;
+
+    if (m_iCurrent == iIndex)
+    {
+      const plInt32 iNext = (m_iPrevious >= 0 && m_iPrevious < (plInt32)m_Weapons.GetCount()) ? m_iPrevious : plMath::Min(iIndex, (plInt32)m_Weapons.GetCount() - 1);
+      m_iCurrent = -1;
+      SelectWeapon(iNext);
+    }
+    else if (m_iCurrent > iIndex)
+    {
+      --m_iCurrent;
+    }
+  }
 
   return true;
 }
@@ -302,7 +414,7 @@ plUInt32 plFpsInventoryComponent::GetMaxAmmo(plStringView sAmmoType) const
 plUInt32 plFpsInventoryComponent::GetAmmo(plStringView sAmmoType) const
 {
   plUInt32 uiAmount = 0;
-  m_Ammo.TryGetValue(plString(sAmmoType), uiAmount);
+  m_Ammo.TryGetValue(plTempHashedString(sAmmoType), uiAmount);
   return uiAmount;
 }
 
@@ -312,18 +424,33 @@ plUInt32 plFpsInventoryComponent::GiveAmmo(plStringView sAmmoType, plUInt32 uiAm
     return 0;
 
   const plUInt32 uiMax = GetMaxAmmo(sAmmoType);
-  plUInt32& uiCurrent = m_Ammo[plString(sAmmoType)];
+  plUInt32* pCurrent = nullptr;
+  if (!m_Ammo.TryGetValue(plTempHashedString(sAmmoType), pCurrent))
+  {
+    plHashedString sKey;
+    sKey.Assign(sAmmoType);
+    pCurrent = &m_Ammo[sKey];
+  }
 
-  const plUInt32 uiRoom = uiMax > uiCurrent ? uiMax - uiCurrent : 0;
+  const plUInt32 uiRoom = uiMax > *pCurrent ? uiMax - *pCurrent : 0;
   const plUInt32 uiAdded = plMath::Min(uiRoom, uiAmount);
-  uiCurrent += uiAdded;
+  *pCurrent += uiAdded;
   return uiAdded;
+}
+
+void plFpsInventoryComponent::ApplyReplicatedAmmo(plStringView sAmmoType, plUInt32 uiAmount)
+{
+  if (sAmmoType.IsEmpty())
+    return;
+  plHashedString sKey;
+  sKey.Assign(sAmmoType);
+  m_Ammo[sKey] = uiAmount;
 }
 
 plUInt32 plFpsInventoryComponent::TakeAmmo(plStringView sAmmoType, plUInt32 uiAmount)
 {
   plUInt32* pCurrent = nullptr;
-  if (!m_Ammo.TryGetValue(plString(sAmmoType), pCurrent))
+  if (!m_Ammo.TryGetValue(plTempHashedString(sAmmoType), pCurrent))
     return 0;
 
   const plUInt32 uiTaken = plMath::Min(*pCurrent, uiAmount);
@@ -334,7 +461,7 @@ plUInt32 plFpsInventoryComponent::TakeAmmo(plStringView sAmmoType, plUInt32 uiAm
 plUInt32 plFpsInventoryComponent::GetItemCount(plStringView sItem) const
 {
   plUInt32 uiCount = 0;
-  m_Items.TryGetValue(plString(sItem), uiCount);
+  m_Items.TryGetValue(plTempHashedString(sItem), uiCount);
   return uiCount;
 }
 
@@ -343,13 +470,21 @@ void plFpsInventoryComponent::GiveItem(plStringView sItem, plUInt32 uiCount)
   if (sItem.IsEmpty() || uiCount == 0)
     return;
 
-  m_Items[plString(sItem)] += uiCount;
+  plUInt32* pCurrent = nullptr;
+  if (!m_Items.TryGetValue(plTempHashedString(sItem), pCurrent))
+  {
+    plHashedString sKey;
+    sKey.Assign(sItem);
+    pCurrent = &m_Items[sKey];
+  }
+
+  *pCurrent += uiCount;
 }
 
 plUInt32 plFpsInventoryComponent::TakeItem(plStringView sItem, plUInt32 uiCount)
 {
   plUInt32* pCurrent = nullptr;
-  if (!m_Items.TryGetValue(plString(sItem), pCurrent))
+  if (!m_Items.TryGetValue(plTempHashedString(sItem), pCurrent))
     return 0;
 
   const plUInt32 uiTaken = plMath::Min(*pCurrent, uiCount);

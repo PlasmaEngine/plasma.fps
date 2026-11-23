@@ -1,0 +1,72 @@
+HeaderV2
+{
+o
+{
+	Uuid %id{u4{14176748632978459052,8726246462852038409}}
+	s %t{"plAssetDocumentInfo"}
+	u3 %v{2}
+	s %n{"Header"}
+	p
+	{
+		s %AssetType{"FpsGameMode"}
+		VarArray %Dependencies{}
+		Uuid %DocumentID{u4{14176748632978459052,8726246462852038409}}
+		u4 %Hash{11359431989574213052}
+		VarArray %MetaInfo{}
+		VarArray %Outputs{}
+		VarArray %PackageDeps{}
+		VarArray %References{}
+	}
+}
+}
+Objects
+{
+o
+{
+	Uuid %id{u4{7396380414913056145,13828803364084244366}}
+	s %t{"plFpsGameModeData"}
+	u3 %v{1}
+	p
+	{
+		s %BasedOn{""}
+		s %Description{"Contest the active rotating hill to score points for your team."}
+		s %DisplayName{"King of the Hill"}
+		Uuid %Mode{u4{2715941355163652960,5860377885238473406}}
+		VarArray %OverriddenProperties{}
+	}
+}
+o
+{
+	Uuid %id{u4{2715941355163652960,5860377885238473406}}
+	s %t{"plFpsKothMode"}
+	u3 %v{1}
+	p
+	{
+		b %SpawnPlayers{1}
+		s %SpawnSelection{"plFpsSpawnSelection::FarthestFromEnemy"}
+		Time %RespawnDelay{d{0x0000000000000840}}
+		Time %TimeLimit{d{0x0000000000C08240}}
+		Time %Warmup{d{0x0000000000001440}}
+		u3 %ScoreLimit{150}
+		Time %HillDuration{d{0x0000000000004E40}}
+		f %PointsPerSecond{0x0000803F}
+	}
+}
+o
+{
+	Uuid %id{u4{18096612296587978288,6449934965513159559}}
+	s %t{"plDocumentRoot"}
+	u3 %v{1}
+	s %n{"ObjectTree"}
+	p
+	{
+		VarArray %Children
+		{
+			Uuid{u4{7396380414913056145,13828803364084244366}}
+		}
+	}
+}
+}
+Types
+{
+}

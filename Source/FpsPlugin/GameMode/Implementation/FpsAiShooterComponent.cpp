@@ -1,5 +1,6 @@
 #include <FpsPlugin/FpsPCH.h>
 
+#include <AiPlugin/Tactical/TacticalWorldModule.h>
 #include <Core/Interfaces/PhysicsWorldModule.h>
 #include <FpsPlugin/Core/FpsProfiles.h>
 #include <Core/WorldSerializer/WorldReader.h>
@@ -8,15 +9,31 @@
 #include <FpsPlugin/Core/FpsWorldModule.h>
 #include <FpsPlugin/Damage/FpsHealthComponent.h>
 #include <FpsPlugin/GameMode/FpsAiShooterComponent.h>
+#include <FpsPlugin/GameMode/FpsGameMode.h>
 #include <FpsPlugin/Player/FpsPlayerComponent.h>
 #include <FpsPlugin/Weapons/FpsWeaponComponent.h>
 #include <Foundation/Configuration/CVar.h>
 #include <Foundation/Utilities/Stats.h>
+#include <RendererCore/Debug/DebugRenderer.h>
 
 extern plCVarBool cvar_FpsDebugStats;
 
+plCVarBool cvar_FpsDebugAiPaths("Fps.Debug.AiPaths", false, plCVarFlags::None, "Draws the navmesh path, cover point and peek position of every FPS AI.");
+
+namespace
+{
+  /// How long an AI fighting from cover keeps an enemy it lost sight of, before it hunts it.
+  const plTime s_CoverMemory = plTime::MakeFromSeconds(6.0);
+
+  /// The agent as the plasma.ai crowd sees it.
+  constexpr float s_fAgentRadius = 0.3f;
+  constexpr float s_fAgentSpeed = 4.0f;
+
+  constexpr plUInt32 s_uiNoQuery = 0xFFFFFFFF;
+} // namespace
+
 // clang-format off
-PL_BEGIN_COMPONENT_TYPE(plFpsAiShooterComponent, 3, plComponentMode::Dynamic)
+PL_BEGIN_COMPONENT_TYPE(plFpsAiShooterComponent, 6, plComponentMode::Dynamic)
 {
   PL_BEGIN_PROPERTIES
   {
@@ -32,6 +49,11 @@ PL_BEGIN_COMPONENT_TYPE(plFpsAiShooterComponent, 3, plComponentMode::Dynamic)
     PL_MEMBER_PROPERTY("BurstPause", m_BurstPause)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(0.9))),
     PL_MEMBER_PROPERTY("PreferredDistance", m_fPreferredDistance)->AddAttributes(new plDefaultValueAttribute(12.0f), new plClampValueAttribute(0.0f, 500.0f)),
     PL_MEMBER_PROPERTY("TurnSpeed", m_TurnSpeed)->AddAttributes(new plDefaultValueAttribute(plAngle::MakeFromDegree(220.0f))),
+    PL_MEMBER_PROPERTY("VisibilityLayer", m_uiVisibilityLayer)->AddAttributes(new plDynamicEnumAttribute("PhysicsCollisionLayer")),
+    PL_MEMBER_PROPERTY("TargetAllFactions", m_bTargetAllFactions)->AddAttributes(new plDefaultValueAttribute(true)),
+    PL_MEMBER_PROPERTY("AvoidObstacles", m_bAvoidObstacles)->AddAttributes(new plDefaultValueAttribute(true)),
+    PL_MEMBER_PROPERTY("UseCover", m_bUseCover)->AddAttributes(new plDefaultValueAttribute(true)),
+    PL_MEMBER_PROPERTY("TacticalReloadThreshold", m_fTacticalReloadThreshold)->AddAttributes(new plDefaultValueAttribute(0.4f), new plClampValueAttribute(0.0f, 1.0f)),
   }
   PL_END_PROPERTIES;
   PL_BEGIN_ATTRIBUTES
@@ -64,6 +86,11 @@ void plFpsAiShooterComponent::SerializeComponent(plWorldWriter& inout_stream) co
   s << m_TurnSpeed;
   s << m_AimLag;
   s << m_sProfile;
+  s << m_uiVisibilityLayer;
+  s << m_bTargetAllFactions;
+  s << m_bAvoidObstacles;
+  s << m_fTacticalReloadThreshold;
+  s << m_bUseCover;
 }
 
 void plFpsAiShooterComponent::DeserializeComponent(plWorldReader& inout_stream)
@@ -87,6 +114,19 @@ void plFpsAiShooterComponent::DeserializeComponent(plWorldReader& inout_stream)
 
   if (inout_stream.GetComponentTypeVersion(GetStaticRTTI()) >= 3)
     s >> m_sProfile;
+
+  if (inout_stream.GetComponentTypeVersion(GetStaticRTTI()) >= 4)
+    s >> m_uiVisibilityLayer;
+
+  if (inout_stream.GetComponentTypeVersion(GetStaticRTTI()) >= 5)
+  {
+    s >> m_bTargetAllFactions;
+    s >> m_bAvoidObstacles;
+    s >> m_fTacticalReloadThreshold;
+  }
+
+  if (inout_stream.GetComponentTypeVersion(GetStaticRTTI()) >= 6)
+    s >> m_bUseCover;
 }
 
 plVec3 plFpsAiShooterComponent::TrackAim(const plVec3& vAim, const plVec3& vTarget, float fLag, float fDelta)
@@ -145,12 +185,23 @@ void plFpsAiShooterComponent::OnSimulationStarted()
 
 void plFpsAiShooterComponent::OnDeactivated()
 {
-  if (m_bSubscribed)
-  {
-    if (plFpsWorldModule* pModule = GetWorld()->GetModule<plFpsWorldModule>())
-      pModule->m_Events.RemoveEventHandler(plMakeDelegate(&plFpsAiShooterComponent::OnGameEvent, this));
+  m_Mover.Release(GetWorld());
+  DropCover();
+  UpdateEyeHeight(false, 1.0f);
+  m_bHasThreat = false;
 
-    m_bSubscribed = false;
+  if (plFpsWorldModule* pModule = GetWorld()->GetModule<plFpsWorldModule>())
+  {
+    if (m_bHasFiringSlot)
+    {
+      pModule->ReleaseFiringSlot(GetHandle());
+      m_bHasFiringSlot = false;
+    }
+    if (m_bSubscribed)
+    {
+      pModule->m_Events.RemoveEventHandler(plMakeDelegate(&plFpsAiShooterComponent::OnGameEvent, this));
+      m_bSubscribed = false;
+    }
   }
 
   SUPER::OnDeactivated();
@@ -232,26 +283,37 @@ void plFpsAiShooterComponent::ApplyDifficultyNow()
 
 bool plFpsAiShooterComponent::IsAlly(const plGameObject* pOther) const
 {
-  // team 0 means "no team": an AI placed by hand without a team fights everyone, like the players it shares team 0 with
+  if (pOther == nullptr || pOther == GetOwner())
+    return true;
+
   const plUInt16 uiTeam = GetOwner()->GetTeamID();
-  return uiTeam != 0 && pOther->GetTeamID() == uiTeam;
+  if (uiTeam != 0 && pOther->GetTeamID() == uiTeam)
+    return true;
+
+  if (const plFpsWorldModule* pModule = GetWorld()->GetModule<plFpsWorldModule>())
+  {
+    if (const plFpsGameMode* pMode = pModule->GetActiveMode())
+    {
+      // In team modes (TDM, Domination, etc.), team 0 is a real team.
+      if (pMode->UsesTeams() && pOther->GetTeamID() == uiTeam)
+        return true;
+    }
+
+    if (!pModule->CanDamage(pOther, GetOwner()))
+      return true;
+  }
+
+  return false;
 }
 
-bool plFpsAiShooterComponent::CanSee(const plGameObject* pTarget, plVec3& out_vAimPoint) const
+bool plFpsAiShooterComponent::HasClearRay(const plVec3& vEye, const plVec3& vPoint, const plGameObject* pTarget) const
 {
-  const plGameObject* pEye = nullptr;
-  if (!GetWorld()->TryGetObject(m_hEye, pEye))
-    pEye = GetOwner();
-
-  const plVec3 vEye = pEye->GetGlobalPosition();
-  out_vAimPoint = pTarget->GetGlobalPosition() + plVec3(0, 0, 1.2f);
-
-  plVec3 vTo = out_vAimPoint - vEye;
+  plVec3 vTo = vPoint - vEye;
   const float fDist = vTo.GetLengthAndNormalize();
   if (fDist > m_fSightRange)
     return false;
 
-  plVec3 vFwd = GetOwner()->GetGlobalDirForwards();
+  const plVec3 vFwd = GetOwner()->GetGlobalDirForwards();
   if (vFwd.Dot(vTo) < plMath::Cos(m_FieldOfView * 0.5f) && fDist > 3.0f)
     return false;
 
@@ -259,12 +321,11 @@ bool plFpsAiShooterComponent::CanSee(const plGameObject* pTarget, plVec3& out_vA
   if (pPhysics == nullptr)
     return true;
 
-  // walls and moving things (doors) block the view; the AI's own shapes and the target's do not
-  plPhysicsQueryParameters params(0, plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic);
+  plPhysicsQueryParameters params(m_uiVisibilityLayer, plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic);
   params.m_bIgnoreInitialOverlap = true;
 
   plPhysicsCastResultArray hits;
-  if (!pPhysics->RaycastAll(hits, vEye, vTo, fDist - 0.3f, params))
+  if (!pPhysics->RaycastAll(hits, vEye, vTo, plMath::Max(0.05f, fDist - 0.3f), params))
     return true;
 
   for (const plPhysicsCastResult& hit : hits.m_Results)
@@ -282,6 +343,228 @@ bool plFpsAiShooterComponent::CanSee(const plGameObject* pTarget, plVec3& out_vA
   }
 
   return true;
+}
+
+bool plFpsAiShooterComponent::CanSee(const plGameObject* pTarget, plVec3& out_vAimPoint) const
+{
+  const plGameObject* pEye = nullptr;
+  if (!GetWorld()->TryGetObject(m_hEye, pEye))
+    pEye = GetOwner();
+
+  const plVec3 vEye = pEye->GetGlobalPosition();
+
+  // Adapt multi-point probe heights to crouched / sliding targets.
+  bool bLowStance = false;
+  const plFpsCharacterComponent* pTargetChar = nullptr;
+  if (pTarget->TryGetComponentOfBaseType(pTargetChar))
+  {
+    const auto st = pTargetChar->GetMovementState();
+    bLowStance = (st == plFpsMovementState::Crouch || st == plFpsMovementState::Slide);
+  }
+
+  const plVec3 vBase = pTarget->GetGlobalPosition();
+  const plVec3 vChest = vBase + plVec3(0.0f, 0.0f, bLowStance ? 0.65f : 1.2f);
+  if (HasClearRay(vEye, vChest, pTarget))
+  {
+    out_vAimPoint = vChest;
+    return true;
+  }
+
+  const plVec3 vHead = vBase + plVec3(0.0f, 0.0f, bLowStance ? 1.05f : 1.65f);
+  if (HasClearRay(vEye, vHead, pTarget))
+  {
+    out_vAimPoint = vHead;
+    return true;
+  }
+
+  return false;
+}
+
+plVec2 plFpsAiShooterComponent::ComputeWhiskerAvoidance(const plVec2& vDesiredLocal, float fCenterClear, float fLeftClear, float fRightClear)
+{
+  plVec2 vOut = vDesiredLocal;
+  const float fBlock = plMath::Clamp(1.0f - fCenterClear, 0.0f, 1.0f);
+  if (fBlock > 0.05f && vOut.x > 0.0f)
+  {
+    // Slow down forward push as obstacle gets closer and steer toward the more open whisker.
+    vOut.x *= plMath::Lerp(1.0f, -0.15f, fBlock);
+    const float fSideBias = (fRightClear >= fLeftClear) ? 1.0f : -1.0f;
+    vOut.y = plMath::Clamp(vOut.y + fSideBias * (0.65f + 0.35f * fBlock), -1.0f, 1.0f);
+  }
+  else
+  {
+    // Gentle lateral push away from close side walls.
+    if (fLeftClear < 0.65f)
+      vOut.y = plMath::Clamp(vOut.y + (0.65f - fLeftClear), -1.0f, 1.0f);
+    if (fRightClear < 0.65f)
+      vOut.y = plMath::Clamp(vOut.y - (0.65f - fRightClear), -1.0f, 1.0f);
+  }
+  return vOut;
+}
+
+void plFpsAiShooterComponent::ApplyWhiskerAvoidance(float& inout_fForward, float& inout_fRight) const
+{
+  if (!m_bAvoidObstacles || (plMath::Abs(inout_fForward) < 0.05f && plMath::Abs(inout_fRight) < 0.05f))
+    return;
+
+  const plPhysicsWorldModuleInterface* pPhysics = GetWorld()->GetModule<plPhysicsWorldModuleInterface>();
+  if (pPhysics == nullptr)
+    return;
+
+  const plVec3 vOrigin = GetOwner()->GetGlobalPosition() + plVec3(0.0f, 0.0f, 0.85f);
+  plVec3 vFwd = GetOwner()->GetGlobalDirForwards();
+  vFwd.z = 0.0f;
+  if (!vFwd.NormalizeIfNotZero(plVec3::MakeAxisX()).Succeeded())
+    return;
+
+  constexpr float fWhiskerRange = 1.8f;
+  auto CastWhisker = [&](plAngle yawOffset) -> float
+  {
+    const plVec3 vDir = plQuat::MakeFromAxisAndAngle(plVec3::MakeAxisZ(), yawOffset) * vFwd;
+    plPhysicsQueryParameters params(m_uiVisibilityLayer, plPhysicsShapeType::Static | plPhysicsShapeType::Dynamic);
+    params.m_bIgnoreInitialOverlap = true;
+    plPhysicsCastResult hit;
+    if (!pPhysics->Raycast(hit, vOrigin, vDir, fWhiskerRange, params))
+      return 1.0f;
+    const plGameObject* pObj = nullptr;
+    if (GetWorld()->TryGetObject(hit.m_hShapeObject, pObj))
+    {
+      for (const plGameObject* p = pObj; p != nullptr; p = p->GetParent())
+        if (p == GetOwner())
+          return 1.0f;
+    }
+    return plMath::Clamp(hit.m_fDistance / fWhiskerRange, 0.0f, 1.0f);
+  };
+
+  const float fCenter = CastWhisker(plAngle());
+  const float fLeft = CastWhisker(plAngle::MakeFromDegree(35.0f));
+  const float fRight = CastWhisker(plAngle::MakeFromDegree(-35.0f));
+  const plVec2 vSteered = ComputeWhiskerAvoidance(plVec2(inout_fForward, inout_fRight), fCenter, fLeft, fRight);
+  inout_fForward = vSteered.x;
+  inout_fRight = vSteered.y;
+}
+
+void plFpsAiShooterComponent::DropCover()
+{
+  if (plAiTacticalWorldModule* pTactical = GetWorld()->GetModule<plAiTacticalWorldModule>())
+  {
+    if (m_uiCoverQuery != s_uiNoQuery)
+      pTactical->ReleaseQuery(m_uiCoverQuery);
+
+    if (m_bHasCover)
+      pTactical->ReleaseClaim(GetOwner()->GetHandle());
+  }
+
+  m_uiCoverQuery = s_uiNoQuery;
+  m_bHasCover = false;
+  m_bPeeking = false;
+}
+
+void plFpsAiShooterComponent::UpdateCover(plTime now, const plVec3& vPosition)
+{
+  plAiTacticalWorldModule* pTactical = m_bUseCover ? GetWorld()->GetOrCreateModule<plAiTacticalWorldModule>() : nullptr;
+  if (pTactical == nullptr)
+  {
+    DropCover();
+    return;
+  }
+
+  const plGameObjectHandle hSelf = GetOwner()->GetHandle();
+
+  // a claim ends when it times out far from the point, or when the point's sector re-bakes
+  plAiCoverPointHandle hClaimed;
+  if (m_bHasCover && !pTactical->GetClaimedCover(hSelf, hClaimed))
+  {
+    m_bHasCover = false;
+    m_bPeeking = false;
+    m_NextCoverSearch = now;
+  }
+
+  if (m_uiCoverQuery != s_uiNoQuery)
+  {
+    plAiTacticalQueryResult result;
+    if (!pTactical->TryGetResult(m_uiCoverQuery, result) || result.m_Status == plAiTacticalQueryResult::Status::Pending)
+    {
+      if (result.m_Status != plAiTacticalQueryResult::Status::Pending)
+        m_uiCoverQuery = s_uiNoQuery;
+
+      return;
+    }
+
+    if (result.m_Status == plAiTacticalQueryResult::Status::Ready && !result.m_TopN.IsEmpty())
+    {
+      // the held cover stays while it is still among the good ones, so the AI does not hop between equal points
+      bool bKeep = false;
+      for (const auto& candidate : result.m_TopN)
+        bKeep |= m_bHasCover && candidate.m_CoverHandle == hClaimed;
+
+      plAiCoverPoint point;
+      const plAiCoverPointHandle hBest = result.m_TopN[0].m_CoverHandle;
+
+      if (!bKeep && hBest.IsValid() && pTactical->ResolveCover(hBest, point) && pTactical->ClaimCover(hBest, hSelf, plTime::MakeFromSeconds(10.0)))
+      {
+        m_vCover = point.m_vPosition;
+        m_bHighCover = point.m_Quality == plAiCoverQuality::High;
+        m_bHasCover = true;
+        m_bPeeking = false;
+        m_NextPeek = now;
+      }
+    }
+    else if (result.m_Status == plAiTacticalQueryResult::Status::AreaNotReady)
+    {
+      // the navmesh around is still building
+      m_NextCoverSearch = now + plTime::MakeFromSeconds(0.5);
+    }
+
+    pTactical->ReleaseQuery(m_uiCoverQuery);
+    m_uiCoverQuery = s_uiNoQuery;
+    return;
+  }
+
+  if (now < m_NextCoverSearch || m_bPeeking)
+    return;
+
+  // searched again every few seconds: the enemy moves, and a better point may open up
+  m_NextCoverSearch = now + plTime::MakeFromSeconds(m_Random.DoubleMinMax(4.0, 6.0));
+
+  const float fRange = plMath::Clamp(m_fPreferredDistance, 6.0f, 16.0f);
+  plAiTacticalQueryDesc desc = plAiTacticalQueryDesc::MakeFromPreset(plAiTacticalQueryPreset::TakeCoverFromTarget, vPosition, m_vThreat, true, 0.0f, fRange);
+  desc.m_hClaimant = hSelf;
+
+  // cover right next to the enemy is no cover, and too far away to hit it is no fight
+  plAiTacticalScorerDesc& band = desc.m_Scorers.ExpandAndGetRef();
+  band.m_Type = plAiTacticalScorerDesc::Type::DistanceBandToThreat;
+  band.m_fParam0 = plMath::Max(4.0f, m_fPreferredDistance * 0.5f);
+  band.m_fParam1 = m_fPreferredDistance * 1.5f + 4.0f;
+  band.m_fWeight = 0.5f;
+
+  m_uiCoverQuery = pTactical->SubmitQuery(desc);
+}
+
+void plFpsAiShooterComponent::UpdateEyeHeight(bool bCrouched, float fDelta)
+{
+  if (!bCrouched && m_fEyeDrop <= 0.001f)
+    return;
+
+  plGameObject* pEye = nullptr;
+  if (!GetWorld()->TryGetObject(m_hEye, pEye) || pEye == GetOwner())
+    return;
+
+  if (!m_bEyeHeightCaptured)
+  {
+    m_fEyeHeight = pEye->GetLocalPosition().z;
+    m_bEyeHeightCaptured = true;
+  }
+
+  // about as far as the capsule sinks when crouching
+  m_fEyeDrop = plMath::Lerp(m_fEyeDrop, bCrouched ? 0.6f : 0.0f, plMath::Min(1.0f, fDelta * 8.0f));
+
+  if (!bCrouched && m_fEyeDrop < 0.01f)
+    m_fEyeDrop = 0.0f;
+
+  plVec3 vLocal = pEye->GetLocalPosition();
+  vLocal.z = m_fEyeHeight - m_fEyeDrop;
+  pEye->SetLocalPosition(vLocal);
 }
 
 void plFpsAiShooterComponent::Update()
@@ -304,37 +587,62 @@ void plFpsAiShooterComponent::Update()
   const plFpsHealthComponent* pHealth = nullptr;
   GetOwner()->TryGetComponentOfBaseType(pHealth);
 
+  plFpsWorldModule* pFpsModule = pWorld->GetOrCreateModule<plFpsWorldModule>();
+
   if (pHealth != nullptr && pHealth->IsDead())
   {
+    if (m_bHasFiringSlot)
+    {
+      pFpsModule->ReleaseFiringSlot(GetHandle());
+      m_bHasFiringSlot = false;
+    }
     if (pWeapon)
       pWeapon->SetTriggerDown(false);
     if (pCharacter)
       pCharacter->SetMoveInput(0, 0);
+    m_Mover.Release(pWorld);
+    DropCover();
     return;
   }
 
-  // closest visible living player
+  // Closest visible hostile actor: query all health components when faction targeting is enabled, plus players.
   const plGameObject* pTarget = nullptr;
   plVec3 vAimPoint = plVec3::MakeZero();
   float fBest = plMath::MaxValue<float>();
 
-  for (const plComponentHandle& h : pWorld->GetOrCreateModule<plFpsWorldModule>()->GetPlayers())
+  auto ConsiderCandidate = [&](const plGameObject* pCandidate, const plFpsHealthComponent* pCandHealth)
   {
-    plFpsPlayerComponent* pPlayer = nullptr;
-    if (!pWorld->TryGetComponent(h, pPlayer) || (pPlayer->GetHealth() && pPlayer->GetHealth()->IsDead()) || IsAlly(pPlayer->GetOwner()))
-      continue;
+    if (pCandidate == nullptr || pCandidate == GetOwner() || (pCandHealth != nullptr && pCandHealth->IsDead()) || IsAlly(pCandidate))
+      return;
 
     plVec3 vPoint;
-    if (!CanSee(pPlayer->GetOwner(), vPoint))
-      continue;
+    if (!CanSee(pCandidate, vPoint))
+      return;
 
     const float fDist = (vPoint - GetOwner()->GetGlobalPosition()).GetLengthSquared();
     if (fDist < fBest)
     {
       fBest = fDist;
-      pTarget = pPlayer->GetOwner();
+      pTarget = pCandidate;
       vAimPoint = vPoint;
     }
+  };
+
+  if (m_bTargetAllFactions)
+  {
+    for (const plComponentHandle& h : pFpsModule->GetHealthComponents())
+    {
+      const plFpsHealthComponent* pOtherHealth = nullptr;
+      if (pWorld->TryGetComponent(h, pOtherHealth))
+        ConsiderCandidate(pOtherHealth->GetOwner(), pOtherHealth);
+    }
+  }
+
+  for (const plComponentHandle& h : pFpsModule->GetPlayers())
+  {
+    plFpsPlayerComponent* pPlayer = nullptr;
+    if (pWorld->TryGetComponent(h, pPlayer))
+      ConsiderCandidate(pPlayer->GetOwner(), pPlayer->GetHealth());
   }
 
   if (pTarget != nullptr && !m_bSeeing)
@@ -347,6 +655,11 @@ void plFpsAiShooterComponent::Update()
   {
     m_vLastKnown = vAimPoint;
     m_bHasLastKnown = true;
+    m_bFollowsModeGoal = false;
+
+    m_vThreat = pTarget->GetGlobalPosition();
+    m_LastSeen = now;
+    m_bHasThreat = true;
 
     // the aim trails the target; a target seen anew is aimed at directly
     m_vTrackedAim = m_bHasTrackedAim ? TrackAim(m_vTrackedAim, vAimPoint, m_AimLag.AsFloatInSeconds(), fDelta) : vAimPoint;
@@ -355,57 +668,216 @@ void plFpsAiShooterComponent::Update()
   else
   {
     m_bHasTrackedAim = false;
-  }
 
-  // turn toward the target or the last thing heard
-  if (m_bHasLastKnown && pCharacter != nullptr)
-  {
-    plVec3 vTo = m_vLastKnown - GetOwner()->GetGlobalPosition();
-    vTo.z = 0.0f;
-
-    if (!vTo.IsZero(0.01f))
+    // nothing seen or heard: a bot of the game mode takes its goal (a zone, the nearest enemy), every update so a
+    // hunted enemy is followed while it moves
+    if (!m_bHasLastKnown || m_bFollowsModeGoal)
     {
-      vTo.Normalize();
-      plVec3 vFwd = GetOwner()->GetGlobalDirForwards();
-      vFwd.z = 0.0f;
-      vFwd.NormalizeIfNotZero(plVec3::MakeAxisX()).IgnoreResult();
-
-      const float fAngle = plMath::ATan2(vFwd.x * vTo.y - vFwd.y * vTo.x, vFwd.Dot(vTo)).GetRadian();
-      const float fMax = m_TurnSpeed.GetRadian() * fDelta;
-      pCharacter->AddYaw(plAngle::MakeFromRadian(plMath::Clamp(fAngle, -fMax, fMax)));
+      const plFpsGameMode* pMode = pFpsModule->GetActiveMode();
+      plVec3 vGoal;
+      if (pMode != nullptr && pMode->GetAiGoal(GetOwner(), vGoal))
+      {
+        m_vLastKnown = vGoal;
+        m_bHasLastKnown = true;
+        m_bFollowsModeGoal = true;
+      }
+      else
+      {
+        m_bFollowsModeGoal = false;
+      }
     }
   }
 
-  // keep the preferred distance, strafe a little while fighting
+  // an enemy fought from cover stays the enemy for a while after it went out of sight
+  const bool bFightsFromCover = m_bHasThreat && (m_bSeeing || (m_bHasCover && now - m_LastSeen < s_CoverMemory));
+
+  if (!bFightsFromCover && (m_bHasCover || m_uiCoverQuery != s_uiNoQuery))
+    DropCover();
+
   if (pCharacter != nullptr)
   {
-    float fForward = 0.0f;
-    float fRight = 0.0f;
+    const plVec3 vPos = GetOwner()->GetGlobalPosition();
 
-    if (m_bHasLastKnown)
+    plVec3 vFwd = GetOwner()->GetGlobalDirForwards();
+    vFwd.z = 0.0f;
+    vFwd.NormalizeIfNotZero(plVec3::MakeAxisX()).IgnoreResult();
+
+    plVec3 vRight = GetOwner()->GetGlobalDirRight();
+    vRight.z = 0.0f;
+    vRight.NormalizeIfNotZero(plVec3::MakeAxisY()).IgnoreResult();
+
+    plVec3 vMove = plVec3::MakeZero(); // where to walk, world space, length up to 1
+    plVec3 vLookAt = plVec3::MakeZero();
+    bool bLook = false;
+    bool bCrouch = false;
+    bool bWhiskers = false;
+
+    // walks a navmesh path: a navigation provider bound by the game first, else plasma.ai; the rays only off the mesh
+    auto MoveTo = [&](const plVec3& vGoal, float fArrive) -> plFpsAiMover::Result
     {
-      const float fDist = (m_vLastKnown - GetOwner()->GetGlobalPosition()).GetAsVec2().GetLength();
-
-      if (!m_bSeeing || fDist > m_fPreferredDistance + 3.0f)
-        fForward = 1.0f;
-      else if (fDist < m_fPreferredDistance - 3.0f)
-        fForward = -0.6f;
-
-      if (m_bSeeing)
+      plVec3 vDir;
+      if ((vGoal - vPos).GetAsVec2().GetLength() > fArrive && pFpsModule->QueryAiNavigation(GetOwner(), vGoal, vDir) && !vDir.IsZero(0.01f))
       {
+        vDir.z = 0.0f;
+        vMove = vDir.GetNormalized();
+        return plFpsAiMover::Result::Moving;
+      }
+
+      const plFpsAiMover::Result res = m_Mover.Update(pWorld, vPos, vFwd.GetAsVec2(), vGoal, fArrive, s_fAgentSpeed, s_fAgentRadius, vDir);
+      vMove = vDir;
+      bWhiskers = (res == plFpsAiMover::Result::NoPath);
+      return res;
+    };
+
+    if (bFightsFromCover)
+    {
+      vLookAt = m_bSeeing ? m_vLastKnown : m_vThreat + plVec3(0.0f, 0.0f, 1.2f);
+      bLook = true;
+      UpdateCover(now, vPos);
+    }
+
+    if (bFightsFromCover && m_bHasCover)
+    {
+      const bool bAtCover = (m_vCover - vPos).GetAsVec2().GetLengthSquared() < plMath::Square(0.8f);
+      const bool bReloading = pWeapon != nullptr && pWeapon->GetState() == plFpsWeaponState::Reloading;
+      const bool bResting = m_uiBurstLeft == 0 && (now < m_NextBurst || bReloading);
+
+      plVec3 vSpot = m_vCover;
+
+      if (m_bHighCover)
+      {
+        // a wall: step out to fire a burst, back behind it to rest and reload
+        if (m_bPeeking)
+        {
+          m_bPeekSawTarget |= m_bSeeing;
+
+          if ((m_bPeekSawTarget && bResting) || now > m_PeekUntil)
+          {
+            m_bPeeking = false;
+            m_NextPeek = now + m_BurstPause + plTime::MakeFromSeconds(m_Random.DoubleMinMax(0.3, 1.2));
+          }
+          else
+          {
+            vSpot = m_vPeek;
+          }
+        }
+        else if (bAtCover && !m_bSeeing && !bReloading && now >= m_NextPeek)
+        {
+          plAiTacticalWorldModule* pTactical = pWorld->GetModule<plAiTacticalWorldModule>();
+          if (pTactical != nullptr && pTactical->FindPeekPosition(GetOwner()->GetHandle(), m_vThreat, 2.5f, m_vPeek))
+          {
+            m_bPeeking = true;
+            m_bPeekSawTarget = false;
+            m_PeekUntil = now + plTime::MakeFromSeconds(3.0);
+            vSpot = m_vPeek;
+          }
+          else
+          {
+            // no firing position from this cover: find another one
+            DropCover();
+            m_NextCoverSearch = now;
+          }
+        }
+      }
+      else
+      {
+        // a crate or low wall: duck while resting, stand up to fire over it
+        bCrouch = bAtCover && bResting;
+      }
+
+      if (m_bHasCover && MoveTo(vSpot, 0.35f) == plFpsAiMover::Result::Arrived)
+        vMove.SetZero();
+    }
+    else if (m_bSeeing)
+    {
+      // no cover: hold the preferred distance in the open and strafe
+      const float fDist = (m_vLastKnown - vPos).GetAsVec2().GetLength();
+
+      if (fDist > m_fPreferredDistance + 3.0f)
+      {
+        MoveTo(m_vThreat, m_fPreferredDistance);
+      }
+      else
+      {
+        if (fDist < m_fPreferredDistance - 3.0f)
+        {
+          plVec3 vAway = vPos - m_vThreat;
+          vAway.z = 0.0f;
+          vAway.NormalizeIfNotZero(-vFwd).IgnoreResult();
+          MoveTo(vPos + vAway * 4.0f, 0.5f);
+          vMove *= 0.6f;
+        }
+        else
+        {
+          m_Mover.Stand(pWorld, vPos, s_fAgentRadius);
+        }
+
         if (now >= m_NextStrafeChange)
         {
           m_fStrafe = m_Random.Bool() ? 0.5f : -0.5f;
           m_NextStrafeChange = now + plTime::MakeFromSeconds(m_Random.DoubleMinMax(1.0, 2.5));
         }
-        fRight = m_fStrafe;
+
+        vMove += vRight * m_fStrafe;
+        bWhiskers = true;
+      }
+    }
+    else if (m_bHasLastKnown)
+    {
+      // a place heard or last seen, or the game mode's goal: walk the path there, looking where it leads
+      const float fArrive = m_bFollowsModeGoal ? 1.5f : 1.2f;
+
+      if (MoveTo(m_vLastKnown, fArrive) == plFpsAiMover::Result::Arrived)
+      {
+        // a mode goal is held (standing in a zone captures it); a place where a target was is given up on arrival
+        if (!m_bFollowsModeGoal)
+          m_bHasLastKnown = false;
       }
 
-      if (!m_bSeeing && fDist < 1.5f)
-        m_bHasLastKnown = false;
+      vLookAt = vMove.IsZero(0.01f) ? m_vLastKnown : vPos + vMove;
+      bLook = true;
+    }
+    else
+    {
+      m_Mover.Stand(pWorld, vPos, s_fAgentRadius);
     }
 
+    // turn toward the target, or along the path
+    if (bLook)
+    {
+      plVec3 vTo = vLookAt - vPos;
+      vTo.z = 0.0f;
+
+      if (!vTo.IsZero(0.01f))
+      {
+        vTo.Normalize();
+        const float fAngle = plMath::ATan2(vFwd.x * vTo.y - vFwd.y * vTo.x, vFwd.Dot(vTo)).GetRadian();
+        const float fMax = m_TurnSpeed.GetRadian() * fDelta;
+        pCharacter->AddYaw(plAngle::MakeFromRadian(plMath::Clamp(fAngle, -fMax, fMax)));
+      }
+    }
+
+    pCharacter->SetCrouch(bCrouch);
+    UpdateEyeHeight(bCrouch, fDelta);
+
+    float fForward = plMath::Clamp(vMove.Dot(vFwd), -1.0f, 1.0f);
+    float fRight = plMath::Clamp(vMove.Dot(vRight), -1.0f, 1.0f);
+
+    if (bWhiskers)
+      ApplyWhiskerAvoidance(fForward, fRight);
+
     pCharacter->SetMoveInput(fForward, fRight);
+
+    if (cvar_FpsDebugAiPaths)
+    {
+      m_Mover.DebugDraw(pWorld, m_bSeeing ? plColor::OrangeRed : plColor::LightSkyBlue);
+
+      if (m_bHasCover)
+        plDebugRenderer::DrawLineSphere(pWorld, plBoundingSphere::MakeFromCenterAndRadius(m_vCover + plVec3(0, 0, 0.3f), 0.3f), m_bHighCover ? plColor::LimeGreen : plColor::Yellow);
+
+      if (m_bPeeking)
+        plDebugRenderer::DrawLineSphere(pWorld, plBoundingSphere::MakeFromCenterAndRadius(m_vPeek + plVec3(0, 0, 0.3f), 0.2f), plColor::Magenta);
+    }
   }
 
   if (pWeapon == nullptr)
@@ -431,15 +903,18 @@ void plFpsAiShooterComponent::Update()
     pEye->SetGlobalRotation(qLook * qError);
   }
 
-  // fire in bursts once the reaction time has passed
+  // fire in bursts once the reaction time has passed (throttled by squad firing-slot budget)
   bool bTrigger = false;
   if (m_bSeeing && now - m_SeenSince >= m_ReactionTime)
   {
     if (m_uiBurstLeft == 0 && now >= m_NextBurst)
     {
-      // a Burst Max below Burst Min fires Burst Min
-      const plUInt32 uiMax = plMath::Max(m_uiBurstMin, m_uiBurstMax);
-      m_uiBurstLeft = m_Random.UIntInRange(uiMax - m_uiBurstMin + 1) + m_uiBurstMin;
+      if (pFpsModule->TryAcquireFiringSlot(GetHandle()))
+      {
+        m_bHasFiringSlot = true;
+        const plUInt32 uiMax = plMath::Max(m_uiBurstMin, m_uiBurstMax);
+        m_uiBurstLeft = m_Random.UIntInRange(uiMax - m_uiBurstMin + 1) + m_uiBurstMin;
+      }
     }
 
     if (m_uiBurstLeft > 0)
@@ -454,12 +929,36 @@ void plFpsAiShooterComponent::Update()
       {
         bTrigger = false;
         m_NextBurst = now + m_BurstPause;
+        if (m_bHasFiringSlot)
+        {
+          pFpsModule->ReleaseFiringSlot(GetHandle());
+          m_bHasFiringSlot = false;
+        }
       }
     }
   }
   else
   {
     m_uiBurstLeft = 0;
+    if (m_bHasFiringSlot)
+    {
+      pFpsModule->ReleaseFiringSlot(GetHandle());
+      m_bHasFiringSlot = false;
+    }
+  }
+
+  // Tactical reload opportunistically during burst pauses or when line-of-sight breaks.
+  if (!bTrigger && m_fTacticalReloadThreshold > 0.0f && pWeapon->GetState() == plFpsWeaponState::Ready)
+  {
+    if (const plFpsWeaponData* pWData = pWeapon->AcquireData())
+    {
+      if (pWData->m_uiMagazineSize > 0 && !pWData->m_sAmmoType.IsEmpty())
+      {
+        const float fFrac = (float)pWeapon->GetAmmoInMagazine() / (float)pWData->m_uiMagazineSize;
+        if (fFrac <= m_fTacticalReloadThreshold && pWeapon->GetAmmoInMagazine() < pWData->m_uiMagazineSize)
+          pWeapon->Reload();
+      }
+    }
   }
 
   m_uiLastShotCounter = pWeapon->GetShotCounter();

@@ -1,0 +1,88 @@
+HeaderV2
+{
+o
+{
+	Uuid %id{u4{4237386800709148,1363117067714173954}}
+	s %t{"plAssetDocumentInfo"}
+	u3 %v{2}
+	s %n{"Header"}
+	p
+	{
+		s %AssetType{"FpsMovementProfile"}
+		VarArray %Dependencies{}
+		Uuid %DocumentID{u4{4237386800709148,1363117067714173954}}
+		u4 %Hash{7514872064231210868}
+		VarArray %MetaInfo{}
+		VarArray %Outputs{}
+		VarArray %PackageDeps{}
+		VarArray %References{}
+	}
+}
+}
+Objects
+{
+o
+{
+	Uuid %id{u4{15504554381133930048,1230019277735758571}}
+	s %t{"plFpsMovementProfile"}
+	u3 %v{1}
+	p
+	{
+		f %AirFriction{0x0000003F}
+		f %AirSpeed{0x00004040}
+		f %BreathTime{0x00007041}
+		f %CoyoteTime{0x9A99193E}
+		f %CrouchSpeed{0x66660640}
+		f %DrownDamagePerSecond{0x00007041}
+		f %FallDamageMax{0x0000C842}
+		f %FallDamageMaxSpeed{0x0000B041}
+		f %FallDamageMinSpeed{0x00001041}
+		s %FallDamageType{"Fall"}
+		f %JumpBuffer{0x9A99193E}
+		f %JumpSpeed{0x6666A640}
+		f %LadderSpeed{0x66662640}
+		f %LeanMaxAngle{0x00004041}
+		f %LeanOffset{0x3333B33E}
+		f %LeanSpeed{0x00002041}
+		f %MantleDuration{0xCDCCCC3E}
+		b %MantleEnabled{1}
+		b %MantleInAir{1}
+		f %MantleInAirMinHeight{0x9A99993E}
+		f %MantleMaxHeight{0x6666A63F}
+		f %MantleMinHeight{0x0000003F}
+		f %MantleReach{0x3333333F}
+		f %MaxStamina{0}
+		f %SlideBoost{0x0000C03F}
+		f %SlideCooldown{0x0000003F}
+		b %SlideEnabled{1}
+		f %SlideFriction{0x0000C040}
+		f %SlideMaxDuration{0xCDCC8C3F}
+		f %SlideMinSpeed{0x0000B040}
+		f %SlideSlopeAccel{0x00006041}
+		f %SprintSpeed{0x3333D340}
+		f %SwimDepth{0x0000A03F}
+		b %SwimEnabled{1}
+		f %SwimSpeed{0x00004040}
+		f %SwimSprintSpeed{0x00009040}
+		f %SwimVerticalSpeed{0x00002040}
+		f %WalkSpeed{0x66668640}
+	}
+}
+o
+{
+	Uuid %id{u4{18096612296587978288,6449934965513159559}}
+	s %t{"plDocumentRoot"}
+	u3 %v{1}
+	s %n{"ObjectTree"}
+	p
+	{
+		VarArray %Children
+		{
+			Uuid{u4{15504554381133930048,1230019277735758571}}
+		}
+	}
+}
+}
+Types
+{
+}
