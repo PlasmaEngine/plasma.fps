@@ -5,7 +5,7 @@ PluginInfo
 {
 	string %DisplayName{"FPS Framework"}
 	string %Category{"Gameplay"}
-	string %MinEngineVersion{"0.12.2"}
+	string %MinEngineVersion{"0.13.0"}
 	string %MaxEngineVersion{""}
 	string %Description{"First person shooter framework: FPS character, health and damage, weapons, inventory, pickups, interaction, viewmodel, HUD and game modes."}
 	string %EditorPlugins{"plEditorPluginFps"}
