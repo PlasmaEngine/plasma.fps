@@ -1,6 +1,1 @@
-<svg width="800px" height="800px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <!-- FPS Health Profile: a shield with a cross -->
-  <path d="M12 3l8 3v6c0 4.5-3.5 7.5-8 9-4.5-1.5-8-4.5-8-9V6z"/>
-  <line x1="12" y1="8.5" x2="12" y2="15.5"/>
-  <line x1="8.5" y1="12" x2="15.5" y2="12"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><g fill="none" stroke="#ffffff" stroke-width="1.25" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 4h11l2 2v8h-13z" fill="#ffffff" fill-opacity="0.2"/><path d="M8 6.75v4.5M5.75 9h4.5"/><path d="M5.5 4V2h5v2"/></g></svg>
