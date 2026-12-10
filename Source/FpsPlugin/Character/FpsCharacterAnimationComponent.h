@@ -222,8 +222,8 @@ private:
 
   bool m_bBoneMasksBuilt = false;
   plUInt16 m_uiAimPitchJointIdx = plInvalidJointIndex;
-  plDynamicArray<ozz::math::SimdFloat4, plAlignedAllocatorWrapper> m_UpperBodyWeights;
-  plDynamicArray<ozz::math::SimdFloat4, plAlignedAllocatorWrapper> m_LowerBodyWeights;
+  plDynamicArray<ozz::math::SimdFloat4> m_UpperBodyWeights;
+  plDynamicArray<ozz::math::SimdFloat4> m_LowerBodyWeights;
 
   plAnimPoseGenerator m_PoseGenerator;
 };

@@ -17,5 +17,6 @@ public class FpsPluginModule : ModuleRules
 
         // the HUD draws through GameUi's draw lists; the GameUi runtime ships with the engine
         PlasmaPackageSdk.AddImportLibrary(this, context, "plGameUiPlugin");
+        PlasmaPackageSdk.AddImportLibrary(this, context, "plUiCore");
     }
 }
