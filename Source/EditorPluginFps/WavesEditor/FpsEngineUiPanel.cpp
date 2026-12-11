@@ -294,7 +294,7 @@ void plFpsEngineUiPanel::Publish(const plUiDrawListWriter& writer, plStringView 
 {
   plHashedString sEntry;
   sEntry.Assign(sName);
-  writer.Publish(GetBoard(), sEntry);
+  plUiPublishDrawList(GetBoard(), sEntry, writer);
   RequestRedraw();
 }
 

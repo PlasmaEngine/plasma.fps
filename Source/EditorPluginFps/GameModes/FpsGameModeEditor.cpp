@@ -33,8 +33,7 @@ namespace
   /// The member properties of a mode type that a Game Mode asset sets (writable member properties).
   void GetModeProperties(const plRTTI* pType, plDynamicArray<const plAbstractMemberProperty*>& out_properties)
   {
-    plHybridArray<const plAbstractProperty*, 32> all;
-    pType->GetAllProperties(all);
+    const auto all = pType->GetAllProperties();
 
     for (const plAbstractProperty* pProp : all)
     {
@@ -795,8 +794,7 @@ namespace
   /// Writes every property of a difficulty to its document object.
   void WriteDifficulty(plObjectAccessorBase* pAccessor, const plDocumentObject* pObject, const plFpsDifficulty& d)
   {
-    plHybridArray<const plAbstractProperty*, 16> properties;
-    plGetStaticRTTI<plFpsDifficulty>()->GetAllProperties(properties);
+    const auto properties = plGetStaticRTTI<plFpsDifficulty>()->GetAllProperties();
 
     for (const plAbstractProperty* pProp : properties)
     {
@@ -1058,8 +1056,7 @@ void plFpsGameModeView::BuildDifficulties(plUiElement* pBody, float fW, bool bSe
   }
 
   // the settings, grouped as the difficulty type groups them
-  plHybridArray<const plAbstractProperty*, 16> properties;
-  plGetStaticRTTI<plFpsDifficulty>()->GetAllProperties(properties);
+  const auto properties = plGetStaticRTTI<plFpsDifficulty>()->GetAllProperties();
 
   plString sGroup;
   for (const plAbstractProperty* pAbstract : properties)

@@ -101,7 +101,7 @@ namespace
   {
     plHashedString sEntry;
     sEntry.Assign(szEntry);
-    ref_writer.Publish(ref_board, sEntry);
+    plUiPublishDrawList(ref_board, sEntry, ref_writer);
     ref_writer.Clear();
   }
 
@@ -480,7 +480,7 @@ void plFpsHudComponent::DrawCenter(plUiDrawListWriter& w, float fSpreadPx, bool 
       arc.PushBack(c + plVec2(plMath::Sin(plAngle::MakeFromRadian(a)), -plMath::Cos(plAngle::MakeFromRadian(a))) * fRadius);
     }
 
-    w.Polyline(arc, WithAlpha(s_Kill, 0.85f * fFade), 7.0f * fUiScale);
+    w.Polyline(plUiPoints(arc), WithAlpha(s_Kill, 0.85f * fFade), 7.0f * fUiScale);
   }
 }
 

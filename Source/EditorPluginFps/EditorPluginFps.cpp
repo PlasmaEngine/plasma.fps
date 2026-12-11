@@ -84,8 +84,7 @@ namespace
     if (GetString(e, szAssetProperty).IsEmpty())
       return false;
 
-    plHybridArray<const plAbstractProperty*, 32> properties;
-    pProfileType->GetAllProperties(properties);
+    const auto properties = pProfileType->GetAllProperties();
     for (const plAbstractProperty* pProp : properties)
     {
       if (pProfileType == plGetStaticRTTI<plFpsControls>() || pProp->GetCategory() == plPropertyCategory::Member || pProp->GetCategory() == plPropertyCategory::Array)

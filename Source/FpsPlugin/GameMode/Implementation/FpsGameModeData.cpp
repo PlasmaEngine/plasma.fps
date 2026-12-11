@@ -69,8 +69,7 @@ namespace plFpsGameModes
 
   void CopyProperties(const plFpsGameMode* pFrom, plFpsGameMode* pTo, const plRTTI* pBaseType, plArrayPtr<const plString> skip)
   {
-    plHybridArray<const plAbstractProperty*, 32> properties;
-    pBaseType->GetAllProperties(properties);
+    const auto properties = pBaseType->GetAllProperties();
 
     for (const plAbstractProperty* pProp : properties)
     {

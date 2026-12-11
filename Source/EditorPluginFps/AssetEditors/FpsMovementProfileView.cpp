@@ -414,14 +414,14 @@ void plFpsMovementProfileView::DrawJump(float fJumpTime)
   plHybridArray<plVec2, 64> points;
   for (plUInt32 i = 0; i <= 60; ++i)
     points.PushBack(arc(jump.m_fAirTime * i / 60.0f, 0.0f));
-  writer.Polyline(points, PhysicsColor(), 2.0f);
+  writer.Polyline(plUiPoints(points), PhysicsColor(), 2.0f);
 
   // the jump buffer: pressing jump on this end of the arc jumps again on landing
   const float fBufferStart = plMath::Max(0.0f, jump.m_fAirTime - profile.m_fJumpBuffer);
   points.Clear();
   for (plUInt32 i = 0; i <= 12; ++i)
     points.PushBack(arc(fBufferStart + (jump.m_fAirTime - fBufferStart) * i / 12.0f, 0.0f));
-  writer.Polyline(points, White(), 4.0f);
+  writer.Polyline(plUiPoints(points), White(), 4.0f);
 
   const plVec2 vBuffer = arc(fBufferStart, 0.0f);
   PutText(writer, vBuffer.x - 4.0f, fGround - 49.0f, Fmt("JumpBuffer {} s: press here,", plArgF(profile.m_fJumpBuffer, 2)), Foreground(), s_uiSmall, plUiTextHAlign::Right);
@@ -431,7 +431,7 @@ void plFpsMovementProfileView::DrawJump(float fJumpTime)
   points.Clear();
   for (plUInt32 i = 0; i <= 40; ++i)
     points.PushBack(arc(jump.m_fAirTime * i / 40.0f, jump.m_fCoyoteDistance));
-  writer.Polyline(points, WithAlpha(PhysicsColor(), 90), 1.0f, 4.0f, 4.0f);
+  writer.Polyline(plUiPoints(points), WithAlpha(PhysicsColor(), 90), 1.0f, 4.0f, 4.0f);
 
   // the apex
   const plVec2 vApex = arc(jump.m_fApexTime, 0.0f);
@@ -524,7 +524,7 @@ void plFpsMovementProfileView::DrawSlide(float fSlideTime)
     const float v = slide.m_fStartSpeed - profile.m_fSlideFriction * t;
     points.PushBack(plVec2(x0 + d * S, fGround - 12.0f - v * V));
   }
-  writer.Polyline(points, PhysicsColor(), 2.0f);
+  writer.Polyline(plUiPoints(points), PhysicsColor(), 2.0f);
 
   PutText(writer, x0, fGround - 20.0f - slide.m_fStartSpeed * V, Fmt("{} m/s", plArgF(slide.m_fStartSpeed, 1)), PhysicsColor(), s_uiSmall);
   PutText(writer, x0 + slide.m_fDistance * S + 4.0f, fGround - 16.0f - slide.m_fEndSpeed * V, Fmt("{} m/s", plArgF(slide.m_fEndSpeed, 1)), PhysicsColor(), s_uiSmall);
@@ -606,7 +606,7 @@ void plFpsMovementProfileView::DrawMantle()
     const plRectFloat reach(f.m_fFront, f.m_fGround - profile.m_fMantleMaxHeight * MS, profile.m_fMantleReach * MS, plMath::Max(profile.m_fMantleMaxHeight - profile.m_fMantleMinHeight, 0.0f) * MS);
     writer.Rect(reach, WithAlpha(PhysicsColor(), 30));
     const plVec2 corners[] = {plVec2(reach.x, reach.y), plVec2(reach.x + reach.width, reach.y), plVec2(reach.x + reach.width, reach.y + reach.height), plVec2(reach.x, reach.y + reach.height), plVec2(reach.x, reach.y)};
-    writer.Polyline(corners, WithAlpha(PhysicsColor(), 180), 1.0f, 4.0f, 3.0f);
+    writer.Polyline(plUiPoints(corners), WithAlpha(PhysicsColor(), 180), 1.0f, 4.0f, 3.0f);
     PutText(writer, reach.x + 3.0f, reach.y - 9.0f, "mantle reach", PhysicsColor(), s_uiTiny);
   }
 
@@ -627,7 +627,7 @@ void plFpsMovementProfileView::DrawMantle()
 
   writer.Rect(plRectFloat(lx, ly, plMath::Max(w - lx, 0.0f), f.m_fGround - ly), plColorGammaUB(0x33, 0x33, 0x3A));
   const plVec2 outline[] = {plVec2(lx, f.m_fGround), plVec2(lx, ly), plVec2(w, ly)};
-  writer.Polyline(outline, bOk ? GoodColor() : BadColor(), 2.0f);
+  writer.Polyline(plUiPoints(outline), bOk ? GoodColor() : BadColor(), 2.0f);
   writer.Circle(plVec2(lx, ly), 6.0f, White());
 
   if (m_bLedgeDrag)
@@ -647,7 +647,7 @@ void plFpsMovementProfileView::DrawMantle()
       path.PushBack(a * (1.0f - t) * (1.0f - t) + c * (2.0f * (1.0f - t) * t) + b * (t * t));
     }
 
-    writer.Polyline(path, GoodColor(), 1.0f, 3.0f, 3.0f);
+    writer.Polyline(plUiPoints(path), GoodColor(), 1.0f, 3.0f, 3.0f);
   }
 
   PutText(writer, lx + 8.0f, ly - 11.0f, Fmt("{} m high \xC2\xB7 {} m away", plArgF(m_fLedgeHeight, 2), plArgF(m_fLedgeDistance, 2)), Foreground(), s_uiSmall);
