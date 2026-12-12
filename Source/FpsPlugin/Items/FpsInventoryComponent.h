@@ -17,7 +17,7 @@ struct PL_FPS_DLL plFpsItemAmount
 
 PL_DECLARE_REFLECTABLE_TYPE(PL_FPS_DLL, plFpsItemAmount);
 
-using plFpsInventoryComponentManager = plComponentManager<class plFpsInventoryComponent, plBlockStorageType::Compact>;
+using plFpsInventoryComponentManager = plComponentManager<class plFpsInventoryComponent>;
 
 /// \brief What a character carries: weapons (by slot), ammo pools shared between weapons of the same ammo type, and
 /// counted items (grenades, medkits, keys).

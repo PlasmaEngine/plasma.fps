@@ -5,7 +5,7 @@
 
 struct plMsgFpsUse;
 
-using plFpsInteractableComponentManager = plComponentManager<class plFpsInteractableComponent, plBlockStorageType::Compact>;
+using plFpsInteractableComponentManager = plComponentManager<class plFpsInteractableComponent>;
 
 /// \brief Something a player can Use: a door, a switch, a terminal.
 ///

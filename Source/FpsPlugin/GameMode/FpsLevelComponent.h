@@ -3,7 +3,7 @@
 #include <Core/World/World.h>
 #include <FpsPlugin/GameMode/FpsGameMode.h>
 
-using plFpsSpawnPointComponentManager = plComponentManager<class plFpsSpawnPointComponent, plBlockStorageType::Compact>;
+using plFpsSpawnPointComponentManager = plComponentManager<class plFpsSpawnPointComponent>;
 
 /// \brief Where players (re)spawn and where wave enemies appear. The object's X axis is the facing direction.
 class PL_FPS_DLL plFpsSpawnPointComponent : public plComponent
@@ -29,7 +29,7 @@ public:
   bool IsUsedBy(plStringView sModeAsset) const;
 };
 
-using plFpsLevelComponentManager = plComponentManager<class plFpsLevelComponent, plBlockStorageType::Compact>;
+using plFpsLevelComponentManager = plComponentManager<class plFpsLevelComponent>;
 
 /// \brief Makes a scene an FPS level: which game modes it supports and which one it runs by default.
 ///
@@ -113,7 +113,7 @@ private:
   bool m_bJoined = false;
 };
 
-using plFpsWaveSpawnerComponentManager = plComponentManager<class plFpsWaveSpawnerComponent, plBlockStorageType::Compact>;
+using plFpsWaveSpawnerComponentManager = plComponentManager<class plFpsWaveSpawnerComponent>;
 
 /// \brief The level's waves: which enemies and how many, for modes that play waves (plFpsWavesMode).
 ///

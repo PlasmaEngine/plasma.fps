@@ -3,7 +3,7 @@
 #include <Core/World/World.h>
 #include <FpsPlugin/FpsDLL.h>
 
-using plFpsLadderComponentManager = plComponentManager<class plFpsLadderComponent, plBlockStorageType::Compact>;
+using plFpsLadderComponentManager = plComponentManager<class plFpsLadderComponent>;
 
 /// \brief A climbable volume. An FPS character that walks into it while pushing forward climbs it.
 ///
