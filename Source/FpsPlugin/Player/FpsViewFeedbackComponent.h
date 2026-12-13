@@ -4,7 +4,7 @@
 
 struct plMsgFpsViewFeedback;
 
-using plFpsViewFeedbackComponentManager = plComponentManager<class plFpsViewFeedbackComponent, plBlockStorageType::Compact>;
+using plFpsViewFeedbackComponentManager = plComponentManager<class plFpsViewFeedbackComponent>;
 
 /// \brief Applies what the FPS blocks ask of an actor's view to its camera: aim-down-sights zoom, lean, hit shake and
 /// the landing dip, through the player's camera director (plasma.cameras).

@@ -18,7 +18,7 @@
 // events, the gunner takes commands and the difficulty, the ready-made brain adds the blocks it is missing, and an
 // encounter puts every block to sleep. No physics engine: line of sight is open.
 
-using plFpsTestAiListenerComponentManager = plComponentManager<class plFpsTestAiListenerComponent, plBlockStorageType::Compact>;
+using plFpsTestAiListenerComponentManager = plComponentManager<class plFpsTestAiListenerComponent>;
 
 /// \brief Counts the AI block events that reach its object, as a script brain on the object would get them.
 class plFpsTestAiListenerComponent : public plComponent

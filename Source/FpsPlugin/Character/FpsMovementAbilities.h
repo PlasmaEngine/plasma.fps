@@ -23,7 +23,7 @@ public:
 
 //////////////////////////////////////////////////////////////////////////
 
-using plFpsSlideAbilityComponentManager = plComponentManager<class plFpsSlideAbilityComponent, plBlockStorageType::Compact>;
+using plFpsSlideAbilityComponentManager = plComponentManager<class plFpsSlideAbilityComponent>;
 
 /// \brief Crouching while sprinting starts a slide that follows the slope.
 class PL_FPS_DLL plFpsSlideAbilityComponent : public plFpsMovementAbilityComponent
@@ -40,7 +40,7 @@ public:
 
 //////////////////////////////////////////////////////////////////////////
 
-using plFpsMantleAbilityComponentManager = plComponentManager<class plFpsMantleAbilityComponent, plBlockStorageType::Compact>;
+using plFpsMantleAbilityComponentManager = plComponentManager<class plFpsMantleAbilityComponent>;
 
 /// \brief A jump next to a ledge in reach climbs it, also from the air and out of water.
 class PL_FPS_DLL plFpsMantleAbilityComponent : public plFpsMovementAbilityComponent
@@ -56,7 +56,7 @@ public:
 
 //////////////////////////////////////////////////////////////////////////
 
-using plFpsLadderAbilityComponentManager = plComponentManager<class plFpsLadderAbilityComponent, plBlockStorageType::Compact>;
+using plFpsLadderAbilityComponentManager = plComponentManager<class plFpsLadderAbilityComponent>;
 
 /// \brief Climbs plFpsLadderComponent volumes when walking into them. A jump lets go.
 class PL_FPS_DLL plFpsLadderAbilityComponent : public plFpsMovementAbilityComponent
@@ -72,7 +72,7 @@ public:
 
 //////////////////////////////////////////////////////////////////////////
 
-using plFpsSwimAbilityComponentManager = plComponentManager<class plFpsSwimAbilityComponent, plBlockStorageType::Compact>;
+using plFpsSwimAbilityComponentManager = plComponentManager<class plFpsSwimAbilityComponent>;
 
 /// \brief Swims and dives in water volumes, with breath and drowning. Steer it with the character's SetSwimInput.
 class PL_FPS_DLL plFpsSwimAbilityComponent : public plFpsMovementAbilityComponent
@@ -89,7 +89,7 @@ public:
 
 //////////////////////////////////////////////////////////////////////////
 
-using plFpsLeanAbilityComponentManager = plComponentManager<class plFpsLeanAbilityComponent, plBlockStorageType::Compact>;
+using plFpsLeanAbilityComponentManager = plComponentManager<class plFpsLeanAbilityComponent>;
 
 /// \brief A tactical lean that stops before walls. A plFpsViewFeedbackComponent rolls the camera with it.
 class PL_FPS_DLL plFpsLeanAbilityComponent : public plFpsMovementAbilityComponent
@@ -109,7 +109,7 @@ public:
 
 //////////////////////////////////////////////////////////////////////////
 
-using plFpsStaminaAbilityComponentManager = plComponentManager<class plFpsStaminaAbilityComponent, plBlockStorageType::Compact>;
+using plFpsStaminaAbilityComponentManager = plComponentManager<class plFpsStaminaAbilityComponent>;
 
 /// \brief Sprinting, sliding and jumping cost stamina (the profile's Max Stamina and costs); without stamina the
 /// character can not sprint.

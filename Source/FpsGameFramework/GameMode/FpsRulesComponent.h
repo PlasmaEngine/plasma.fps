@@ -4,7 +4,7 @@
 #include <Foundation/Containers/HashTable.h>
 #include <FpsGameFramework/FpsGameFrameworkDLL.h>
 
-using plFpsRulesComponentManager = plComponentManager<class plFpsRulesComponent, plBlockStorageType::Compact>;
+using plFpsRulesComponentManager = plComponentManager<class plFpsRulesComponent>;
 
 /// \brief Rules a script sets for the running game mode: friendly fire, whether damage counts at all, and where each
 /// team's AI goes. Every built-in mode, and the Scripted Rules mode, asks it.

@@ -239,7 +239,7 @@ private:
   class plFpsObjectiveComponent* FindComponent(const plFpsObjectiveContext& ctx) const;
 };
 
-using plFpsObjectiveComponentManager = plComponentManager<class plFpsObjectiveComponent, plBlockStorageType::Compact>;
+using plFpsObjectiveComponentManager = plComponentManager<class plFpsObjectiveComponent>;
 
 /// \brief The script side of a Script objective (plFpsScriptObjective): put it with your script on the object the
 /// objective names, and call Complete when the player has done it.

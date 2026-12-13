@@ -30,7 +30,7 @@
 // The game session, Game Mode assets with Based On, and the rules of the built-in modes, in real worlds. The assets
 // come from memory: a resource loader serves plFpsGameModeData objects the test builds.
 
-using plFpsTestMissionListenerComponentManager = plComponentManager<class plFpsTestMissionListenerComponent, plBlockStorageType::Compact>;
+using plFpsTestMissionListenerComponentManager = plComponentManager<class plFpsTestMissionListenerComponent>;
 
 /// \brief Records the mission events that reach its object, as a script on the mission's object would get them.
 class plFpsTestMissionListenerComponent : public plComponent

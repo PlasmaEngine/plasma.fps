@@ -7,7 +7,7 @@
 struct plMsgFpsUse;
 struct plMsgFpsObjectiveStarted;
 
-using FpsStarterObjectiveComponentManager = plComponentManager<class FpsStarterObjectiveComponent, plBlockStorageType::Compact>;
+using FpsStarterObjectiveComponentManager = plComponentManager<class FpsStarterObjectiveComponent>;
 
 /// \brief The starter objective in C++: a terminal the player uses a number of times to finish a mission step.
 ///

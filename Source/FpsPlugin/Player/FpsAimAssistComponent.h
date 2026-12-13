@@ -2,7 +2,7 @@
 
 #include <FpsPlugin/Core/FpsTypes.h>
 
-using plFpsAimAssistComponentManager = plComponentManager<class plFpsAimAssistComponent, plBlockStorageType::Compact>;
+using plFpsAimAssistComponentManager = plComponentManager<class plFpsAimAssistComponent>;
 
 /// \brief Gamepad aim assist: slows the look near a hostile target and pulls the aim towards it.
 ///
