@@ -6,3 +6,51 @@ FpsMovementProfile;FPS Movement Profile
 # Actions
 
 Fps.ConvertCustomDataAssets;Convert FPS Custom Data Assets
+
+# Create FPS Player (Tools menu of a scene)
+
+Fps.CreatePlayer.Menu;Create FPS Player
+Fps.CreatePlayer.CSharp;C#
+Fps.CreatePlayer.CSharp.Tooltip;Copies the C# starter player controller, the starter input map and the starter player into the project
+Fps.CreatePlayer.Cpp;C++
+Fps.CreatePlayer.Cpp.Tooltip;Copies the C++ starter player controller into the project's C++ plugin, with the starter input map and the starter player
+Fps.CreatePlayer.AngelScript;AngelScript
+Fps.CreatePlayer.AngelScript.Tooltip;Copies the AngelScript starter player controller, the starter input map and the starter player into the project
+Fps.CreatePlayer.VisualScript;Visual Script
+Fps.CreatePlayer.VisualScript.Tooltip;Copies the Visual Script starter player controller, the starter input map and the starter player into the project
+
+# Create FPS Enemy (Tools menu of a scene)
+
+Fps.CreateEnemy.Menu;Create FPS Enemy
+Fps.CreateEnemy.CSharp;C#
+Fps.CreateEnemy.CSharp.Tooltip;Copies the C# starter enemy brain, which commands the FPS AI blocks, into the project
+Fps.CreateEnemy.Cpp;C++
+Fps.CreateEnemy.Cpp.Tooltip;Copies the C++ starter enemy brain, which commands the FPS AI blocks, into the project's C++ plugin
+Fps.CreateEnemy.AngelScript;AngelScript
+Fps.CreateEnemy.AngelScript.Tooltip;Copies the AngelScript starter enemy brain, which commands the FPS AI blocks, into the project
+Fps.CreateEnemy.VisualScript;Visual Script
+Fps.CreateEnemy.VisualScript.Tooltip;Copies the Visual Script starter enemy brain, which commands the FPS AI blocks, into the project
+
+# Create FPS Objective (Tools menu of a scene)
+
+Fps.CreateObjective.Menu;Create FPS Objective
+Fps.CreateObjective.CSharp;C#
+Fps.CreateObjective.CSharp.Tooltip;Copies the C# starter mission objective, a terminal used a number of times, into the project
+Fps.CreateObjective.Cpp;C++
+Fps.CreateObjective.Cpp.Tooltip;Copies the C++ starter mission objective, a terminal used a number of times, into the project's C++ plugin
+Fps.CreateObjective.AngelScript;AngelScript
+Fps.CreateObjective.AngelScript.Tooltip;Copies the AngelScript starter mission objective, a terminal used a number of times, into the project
+Fps.CreateObjective.VisualScript;Visual Script
+Fps.CreateObjective.VisualScript.Tooltip;Copies the Visual Script starter mission objective, a terminal used a number of times, into the project
+
+# Create FPS Rules (Tools menu of a scene)
+
+Fps.CreateRules.Menu;Create FPS Rules
+Fps.CreateRules.CSharp;C#
+Fps.CreateRules.CSharp.Tooltip;Copies the C# starter game mode rules, a timed kill race, into the project
+Fps.CreateRules.Cpp;C++
+Fps.CreateRules.Cpp.Tooltip;Copies the C++ starter game mode rules, a timed kill race, into the project's C++ plugin
+Fps.CreateRules.AngelScript;AngelScript
+Fps.CreateRules.AngelScript.Tooltip;Copies the AngelScript starter game mode rules, a timed kill race, into the project
+Fps.CreateRules.VisualScript;Visual Script
+Fps.CreateRules.VisualScript.Tooltip;Copies the Visual Script starter game mode rules, a timed kill race, into the project

@@ -7,7 +7,7 @@
 #include <EditorPluginFps/GameModes/FpsGameModeEditor.h>
 #include <EditorPluginFps/WavesEditor/FpsWavesPanel.h>
 #include <Foundation/Reflection/ReflectionUtils.h>
-#include <FpsPlugin/GameMode/FpsLevelComponent.h>
+#include <FpsGameFramework/GameMode/FpsLevelComponent.h>
 #include <Foundation/Utilities/ConversionUtils.h>
 #include <GuiFoundation/EngineUi/ApplicationPanels.h>
 #include <ToolsFoundation/CommandHistory/CommandHistory.h>

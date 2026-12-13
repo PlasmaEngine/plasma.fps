@@ -5,7 +5,7 @@
 #include <Foundation/Math/Vec2.h>
 #include <Foundation/Math/Vec3.h>
 #include <Foundation/Strings/String.h>
-#include <FpsPlugin/GameMode/FpsGameModeComponent.h>
+#include <FpsGameFramework/GameMode/FpsGameModeComponent.h>
 
 // The maths of the Waves editor, without UI: the wave timeline simulation and the spawn point distance check.
 // Plain functions, so the FpsTest program checks them too.

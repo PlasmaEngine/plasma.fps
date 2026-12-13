@@ -2,11 +2,10 @@
 
 #include <Core/Utils/CustomData.h>
 #include <FpsPlugin/Damage/FpsHealthComponent.h>
-#include <FpsPlugin/Player/FpsPlayerComponent.h>
 
 /// \brief Shared settings that several components use, so that a value is changed in one place.
 ///
-/// A component that names one of these assets (Profile, Locomotion Set, Controls) takes its values from it when the
+/// A component that names one of these assets (Profile, Locomotion Set) takes its values from it when the
 /// simulation starts: every property of the asset replaces the component's property of the same name, and the editor
 /// hides those properties on the component while the asset is set.
 ///
@@ -82,15 +81,6 @@ public:
   plTime m_HitReactionTime = plTime::MakeFromSeconds(0.45);   // [ property ]
 };
 
-/// \brief Controls (.plFpsControlsAsset): the input action names an FPS player reads, shared by every player prefab.
-class PL_FPS_DLL plFpsControls : public plCustomData
-{
-  PL_ADD_DYNAMIC_REFLECTION(plFpsControls, plCustomData);
-
-public:
-  plFpsPlayerActions m_Actions; // [ property ]
-};
-
 class PL_FPS_DLL plFpsAiProfileResource : public plCustomDataResource<plFpsAiProfile>
 {
   PL_ADD_DYNAMIC_REFLECTION(plFpsAiProfileResource, plCustomDataResource<plFpsAiProfile>);
@@ -107,12 +97,6 @@ class PL_FPS_DLL plFpsLocomotionSetResource : public plCustomDataResource<plFpsL
 {
   PL_ADD_DYNAMIC_REFLECTION(plFpsLocomotionSetResource, plCustomDataResource<plFpsLocomotionSet>);
   PL_RESOURCE_DECLARE_COMMON_CODE(plFpsLocomotionSetResource);
-};
-
-class PL_FPS_DLL plFpsControlsResource : public plCustomDataResource<plFpsControls>
-{
-  PL_ADD_DYNAMIC_REFLECTION(plFpsControlsResource, plCustomDataResource<plFpsControls>);
-  PL_RESOURCE_DECLARE_COMMON_CODE(plFpsControlsResource);
 };
 
 namespace plFpsProfiles

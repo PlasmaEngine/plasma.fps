@@ -5,17 +5,13 @@
 #include <Foundation/Reflection/ReflectionUtils.h>
 #include <Foundation/Utilities/Stats.h>
 #include <FpsPlugin/Character/FpsLadderComponent.h>
+#include <FpsPlugin/Core/FpsActorComponent.h>
 #include <FpsPlugin/Core/FpsWorldModule.h>
 #include <FpsPlugin/Damage/FpsHealthComponent.h>
 #include <FpsPlugin/Damage/FpsHitZoneComponent.h>
-#include <FpsPlugin/GameMode/FpsGameSession.h>
-#include <FpsPlugin/GameMode/FpsObjectiveComponents.h>
 #include <FpsPlugin/Items/FpsInteractableComponent.h>
-#include <FpsPlugin/Menu/FpsMenuComponent.h>
-#include <FpsPlugin/Player/FpsPlayerComponent.h>
 #include <GameEngine/GameApplication/GameApplication.h>
 #include <GameEngine/GameState/GameState.h>
-#include <GameUiPlugin/Components/UiCanvasComponent.h>
 #include <RendererCore/Debug/DebugRenderer.h>
 #include <RendererCore/Pipeline/View.h>
 #include <RendererCore/RenderWorld/RenderWorld.h>
@@ -48,16 +44,9 @@ plFpsWorldModule::plFpsWorldModule(plWorld* pWorld)
 {
 }
 
-plFpsWorldModule::~plFpsWorldModule()
-{
-  // a world destroyed without deactivating its level first still leaves the session
-  plFpsGameSession::Get().LeaveLevel(GetWorld());
-}
+plFpsWorldModule::~plFpsWorldModule() = default;
 
-plFpsGameMode* plFpsWorldModule::GetActiveMode() const
-{
-  return plFpsGameSession::Get().GetMode(GetWorld());
-}
+plEvent<plFpsWorldModule&, plMutex> plFpsWorldModule::s_ModuleCreated;
 
 void plFpsWorldModule::Initialize()
 {
@@ -67,14 +56,13 @@ void plFpsWorldModule::Initialize()
   desc.m_Phase = UpdateFunctionDesc::Phase::PostTransform;
   desc.m_bOnlyUpdateWhenSimulating = true;
   RegisterUpdateFunction(desc);
+
+  s_ModuleCreated.Broadcast(*this);
 }
 
 void plFpsWorldModule::RaiseEvent(const plFpsGameEvent& e)
 {
   m_Events.Broadcast(e, 4);
-
-  // the session keeps the players' records and passes the event on to the level's scripts
-  plFpsGameSession::Get().OnGameEvent(GetWorld(), e);
 }
 
 bool plFpsWorldModule::CanDamage(const plGameObject* pVictim, const plGameObject* pInstigator) const
@@ -85,23 +73,27 @@ bool plFpsWorldModule::CanDamage(const plGameObject* pVictim, const plGameObject
   return m_CanDamage(pVictim, pInstigator);
 }
 
-void plFpsWorldModule::RegisterPlayer(plFpsPlayerComponent* pPlayer)
+void plFpsWorldModule::RegisterActor(plFpsActorComponent* pActor)
 {
-  AddHandle(m_Players, pPlayer->GetHandle());
+  AddHandle(m_Actors, pActor->GetHandle());
+
+  if (pActor->IsPlayer())
+    AddHandle(m_Players, pActor->GetHandle());
 }
 
-void plFpsWorldModule::UnregisterPlayer(plFpsPlayerComponent* pPlayer)
+void plFpsWorldModule::UnregisterActor(plFpsActorComponent* pActor)
 {
-  m_Players.RemoveAndSwap(pPlayer->GetHandle());
+  m_Actors.RemoveAndSwap(pActor->GetHandle());
+  m_Players.RemoveAndSwap(pActor->GetHandle());
 }
 
-plFpsPlayerComponent* plFpsWorldModule::FindPlayer(plUInt8 uiPlayerIndex) const
+plFpsActorComponent* plFpsWorldModule::FindPlayer(plUInt8 uiPlayerIndex) const
 {
   for (const plComponentHandle& h : m_Players)
   {
-    plFpsPlayerComponent* pPlayer = nullptr;
-    if (const_cast<plWorld*>(GetWorld())->TryGetComponent(h, pPlayer) && pPlayer->m_uiPlayerIndex == uiPlayerIndex)
-      return pPlayer;
+    plFpsActorComponent* pActor = nullptr;
+    if (const_cast<plWorld*>(GetWorld())->TryGetComponent(h, pActor) && pActor->m_uiPlayerIndex == uiPlayerIndex)
+      return pActor;
   }
 
   return nullptr;
@@ -147,26 +139,6 @@ void plFpsWorldModule::RegisterInteractable(plFpsInteractableComponent* pInterac
 void plFpsWorldModule::UnregisterInteractable(plFpsInteractableComponent* pInteractable)
 {
   m_Interactables.RemoveAndSwap(pInteractable->GetHandle());
-}
-
-void plFpsWorldModule::RegisterCaptureZone(plFpsCaptureZoneComponent* pZone)
-{
-  AddHandle(m_CaptureZones, pZone->GetHandle());
-}
-
-void plFpsWorldModule::UnregisterCaptureZone(plFpsCaptureZoneComponent* pZone)
-{
-  m_CaptureZones.RemoveAndSwap(pZone->GetHandle());
-}
-
-void plFpsWorldModule::RegisterCarryObjective(plFpsCarryObjectiveComponent* pObjective)
-{
-  AddHandle(m_CarryObjectives, pObjective->GetHandle());
-}
-
-void plFpsWorldModule::UnregisterCarryObjective(plFpsCarryObjectiveComponent* pObjective)
-{
-  m_CarryObjectives.RemoveAndSwap(pObjective->GetHandle());
 }
 
 namespace
@@ -419,10 +391,6 @@ float plFpsDamageTraceDisplay::GetZoneOpacity(float fMultiplier)
 
 void plFpsWorldModule::Update(const plWorldModule::UpdateContext& context)
 {
-  plFpsGameSession::Get().UpdateWorld(GetWorld());
-
-  HostPauseMenu();
-
   if (cvar_FpsDebugDamageTrace)
     DrawDamageTrace();
 
@@ -446,32 +414,6 @@ bool plFpsWorldModule::IsInputBlocked() const
 
   const plGameState* pState = GetActiveGameState();
   return pState != nullptr && pState->IsPaused();
-}
-
-void plFpsWorldModule::HostPauseMenu()
-{
-  const plGameState* pState = GetActiveGameState();
-  if (pState == nullptr || !pState->IsPaused())
-    return;
-
-  // the engine names the object it builds its pause document on "ScreenUi"
-  plUiCanvasComponentManager* pCanvases = GetWorld()->GetComponentManager<plUiCanvasComponentManager>();
-  if (pCanvases == nullptr)
-    return;
-
-  for (auto it = pCanvases->GetComponents(); it.IsValid(); ++it)
-  {
-    plGameObject* pOwner = it->GetOwner();
-    if (pOwner->GetName() != "ScreenUi")
-      continue;
-
-    plFpsMenuComponent* pMenu = nullptr;
-    if (pOwner->TryGetComponentOfBaseType(pMenu))
-      continue;
-
-    plFpsMenuComponent::CreateComponent(pOwner, pMenu);
-    pMenu->SetHosted(true);
-  }
 }
 
 namespace

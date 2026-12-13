@@ -6,7 +6,8 @@
 #include <FpsPlugin/Core/FpsWorldModule.h>
 #include <Core/WorldSerializer/WorldReader.h>
 #include <Core/WorldSerializer/WorldWriter.h>
-#include <FpsPlugin/Player/FpsPlayerComponent.h>
+#include <FpsPlugin/Core/FpsActorComponent.h>
+#include <FpsPlugin/Core/FpsMessages.h>
 #include <FpsPlugin/Player/FpsViewmodelComponent.h>
 #include <FpsPlugin/Weapons/FpsWeaponComponent.h>
 
@@ -35,6 +36,11 @@ PL_BEGIN_COMPONENT_TYPE(plFpsViewmodelComponent, 3, plComponentMode::Dynamic)
     new plCategoryAttribute("Gameplay/FPS"),
   }
   PL_END_ATTRIBUTES;
+  PL_BEGIN_MESSAGEHANDLERS
+  {
+    PL_MESSAGE_HANDLER(plMsgFpsMeleeSwing, OnMsgMeleeSwing),
+  }
+  PL_END_MESSAGEHANDLERS;
 }
 PL_END_COMPONENT_TYPE;
 // clang-format on
@@ -197,12 +203,11 @@ void plFpsViewmodelComponent::OnDeactivated()
 
 plFpsWeaponComponent* plFpsViewmodelComponent::FindWeapon() const
 {
-  // the weapon of the player this viewmodel belongs to: the player component's object (not the scene root, which may
-  // hold several players)
+  // the weapon of the actor this viewmodel belongs to (not the scene root, which may hold several actors)
   plGameObject* pOwner = const_cast<plGameObject*>(GetOwner());
-  if (plFpsPlayerComponent* pPlayer = plFpsUtils::FindComponentInParents<plFpsPlayerComponent>(pOwner))
+  if (const plFpsActorComponent* pActor = plFpsActorComponent::FindActor(pOwner))
   {
-    if (plFpsWeaponComponent* pWeapon = pPlayer->GetWeapon())
+    if (plFpsWeaponComponent* pWeapon = pActor->GetWeapon())
       return pWeapon;
   }
 

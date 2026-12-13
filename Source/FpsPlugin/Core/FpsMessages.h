@@ -4,6 +4,7 @@
 #include <Core/World/Declarations.h>
 #include <FpsPlugin/Core/FpsTypes.h>
 #include <Foundation/Strings/String.h>
+#include <Foundation/Time/Time.h>
 
 /// \brief Damage with FPS details: a damage type, who caused it and how far away they were.
 ///
@@ -159,4 +160,93 @@ struct PL_FPS_DLL plMsgFpsMovementStateChanged : public plEventMessage
 
   plEnum<plFpsMovementState> m_PreviousState;
   plEnum<plFpsMovementState> m_State;
+};
+
+/// \brief Raised by plFpsCharacterComponent on its own object when a jump starts (not for mantles or ladder dismounts).
+struct PL_FPS_DLL plMsgFpsJumped : public plEventMessage
+{
+  PL_DECLARE_MESSAGE_TYPE(plMsgFpsJumped, plEventMessage);
+};
+
+/// \brief Raised by plFpsCharacterComponent on its own object when it lands.
+struct PL_FPS_DLL plMsgFpsLanded : public plEventMessage
+{
+  PL_DECLARE_MESSAGE_TYPE(plMsgFpsLanded, plEventMessage);
+
+  /// How fast the character fell, in metres per second (positive).
+  float m_fSpeed = 0.0f;
+};
+
+/// \brief Raised by plFpsWeaponComponent on its own object when a reload has finished.
+struct PL_FPS_DLL plMsgFpsReloaded : public plEventMessage
+{
+  PL_DECLARE_MESSAGE_TYPE(plMsgFpsReloaded, plEventMessage);
+
+  plUInt32 m_uiAmmoInMagazine = 0;
+  plUInt32 m_uiReserveAmmo = 0;
+};
+
+/// \brief Raised by plFpsInventoryComponent on its own object when another weapon was equipped (or none, Index -1).
+struct PL_FPS_DLL plMsgFpsWeaponEquipped : public plEventMessage
+{
+  PL_DECLARE_MESSAGE_TYPE(plMsgFpsWeaponEquipped, plEventMessage);
+
+  plInt32 m_iIndex = -1;
+  plString m_sWeaponData;
+};
+
+/// \brief Raised by plFpsInteractorComponent on its own object when the interactable in focus changes.
+struct PL_FPS_DLL plMsgFpsFocusChanged : public plEventMessage
+{
+  PL_DECLARE_MESSAGE_TYPE(plMsgFpsFocusChanged, plEventMessage);
+
+  /// The interactable's object, invalid when nothing is in focus.
+  plGameObjectHandle m_hInteractable;
+  plString m_sPrompt;
+};
+
+/// \brief Raised by plFpsEquipmentComponent on its own object when it threw something.
+struct PL_FPS_DLL plMsgFpsThrown : public plEventMessage
+{
+  PL_DECLARE_MESSAGE_TYPE(plMsgFpsThrown, plEventMessage);
+
+  plGameObjectHandle m_hProjectile;
+};
+
+/// \brief Sent down the hierarchy of an actor when it starts a quick melee strike, so a viewmodel can play the swing.
+struct PL_FPS_DLL plMsgFpsMeleeSwing : public plMessage
+{
+  PL_DECLARE_MESSAGE_TYPE(plMsgFpsMeleeSwing, plMessage);
+};
+
+/// \brief What the view of an actor should do. FPS blocks send it to their actor's object
+/// (plFpsActorComponent::SendViewFeedback); a plFpsViewFeedbackComponent there applies it to the camera. Without one
+/// nothing happens.
+struct PL_FPS_DLL plFpsViewFeedbackType
+{
+  using StorageType = plUInt8;
+
+  enum Enum : StorageType
+  {
+    Zoom,     ///< m_bZoomed, m_fFovScale, m_fLookScale, m_BlendTime
+    Lean,     ///< m_fValue = lean -1 (left) to 1 (right)
+    Shake,    ///< m_fValue = strength
+    Landing,  ///< m_fValue = landing speed
+
+    Default = Zoom
+  };
+};
+
+PL_DECLARE_REFLECTABLE_TYPE(PL_FPS_DLL, plFpsViewFeedbackType);
+
+struct PL_FPS_DLL plMsgFpsViewFeedback : public plMessage
+{
+  PL_DECLARE_MESSAGE_TYPE(plMsgFpsViewFeedback, plMessage);
+
+  plEnum<plFpsViewFeedbackType> m_Type;
+  float m_fValue = 0.0f;
+  bool m_bZoomed = false;
+  float m_fFovScale = 1.0f;
+  float m_fLookScale = 1.0f;
+  plTime m_BlendTime;
 };

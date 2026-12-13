@@ -37,6 +37,7 @@ PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plMsgFpsDamaged, 1, plRTTIDefaultAllocator<plMsg
     PL_MEMBER_PROPERTY("GlobalPosition", m_vGlobalPosition),
     PL_MEMBER_PROPERTY("ImpactDirection", m_vImpactDirection),
     PL_MEMBER_PROPERTY("Killed", m_bKilled),
+    PL_MEMBER_PROPERTY("Instigator", m_hInstigator),
   }
   PL_END_PROPERTIES;
 }
@@ -49,6 +50,7 @@ PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plMsgFpsDied, 1, plRTTIDefaultAllocator<plMsgFps
   {
     PL_ENUM_MEMBER_PROPERTY("Zone", plFpsHitZone, m_Zone),
     PL_MEMBER_PROPERTY("SourceName", m_sSourceName),
+    PL_MEMBER_PROPERTY("Instigator", m_hInstigator),
   }
   PL_END_PROPERTIES;
 }
@@ -87,6 +89,13 @@ PL_END_DYNAMIC_REFLECTED_TYPE;
 
 PL_IMPLEMENT_MESSAGE_TYPE(plMsgFpsUse);
 PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plMsgFpsUse, 1, plRTTIDefaultAllocator<plMsgFpsUse>)
+{
+  PL_BEGIN_PROPERTIES
+  {
+    PL_MEMBER_PROPERTY("User", m_hUser),
+  }
+  PL_END_PROPERTIES;
+}
 PL_END_DYNAMIC_REFLECTED_TYPE;
 
 PL_BEGIN_STATIC_REFLECTED_ENUM(plFpsGameEventType, 1)
@@ -118,6 +127,91 @@ PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plMsgFpsMovementStateChanged, 1, plRTTIDefaultAl
   {
     PL_ENUM_MEMBER_PROPERTY("PreviousState", plFpsMovementState, m_PreviousState),
     PL_ENUM_MEMBER_PROPERTY("State", plFpsMovementState, m_State),
+  }
+  PL_END_PROPERTIES;
+}
+PL_END_DYNAMIC_REFLECTED_TYPE;
+PL_IMPLEMENT_MESSAGE_TYPE(plMsgFpsJumped);
+PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plMsgFpsJumped, 1, plRTTIDefaultAllocator<plMsgFpsJumped>)
+PL_END_DYNAMIC_REFLECTED_TYPE;
+
+PL_IMPLEMENT_MESSAGE_TYPE(plMsgFpsLanded);
+PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plMsgFpsLanded, 1, plRTTIDefaultAllocator<plMsgFpsLanded>)
+{
+  PL_BEGIN_PROPERTIES
+  {
+    PL_MEMBER_PROPERTY("Speed", m_fSpeed),
+  }
+  PL_END_PROPERTIES;
+}
+PL_END_DYNAMIC_REFLECTED_TYPE;
+
+PL_IMPLEMENT_MESSAGE_TYPE(plMsgFpsReloaded);
+PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plMsgFpsReloaded, 1, plRTTIDefaultAllocator<plMsgFpsReloaded>)
+{
+  PL_BEGIN_PROPERTIES
+  {
+    PL_MEMBER_PROPERTY("AmmoInMagazine", m_uiAmmoInMagazine),
+    PL_MEMBER_PROPERTY("ReserveAmmo", m_uiReserveAmmo),
+  }
+  PL_END_PROPERTIES;
+}
+PL_END_DYNAMIC_REFLECTED_TYPE;
+
+PL_IMPLEMENT_MESSAGE_TYPE(plMsgFpsWeaponEquipped);
+PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plMsgFpsWeaponEquipped, 1, plRTTIDefaultAllocator<plMsgFpsWeaponEquipped>)
+{
+  PL_BEGIN_PROPERTIES
+  {
+    PL_MEMBER_PROPERTY("Index", m_iIndex),
+    PL_MEMBER_PROPERTY("WeaponData", m_sWeaponData),
+  }
+  PL_END_PROPERTIES;
+}
+PL_END_DYNAMIC_REFLECTED_TYPE;
+
+PL_IMPLEMENT_MESSAGE_TYPE(plMsgFpsFocusChanged);
+PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plMsgFpsFocusChanged, 1, plRTTIDefaultAllocator<plMsgFpsFocusChanged>)
+{
+  PL_BEGIN_PROPERTIES
+  {
+    PL_MEMBER_PROPERTY("Interactable", m_hInteractable),
+    PL_MEMBER_PROPERTY("Prompt", m_sPrompt),
+  }
+  PL_END_PROPERTIES;
+}
+PL_END_DYNAMIC_REFLECTED_TYPE;
+
+PL_IMPLEMENT_MESSAGE_TYPE(plMsgFpsThrown);
+PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plMsgFpsThrown, 1, plRTTIDefaultAllocator<plMsgFpsThrown>)
+{
+  PL_BEGIN_PROPERTIES
+  {
+    PL_MEMBER_PROPERTY("Projectile", m_hProjectile),
+  }
+  PL_END_PROPERTIES;
+}
+PL_END_DYNAMIC_REFLECTED_TYPE;
+
+PL_IMPLEMENT_MESSAGE_TYPE(plMsgFpsMeleeSwing);
+PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plMsgFpsMeleeSwing, 1, plRTTIDefaultAllocator<plMsgFpsMeleeSwing>)
+PL_END_DYNAMIC_REFLECTED_TYPE;
+
+PL_BEGIN_STATIC_REFLECTED_ENUM(plFpsViewFeedbackType, 1)
+  PL_ENUM_CONSTANTS(plFpsViewFeedbackType::Zoom, plFpsViewFeedbackType::Lean, plFpsViewFeedbackType::Shake, plFpsViewFeedbackType::Landing)
+PL_END_STATIC_REFLECTED_ENUM;
+
+PL_IMPLEMENT_MESSAGE_TYPE(plMsgFpsViewFeedback);
+PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plMsgFpsViewFeedback, 1, plRTTIDefaultAllocator<plMsgFpsViewFeedback>)
+{
+  PL_BEGIN_PROPERTIES
+  {
+    PL_ENUM_MEMBER_PROPERTY("Type", plFpsViewFeedbackType, m_Type),
+    PL_MEMBER_PROPERTY("Value", m_fValue),
+    PL_MEMBER_PROPERTY("Zoomed", m_bZoomed),
+    PL_MEMBER_PROPERTY("FovScale", m_fFovScale)->AddAttributes(new plDefaultValueAttribute(1.0f)),
+    PL_MEMBER_PROPERTY("LookScale", m_fLookScale)->AddAttributes(new plDefaultValueAttribute(1.0f)),
+    PL_MEMBER_PROPERTY("BlendTime", m_BlendTime),
   }
   PL_END_PROPERTIES;
 }

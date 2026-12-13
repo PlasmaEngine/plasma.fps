@@ -72,6 +72,8 @@ public:
   /// \brief Triggers a dedicated melee slash/lunge animation curve (used for melee weapons and quick-melee).
   void TriggerMeleeSwing(float fDuration = 0.32f); // [ scriptable ]
 
+  void OnMsgMeleeSwing(struct plMsgFpsMeleeSwing&) { TriggerMeleeSwing(0.32f); }
+
   struct MeleePose
   {
     plVec3 m_vOffset = plVec3::MakeZero();

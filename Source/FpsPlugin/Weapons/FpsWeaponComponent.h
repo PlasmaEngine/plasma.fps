@@ -15,7 +15,9 @@ using plFpsWeaponComponentManager = plComponentManagerSimple<class plFpsWeaponCo
 /// ammo comes from a plFpsInventoryComponent on this object or a parent; without one the reserve is unlimited.
 /// Recoil is sent to the Aim Object as a camera Recoil impulse, which a plCameraRecoilModifier turns into the kick.
 ///
-/// Control it with SetTriggerDown, SetAiming and Reload each frame (plFpsPlayerComponent does this from input).
+/// A controller (player input, AI, a script) calls SetTriggerDown and SetAiming every frame and Reload on demand.
+/// Raises plMsgFpsWeaponFired and plMsgFpsReloaded on its object; aiming zooms the actor's view through
+/// plFpsViewFeedbackComponent.
 class PL_FPS_DLL plFpsWeaponComponent : public plComponent
 {
   PL_DECLARE_COMPONENT_TYPE(plFpsWeaponComponent, plComponent, plFpsWeaponComponentManager);
@@ -56,10 +58,10 @@ public:
   void SetAltTriggerDown(bool bDown); // [ scriptable ]
   void SetAiming(bool bAiming);       // [ scriptable ]
 
-  /// rief Cycles through the weapon's AllowedTriggerModes. Returns true if the trigger mode changed.
+  /// \brief Cycles through the weapon's AllowedTriggerModes. Returns true if the trigger mode changed.
   bool CycleFireMode(); // [ scriptable ]
 
-  /// rief Active trigger mode (override from CycleFireMode, or weapon's default TriggerMode).
+  /// \brief Active trigger mode (override from CycleFireMode, or weapon's default TriggerMode).
   plFpsTriggerMode::Enum GetActiveTriggerMode() const;
 
   /// \brief Can not fire while lowered (the player sprints, slides, climbs).
@@ -87,13 +89,23 @@ public:
   bool IsAiming() const { return m_bAiming; }                 // [ scriptable ]
 
   /// \brief 0 at the hip, 1 fully aimed, blending over the weapon's Aim Time.
-  float GetAimAmount() const { return m_fAimAmount; }
+  float GetAimAmount() const { return m_fAimAmount; } // [ scriptable ]
+
+  /// \brief The movement speed scale for the current aim: the weapon's Aim Move Scale while aiming, else 1.
+  float GetAimMoveScale() const; // [ scriptable ]
+
+  /// \brief The look speed scale for the current aim amount (the weapon's Aim Look Scale when fully aimed).
+  float GetAimLookScale() const; // [ scriptable ]
+
+  bool IsReloading() const { return m_State == plFpsWeaponState::Reloading; } // [ scriptable ]
+
+  plInt32 GetStateInt() const { return (plInt32)m_State; } // [ scriptable ]
 
   /// \brief The current cone half angle in degrees: movement, aiming and bloom included.
   float GetCurrentSpread() const { return m_fCurrentSpread; } // [ scriptable ]
 
   /// \brief 0 to 1 while reloading.
-  float GetReloadProgress() const;
+  float GetReloadProgress() const; // [ scriptable ]
 
   /// \brief Shots fired since the weapon was equipped. The viewmodel uses it to detect new shots.
   plUInt32 GetShotCounter() const { return m_uiShotCounter; }

@@ -11,7 +11,6 @@
 class plFpsCharacterComponent;
 class plFpsHealthComponent;
 class plFpsWeaponComponent;
-class plFpsAiShooterComponent;
 
 using plFpsCharacterAnimationComponentManager = plComponentManagerSimple<class plFpsCharacterAnimationComponent, plComponentUpdateType::WhenSimulating>;
 
@@ -112,6 +111,11 @@ public:
   /// A Locomotion Set asset. Set: its clips and speeds replace the ones below when the simulation starts.
   plString m_sLocomotionSet; // [ property ]
 
+  /// \brief The object the character aims at, or invalid: while set, it plays the aiming clips and pitches the upper
+  /// body towards it. The FPS AI sets its target here; a controller script can too.
+  void SetAimTarget(plGameObjectHandle hTarget) { m_hAimTarget = hTarget; }
+  plGameObjectHandle GetAimTarget() const { return m_hAimTarget; }
+
   // Legacy clips
   void SetIdleClip(const char* sz) { SetClipFile(plFpsCharacterAnim::Idle, sz); }
   const char* GetIdleClip() const { return GetClipFile(plFpsCharacterAnim::Idle); }
@@ -206,7 +210,7 @@ private:
   plComponentHandle m_hCharacter;
   plComponentHandle m_hHealth;
   plComponentHandle m_hWeapon;
-  plComponentHandle m_hAi;
+  plGameObjectHandle m_hAimTarget;
 
   Layer m_Current;
   Layer m_Previous;

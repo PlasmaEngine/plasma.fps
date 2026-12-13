@@ -7,11 +7,11 @@
 #include <EditorUi/Widgets.h>
 #include <EditorPluginFps/GameModes/FpsGameModeEditor.h>
 #include <EditorUi/MenuBuilder.h>
-#include <FpsPlugin/GameMode/FpsGameModeComponent.h>
-#include <FpsPlugin/GameMode/FpsLevelComponent.h>
-#include <FpsPlugin/GameMode/FpsAiShooterComponent.h>
-#include <FpsPlugin/Hud/FpsHudComponent.h>
-#include <FpsPlugin/Player/FpsPlayerComponent.h>
+#include <FpsGameFramework/GameMode/FpsGameModeComponent.h>
+#include <FpsGameFramework/GameMode/FpsLevelComponent.h>
+#include <FpsGameFramework/GameMode/FpsAiShooterComponent.h>
+#include <FpsGameFramework/Hud/FpsHudComponent.h>
+#include <FpsPlugin/Core/FpsActorComponent.h>
 #include <GameEngine/Gameplay/BlackboardComponent.h>
 #include <ToolsFoundation/Object/ObjectAccessorBase.h>
 

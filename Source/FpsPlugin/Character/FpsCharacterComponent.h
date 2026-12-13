@@ -15,11 +15,12 @@ using plFpsCharacterComponentManager = plComponentManager<class plFpsCharacterCo
 /// \brief The FPS character: the Jolt default character plus sprint, slide, coyote time, jump buffering, ladders and
 /// mantling, with a movement state the rest of the framework reads.
 ///
-/// Steer it with SetMoveInput, SetSprint, SetCrouch and Jump every frame (plFpsPlayerComponent does that from input,
-/// AI from its behaviour). Speeds come from the Movement Profile asset when one is set, otherwise from the
-/// inherited properties.
+/// Steer it with SetMoveInput, SetSprint, SetCrouch and RequestJump every frame: a player controller does that from
+/// input, AI from its behaviour. Speeds come from the Movement Profile asset when one is set, otherwise from the
+/// inherited properties. Slide, mantle, ladders, swimming, lean and stamina only work with their ability components
+/// (plFpsSlideAbilityComponent and the others) on the same object.
 ///
-/// Raises plMsgFpsMovementStateChanged on its object whenever the state changes.
+/// Raises plMsgFpsMovementStateChanged, plMsgFpsJumped and plMsgFpsLanded on its object.
 class PL_FPS_DLL plFpsCharacterComponent : public plJoltDefaultCharacterComponent
 {
   PL_DECLARE_COMPONENT_TYPE(plFpsCharacterComponent, plJoltDefaultCharacterComponent, plFpsCharacterComponentManager);
@@ -67,6 +68,15 @@ public:
   /// \brief Turns the character around Z. Positive turns left.
   void AddYaw(plAngle yaw);
 
+  /// \brief Turns the character around Z by \a fDegrees. Positive turns left.
+  void AddYawDegrees(float fDegrees) { AddYaw(plAngle::MakeFromDegree(fDegrees)); } // [ scriptable ]
+
+  /// \brief Sets the character's velocity now, for jump pads, double jumps and knock-backs. It leaves the ground.
+  void Launch(const plVec3& vVelocity); // [ scriptable ]
+
+  /// \brief Whether the character stands on the ground.
+  bool IsGrounded() const { return IsStandingOnGround(); } // [ scriptable ]
+
   /// \brief Swimming input: where the character looks (forward swims that way, so looking down dives), and whether it
   /// rises (Jump held) or sinks (Crouch held). Hold it every frame. Without a look direction swimming stays level.
   void SetSwimInput(const plVec3& vGlobalLookDir, bool bRise, bool bSink);
@@ -83,6 +93,9 @@ public:
   /// \brief Horizontal speed in metres per second, measured from the last update.
   float GetHorizontalSpeed() const { return m_vMeasuredVelocity.GetAsVec2().GetLength(); } // [ scriptable ]
   const plVec3& GetMeasuredVelocity() const { return m_vMeasuredVelocity; }
+
+  /// \brief The velocity in metres per second, measured from the last update.
+  plVec3 GetVelocity() const { return m_vMeasuredVelocity; } // [ scriptable ]
 
   /// \brief How fast the character fell in the frame it landed (positive), or zero.
   float GetLandingSpeed() const { return m_fLandingSpeed; }
@@ -111,19 +124,42 @@ public:
   void SetLandPrefabFile(plStringView sFile) { m_hLandPrefab = plFpsUtils::LoadEffectPrefab(sFile); }         // [ property ]
   plStringView GetLandPrefabFile() const { return plFpsUtils::GetResourceId(m_hLandPrefab); }                   // [ property ]
 
-  /// rief Optional stamina accessors (returns 1.0 when MaxStamina == 0).
+  /// \brief Stamina accessors (the fraction is 1 when MaxStamina == 0). Stamina only counts with a
+  /// plFpsStaminaAbilityComponent.
   float GetStamina() const { return m_fStamina; }
+  void AddStamina(float fAmount) { m_fStamina = plMath::Clamp(m_fStamina + fAmount, 0.0f, plMath::Max(0.0f, m_Profile.m_fMaxStamina)); }
   float GetMaxStamina() const { return m_Profile.m_fMaxStamina; }
   float GetStaminaFraction() const { return m_Profile.m_fMaxStamina > 0.0f ? plMath::Saturate(m_fStamina / m_Profile.m_fMaxStamina) : 1.0f; }
 
-  /// rief Tactical lean input (-1 left, 0 upright, +1 right) and current smoothed wall-cleared lean amount.
+  /// \brief Tactical lean input (-1 left, 0 upright, +1 right) and current smoothed wall-cleared lean amount.
   void SetLeanInput(float fLean) { m_fLeanInput = plMath::Clamp(fLean, -1.0f, 1.0f); }
   float GetLeanAmount() const { return m_fLeanAmount; }
 
-  /// rief Remaining slide cooldown in seconds.
+  /// \brief Remaining slide cooldown in seconds.
   float GetSlideCooldownRemaining() const { return m_fSlideCooldownRemaining; }
 
 private:
+  struct Ability
+  {
+    enum Enum : plUInt8
+    {
+      Slide = PL_BIT(0),
+      Mantle = PL_BIT(1),
+      Ladder = PL_BIT(2),
+      Swim = PL_BIT(3),
+      Lean = PL_BIT(4),
+      Stamina = PL_BIT(5),
+    };
+  };
+
+  /// Reads which ability components are on the object (once per update).
+  void GatherAbilities();
+  bool HasAbility(Ability::Enum ability) const { return (m_uiAbilities & ability) != 0; }
+  bool UsesStamina() const { return HasAbility(Ability::Stamina) && m_Profile.m_fMaxStamina > 0.0f; }
+
+  plUInt8 m_uiAbilities = 0;
+  float m_fLeanSent = 0.0f;
+
   void ApplyProfile();
   void SetState(plFpsMovementState::Enum state);
   void ResolveState(bool bWasGrounded);

@@ -6,7 +6,6 @@
 #include <FpsPlugin/Character/FpsCharacterComponent.h>
 #include <FpsPlugin/Core/FpsProfiles.h>
 #include <FpsPlugin/Damage/FpsHealthComponent.h>
-#include <FpsPlugin/GameMode/FpsAiShooterComponent.h>
 #include <FpsPlugin/Weapons/FpsWeaponComponent.h>
 #include <RendererCore/AnimationSystem/Declarations.h>
 #include <RendererCore/AnimationSystem/Skeleton.h>
@@ -243,9 +242,6 @@ void plFpsCharacterAnimationComponent::FindSources()
     m_hHealth = pHealth->GetHandle();
     m_uiSeenHits = pHealth->GetHitCounter();
   }
-
-  if (plFpsAiShooterComponent* pAi = plFpsUtils::FindComponentInParents<plFpsAiShooterComponent>(pOwner))
-    m_hAi = pAi->GetHandle();
 }
 
 void plFpsCharacterAnimationComponent::RebuildBoneMasks(const plSkeleton& skeleton)
@@ -431,12 +427,11 @@ void plFpsCharacterAnimationComponent::Update()
 
     in.m_fTimeSinceHit = m_fTimeSinceHit;
 
-    const plFpsAiShooterComponent* pAi = nullptr;
-    if (GetWorld()->TryGetComponent(m_hAi, pAi) && !pAi->GetTarget().IsInvalidated())
+    if (!m_hAimTarget.IsInvalidated())
     {
       in.m_bAiming = true;
       const plGameObject* pTarget = nullptr;
-      if (GetWorld()->TryGetObject(pAi->GetTarget(), pTarget))
+      if (GetWorld()->TryGetObject(m_hAimTarget, pTarget))
       {
         const plVec3 vTo = (pTarget->GetGlobalPosition() - GetOwner()->GetGlobalPosition()).GetNormalized();
         in.m_fAimPitchDegrees = plMath::ASin(plMath::Clamp(vTo.z, -1.0f, 1.0f)).GetDegree();

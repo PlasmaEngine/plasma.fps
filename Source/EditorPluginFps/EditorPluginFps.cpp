@@ -5,19 +5,19 @@
 #include <EditorPluginFps/DamageTrace/FpsDamageTracePanel.h>
 #include <EditorPluginFps/FpsToolEntries.h>
 #include <EditorPluginFps/GameModes/FpsGameModeEditor.h>
+#include <EditorPluginFps/Starter/FpsCreatePlayer.h>
 #include <EditorPluginFps/WavesEditor/FpsWavesPanel.h>
 #include <EditorUi/Widgets.h>
 #include <Foundation/Configuration/Plugin.h>
 #include <FpsPlugin/Character/FpsCharacterAnimationComponent.h>
 #include <FpsPlugin/Character/FpsMovementProfile.h>
 #include <FpsPlugin/Core/FpsProfiles.h>
-#include <FpsPlugin/GameMode/FpsAiShooterComponent.h>
-#include <FpsPlugin/Player/FpsPlayerComponent.h>
+#include <FpsGameFramework/GameMode/FpsAiShooterComponent.h>
 #include <FpsPlugin/Damage/FpsHealthComponent.h>
-#include <FpsPlugin/GameMode/FpsGameModeComponent.h>
+#include <FpsGameFramework/GameMode/FpsGameModeComponent.h>
 #include <FpsPlugin/Items/FpsInteractableComponent.h>
 #include <FpsPlugin/Items/FpsPickupComponent.h>
-#include <FpsPlugin/Menu/FpsMenuComponent.h>
+#include <FpsGameFramework/Menu/FpsMenuComponent.h>
 #include <FpsPlugin/Weapons/FpsWeaponData.h>
 
 // The editor side of the FPS framework: the package's icons, hiding properties that do nothing in the current setup,
@@ -29,6 +29,9 @@ namespace
   /// The package's icon folder (":/TypeIcons/plFpsHealthComponent.svg" is "EditorIcons/TypeIcons/...").
   /// The plugin binary lives in <package>/Bin/<configuration>.
   plString s_sIconFolder;
+
+  /// The scene windows' menu bars (EditorPluginScene).
+  constexpr const char* s_SceneMenuBars[] = {"EditorPluginScene_DocumentMenuBar", "EditorPluginScene_Scene2MenuBar"};
 
   void AddPackageIconFolder()
   {
@@ -87,7 +90,7 @@ namespace
     const auto properties = pProfileType->GetAllProperties();
     for (const plAbstractProperty* pProp : properties)
     {
-      if (pProfileType == plGetStaticRTTI<plFpsControls>() || pProp->GetCategory() == plPropertyCategory::Member || pProp->GetCategory() == plPropertyCategory::Array)
+      if (pProp->GetCategory() == plPropertyCategory::Member || pProp->GetCategory() == plPropertyCategory::Array)
         Show(e, pProp->GetPropertyName(), false);
     }
 
@@ -115,10 +118,6 @@ namespace
     else if (pType == plGetStaticRTTI<plFpsCharacterAnimationComponent>())
     {
       HideProfileProperties(e, "LocomotionSet", plGetStaticRTTI<plFpsLocomotionSet>());
-    }
-    else if (pType == plGetStaticRTTI<plFpsPlayerComponent>())
-    {
-      HideProfileProperties(e, "Controls", plGetStaticRTTI<plFpsControls>());
     }
     else if (pType == plGetStaticRTTI<plFpsMovementProfile>())
     {
@@ -197,10 +196,19 @@ namespace
     plFpsDamageTracePanel::Register();
     plFpsToolEntries::Register();
     plFpsGameModeEditor::Register();
+
+    // Tools > Create FPS Player in the scene windows
+    plFpsCreatePlayer::RegisterActions();
+    for (const char* szMenuBar : s_SceneMenuBars)
+      plFpsCreatePlayer::MapActions(szMenuBar);
   }
 
   void OnUnloadPlugin()
   {
+    for (const char* szMenuBar : s_SceneMenuBars)
+      plFpsCreatePlayer::UnmapActions(szMenuBar);
+    plFpsCreatePlayer::UnregisterActions();
+
     plFpsGameModeEditor::Unregister();
     plFpsToolEntries::Unregister();
     plFpsDamageTracePanel::Unregister();

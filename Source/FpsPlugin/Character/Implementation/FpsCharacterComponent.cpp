@@ -1,9 +1,5 @@
 #include <FpsPlugin/FpsPCH.h>
 
-#include <CamerasPlugin/Core/CameraDirectorComponent.h>
-#include <CamerasPlugin/Core/CameraMessages.h>
-#include <CamerasPlugin/Core/CameraWorldModule.h>
-#include <FpsPlugin/Player/FpsPlayerComponent.h>
 
 #include <Core/Interfaces/PhysicsWorldModule.h>
 #include <Core/Physics/SurfaceResource.h>
@@ -12,6 +8,8 @@
 #include <Foundation/Configuration/CVar.h>
 #include <FpsPlugin/Character/FpsCharacterComponent.h>
 #include <FpsPlugin/Character/FpsLadderComponent.h>
+#include <FpsPlugin/Character/FpsMovementAbilities.h>
+#include <FpsPlugin/Core/FpsActorComponent.h>
 #include <FpsPlugin/Core/FpsMessages.h>
 #include <FpsPlugin/Core/FpsWorldModule.h>
 #include <FpsPlugin/Tools/FpsMovementMath.h>
@@ -47,8 +45,13 @@ PL_BEGIN_COMPONENT_TYPE(plFpsCharacterComponent, 2, plComponentMode::Dynamic)
     PL_SCRIPT_FUNCTION_PROPERTY(RequestJump),
     PL_SCRIPT_FUNCTION_PROPERTY(GetMovementStateInt),
     PL_SCRIPT_FUNCTION_PROPERTY(GetHorizontalSpeed),
+    PL_SCRIPT_FUNCTION_PROPERTY(GetVelocity),
     PL_SCRIPT_FUNCTION_PROPERTY(IsSwimming),
     PL_SCRIPT_FUNCTION_PROPERTY(GetBreath),
+    PL_SCRIPT_FUNCTION_PROPERTY(AddYawDegrees, In, "Degrees"),
+    PL_SCRIPT_FUNCTION_PROPERTY(SetSwimInput, In, "LookDirection", In, "Rise", In, "Sink"),
+    PL_SCRIPT_FUNCTION_PROPERTY(Launch, In, "Velocity"),
+    PL_SCRIPT_FUNCTION_PROPERTY(IsGrounded),
   }
   PL_END_FUNCTIONS;
 }
@@ -121,6 +124,35 @@ void plFpsCharacterComponent::RequestJump()
 void plFpsCharacterComponent::AddYaw(plAngle yaw)
 {
   m_InputRotateZ += yaw;
+}
+
+void plFpsCharacterComponent::Launch(const plVec3& vVelocity)
+{
+  m_vVelocityLateral.Set(vVelocity.x, vVelocity.y);
+  m_fVelocityUp = vVelocity.z;
+  m_fTimeSinceGrounded = 1000.0f;
+
+  if (m_State == plFpsMovementState::Slide || m_State == plFpsMovementState::Ladder || m_State == plFpsMovementState::Mantle)
+    SetState(plFpsMovementState::Jump);
+}
+
+void plFpsCharacterComponent::GatherAbilities()
+{
+  // presence of the ability components, read once per update; a component switched off counts as absent
+  auto Has = [&](const plRTTI* pType) -> bool
+  {
+    plComponent* pComp = nullptr;
+    return GetOwner()->TryGetComponentOfBaseType(pType, pComp) && pComp->IsActive();
+  };
+
+  plUInt8 uiAbilities = 0;
+  uiAbilities |= Has(plGetStaticRTTI<plFpsSlideAbilityComponent>()) ? Ability::Slide : 0;
+  uiAbilities |= Has(plGetStaticRTTI<plFpsMantleAbilityComponent>()) ? Ability::Mantle : 0;
+  uiAbilities |= Has(plGetStaticRTTI<plFpsLadderAbilityComponent>()) ? Ability::Ladder : 0;
+  uiAbilities |= Has(plGetStaticRTTI<plFpsSwimAbilityComponent>()) ? Ability::Swim : 0;
+  uiAbilities |= Has(plGetStaticRTTI<plFpsLeanAbilityComponent>()) ? Ability::Lean : 0;
+  uiAbilities |= Has(plGetStaticRTTI<plFpsStaminaAbilityComponent>()) ? Ability::Stamina : 0;
+  m_uiAbilities = uiAbilities;
 }
 
 void plFpsCharacterComponent::ApplyRotationZ()
@@ -255,17 +287,17 @@ void plFpsCharacterComponent::DetermineConfig(Config& out_inputs)
 
 bool plFpsCharacterComponent::TryStartSlide()
 {
-  if (!m_Profile.m_bSlideEnabled || m_State != plFpsMovementState::Sprint || !IsStandingOnGround() || m_fSlideCooldownRemaining > 0.0f)
+  if (!HasAbility(Ability::Slide) || !m_Profile.m_bSlideEnabled || m_State != plFpsMovementState::Sprint || !IsStandingOnGround() || m_fSlideCooldownRemaining > 0.0f)
     return false;
 
-  if (m_Profile.m_fMaxStamina > 0.0f && m_fStamina < m_Profile.m_fStaminaSlideCost)
+  if (UsesStamina() && m_fStamina < m_Profile.m_fStaminaSlideCost)
     return false;
 
   const float fSpeed = GetHorizontalSpeed();
   if (fSpeed < m_Profile.m_fSlideMinSpeed)
     return false;
 
-  if (m_Profile.m_fMaxStamina > 0.0f && m_Profile.m_fStaminaSlideCost > 0.0f)
+  if (UsesStamina() && m_Profile.m_fStaminaSlideCost > 0.0f)
   {
     m_fStamina = plMath::Max(0.0f, m_fStamina - m_Profile.m_fStaminaSlideCost);
     m_fStaminaRegenTimer = m_Profile.m_fStaminaRegenDelay;
@@ -308,7 +340,7 @@ void plFpsCharacterComponent::SpawnMovementEffect(plStringView sSurfaceInteracti
 void plFpsCharacterComponent::UpdateLean(float fDelta)
 {
   float fTarget = 0.0f;
-  if (m_Profile.m_fLeanMaxAngle > 0.0f && plMath::Abs(m_fLeanInput) > 0.01f && m_State != plFpsMovementState::Sprint && m_State != plFpsMovementState::Slide && m_State != plFpsMovementState::Ladder && m_State != plFpsMovementState::Mantle)
+  if (HasAbility(Ability::Lean) && m_Profile.m_fLeanMaxAngle > 0.0f && plMath::Abs(m_fLeanInput) > 0.01f && m_State != plFpsMovementState::Sprint && m_State != plFpsMovementState::Slide && m_State != plFpsMovementState::Ladder && m_State != plFpsMovementState::Mantle)
   {
     fTarget = m_fLeanInput;
 
@@ -336,23 +368,20 @@ void plFpsCharacterComponent::UpdateLean(float fDelta)
   if (plMath::Abs(m_fLeanAmount) < 0.001f && fTarget == 0.0f)
     m_fLeanAmount = 0.0f;
 
-  const plFpsPlayerComponent* pPlayer = nullptr;
-  if (GetOwner()->TryGetComponentOfBaseType(pPlayer))
+  if (m_fLeanAmount != m_fLeanSent)
   {
-    if (plCameraWorldModule* pCamMod = GetWorld()->GetModule<plCameraWorldModule>())
-    {
-      if (plCameraDirectorComponent* pDirector = pCamMod->FindDirector(pPlayer->m_uiPlayerIndex))
-      {
-        const float fScale = plFpsWorldModule::IsReducedMotionEnabled() ? 0.25f : 1.0f;
-        pDirector->SetLean(m_fLeanAmount * fScale);
-      }
-    }
+    m_fLeanSent = m_fLeanAmount;
+
+    plMsgFpsViewFeedback msg;
+    msg.m_Type = plFpsViewFeedbackType::Lean;
+    msg.m_fValue = m_fLeanAmount;
+    plFpsActorComponent::SendViewFeedback(GetOwner(), msg);
   }
 }
 
 bool plFpsCharacterComponent::TryStartLadder()
 {
-  if (m_fLadderCooldown > 0.0f || m_vMoveInput.x < 0.1f)
+  if (!HasAbility(Ability::Ladder) || m_fLadderCooldown > 0.0f || m_vMoveInput.x < 0.1f)
     return false;
 
   const plFpsWorldModule* pModule = GetWorld()->GetModule<plFpsWorldModule>();
@@ -431,7 +460,7 @@ void plFpsCharacterComponent::UpdateLadder()
 
 bool plFpsCharacterComponent::TryStartMantle(float fMinHeight, float fMaxHeight)
 {
-  if (!m_Profile.m_bMantleEnabled || m_vMoveInput.x < 0.3f)
+  if (!HasAbility(Ability::Mantle) || !m_Profile.m_bMantleEnabled || m_vMoveInput.x < 0.3f)
     return false;
 
   const plPhysicsWorldModuleInterface* pPhysics = GetWorld()->GetModule<plPhysicsWorldModuleInterface>();
@@ -640,13 +669,15 @@ void plFpsCharacterComponent::UpdateCharacter()
   const plVec3 vStart = GetOwner()->GetGlobalPosition();
   const bool bWasGrounded = IsStandingOnGround();
 
+  GatherAbilities();
+
   m_fLadderCooldown = plMath::Max(0.0f, m_fLadderCooldown - fDelta);
   m_fSlideCooldownRemaining = plMath::Max(0.0f, m_fSlideCooldownRemaining - fDelta);
   m_fLandingSpeed = 0.0f;
 
   float fFootDepth = 0.0f;
   plVec3 vFlow = plVec3::MakeZero();
-  const bool bWater = m_Profile.m_bSwimEnabled && m_State != plFpsMovementState::Ladder && m_State != plFpsMovementState::Mantle && SampleWater(fFootDepth, vFlow);
+  const bool bWater = HasAbility(Ability::Swim) && m_Profile.m_bSwimEnabled && m_State != plFpsMovementState::Ladder && m_State != plFpsMovementState::Mantle && SampleWater(fFootDepth, vFlow);
   m_bLastWaterValid = bWater;
   m_fLastFootDepth = fFootDepth;
 
@@ -666,7 +697,7 @@ void plFpsCharacterComponent::UpdateCharacter()
     const bool bJumpWanted = m_fJumpRequestAge <= m_Profile.m_fJumpBuffer;
 
     // in the air any ledge pushed into is grabbed, a bit after leaving the ground so stepping off a kerb does not
-    const bool bAirMantle = m_Profile.m_bMantleInAir && !IsStandingOnGround() && m_fTimeSinceGrounded > 0.1f;
+    const bool bAirMantle = HasAbility(Ability::Mantle) && m_Profile.m_bMantleInAir && !IsStandingOnGround() && m_fTimeSinceGrounded > 0.1f;
 
     if (TryStartLadder())
     {
@@ -683,11 +714,11 @@ void plFpsCharacterComponent::UpdateCharacter()
     else
     {
       const bool bForward = m_vMoveInput.x > 0.5f;
-      const bool bHasStamina = m_Profile.m_fMaxStamina <= 0.0f || m_fStamina > 0.0f;
+      const bool bHasStamina = !UsesStamina() || m_fStamina > 0.0f;
       const bool bSprint = m_bSprintInput && bForward && bHasStamina;
 
-      // Optional stamina drain / regen
-      if (m_Profile.m_fMaxStamina > 0.0f)
+      // stamina drain and regeneration
+      if (UsesStamina())
       {
         if (bSprint && !m_bCrouchInput && m_State != plFpsMovementState::Slide && IsStandingOnGround())
         {
@@ -740,7 +771,7 @@ void plFpsCharacterComponent::UpdateCharacter()
         TryStartSlide();
       }
 
-      const bool bCanJumpStamina = m_Profile.m_fMaxStamina <= 0.0f || m_fStamina >= m_Profile.m_fStaminaJumpCost * 0.25f;
+      const bool bCanJumpStamina = !UsesStamina() || m_fStamina >= m_Profile.m_fStaminaJumpCost * 0.25f;
       const bool bCanJump = (IsStandingOnGround() || m_fTimeSinceGrounded <= m_Profile.m_fCoyoteTime) && m_fVelocityUp <= 0.5f && bCanJumpStamina;
       const bool bJump = bJumpWanted && bCanJump;
 
@@ -751,7 +782,7 @@ void plFpsCharacterComponent::UpdateCharacter()
 
       if (bJump)
       {
-        if (m_Profile.m_fMaxStamina > 0.0f && m_Profile.m_fStaminaJumpCost > 0.0f)
+        if (UsesStamina() && m_Profile.m_fStaminaJumpCost > 0.0f)
         {
           m_fStamina = plMath::Max(0.0f, m_fStamina - m_Profile.m_fStaminaJumpCost);
           m_fStaminaRegenTimer = m_Profile.m_fStaminaRegenDelay;
@@ -760,6 +791,9 @@ void plFpsCharacterComponent::UpdateCharacter()
         m_fJumpRequestAge = 1000.0f;
         m_fTimeSinceGrounded = 1000.0f;
         SpawnMovementEffect("Jump", m_hJumpPrefab, vStart);
+
+        plMsgFpsJumped jumped;
+        GetOwner()->SendMessage(jumped);
 
         if (m_State == plFpsMovementState::Slide)
         {
@@ -808,20 +842,14 @@ void plFpsCharacterComponent::UpdateCharacter()
         GetOwner()->SendEventMessage(fallMsg, this);
       }
 
-      const plFpsPlayerComponent* pPlayer = nullptr;
-      if (GetOwner()->TryGetComponentOfBaseType(pPlayer))
-      {
-        if (plCameraWorldModule* pCamMod = GetWorld()->GetModule<plCameraWorldModule>())
-        {
-          if (plCameraDirectorComponent* pDirector = pCamMod->FindDirector(pPlayer->m_uiPlayerIndex))
-          {
-            plMsgCameraImpulse landing;
-            landing.m_Type = plCameraImpulseType::Landing;
-            landing.m_fStrength = m_fLandingSpeed * (plFpsWorldModule::IsReducedMotionEnabled() ? 0.25f : 1.0f);
-            pDirector->GetOwner()->SendMessage(landing);
-          }
-        }
-      }
+      plMsgFpsViewFeedback landing;
+      landing.m_Type = plFpsViewFeedbackType::Landing;
+      landing.m_fValue = m_fLandingSpeed;
+      plFpsActorComponent::SendViewFeedback(GetOwner(), landing);
+
+      plMsgFpsLanded landed;
+      landed.m_fSpeed = m_fLandingSpeed;
+      GetOwner()->SendMessage(landed);
     }
 
     m_fTimeSinceGrounded = 0.0f;

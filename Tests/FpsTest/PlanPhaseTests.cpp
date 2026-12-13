@@ -14,20 +14,24 @@
 #include <FpsPlugin/Core/FpsMessages.h>
 #include <FpsPlugin/Core/FpsWorldModule.h>
 #include <FpsPlugin/Damage/FpsHealthComponent.h>
-#include <FpsPlugin/GameMode/FpsAiShooterComponent.h>
-#include <FpsPlugin/GameMode/FpsGameMode.h>
-#include <FpsPlugin/GameMode/FpsGameModeData.h>
-#include <FpsPlugin/GameMode/FpsGameSession.h>
-#include <FpsPlugin/GameMode/FpsLevelComponent.h>
+#include <FpsGameFramework/GameMode/FpsAiShooterComponent.h>
+#include <FpsGameFramework/GameMode/FpsGameMode.h>
+#include <FpsGameFramework/GameMode/FpsGameModeData.h>
+#include <FpsGameFramework/GameMode/FpsGameSession.h>
+#include <FpsGameFramework/GameMode/FpsLevelComponent.h>
 #include <FpsPlugin/Items/FpsInventoryComponent.h>
-#include <FpsPlugin/Player/FpsPlayerComponent.h>
-#include <FpsPlugin/Menu/FpsSettingsController.h>
-#include <FpsPlugin/Menu/FpsRebindController.h>
-#include <FpsPlugin/Menu/FpsMenuNavigation.h>
-#include <FpsPlugin/Hud/FpsHudComponent.h>
+#include <FpsPlugin/Core/FpsActorComponent.h>
+#include <FpsPlugin/Items/FpsInteractorComponent.h>
+#include <FpsPlugin/Player/FpsAimAssistComponent.h>
+#include <FpsPlugin/Player/FpsViewFeedbackComponent.h>
+#include <FpsPlugin/Weapons/FpsEquipmentComponent.h>
+#include <FpsGameFramework/Menu/FpsSettingsController.h>
+#include <FpsGameFramework/Menu/FpsRebindController.h>
+#include <FpsGameFramework/Menu/FpsMenuNavigation.h>
+#include <FpsGameFramework/Hud/FpsHudComponent.h>
 #include <GameEngine/Gameplay/BlackboardComponent.h>
-#include <FpsPlugin/GameMode/FpsGameModeComponent.h>
-#include <FpsPlugin/Core/FpsSceneValidator.h>
+#include <FpsGameFramework/GameMode/FpsGameModeComponent.h>
+#include <FpsGameFramework/Validation/FpsSceneValidator.h>
 #include <FpsPlugin/Core/FpsNetworkingBridge.h>
 #include <Foundation/Utilities/GraphicsUtils.h>
 #include <Foundation/Math/Mat4.h>
@@ -40,7 +44,7 @@
 #include <FpsPlugin/Tools/FpsMovementMath.h>
 #include <FpsPlugin/Weapons/FpsWorldWeaponComponent.h>
 #include <FpsPlugin/Character/FpsCharacterAnimationComponent.h>
-#include <FpsPlugin/GameMode/FpsObjectiveComponents.h>
+#include <FpsGameFramework/GameMode/FpsObjectiveComponents.h>
 #include <FpsPlugin/Weapons/FpsWeaponData.h>
 
 namespace
@@ -310,9 +314,11 @@ namespace
       plGameObject* pPlayer = nullptr;
       world.CreateObject(playerDesc, pPlayer);
 
-      plFpsPlayerComponent* pPlayerComp = nullptr;
-      plFpsPlayerComponent::CreateComponent(pPlayer, pPlayerComp);
-      pPlayerComp->SetActiveFlag(false); // let test drive SetAiming directly without polling empty input
+      // the weapon zooms through the actor's view feedback, which drives the camera director's zoom modifier
+      plFpsActorComponent* pActor = nullptr;
+      plFpsActorComponent::CreateComponent(pPlayer, pActor);
+      plFpsViewFeedbackComponent* pFeedback = nullptr;
+      plFpsViewFeedbackComponent::CreateComponent(pPlayer, pFeedback);
 
       plCameraDirectorComponent* pDirector = nullptr;
       plCameraDirectorComponent::CreateComponent(pPlayer, pDirector);
@@ -420,9 +426,9 @@ namespace
     plFpsProjectileComponent::CreateComponent(pObj, pProj);
     check(pProj->m_uiCollisionLayer == 0, "P1 D-06: projectile collision layer defaults to 0", static_cast<double>(pProj->m_uiCollisionLayer));
 
-    plFpsPlayerComponent* pPlayer = nullptr;
-    plFpsPlayerComponent::CreateComponent(pObj, pPlayer);
-    check(pPlayer->m_uiInteractionLayer == 0, "P1 D-06: player interaction layer defaults to 0", static_cast<double>(pPlayer->m_uiInteractionLayer));
+    plFpsInteractorComponent* pInteractor = nullptr;
+    plFpsInteractorComponent::CreateComponent(pObj, pInteractor);
+    check(pInteractor->m_uiInteractionLayer == 0, "P1 D-06: interactor interaction layer defaults to 0", static_cast<double>(pInteractor->m_uiInteractionLayer));
 
     plFpsAiShooterComponent* pAi = nullptr;
     plFpsAiShooterComponent::CreateComponent(pObj, pAi);
@@ -622,20 +628,22 @@ namespace
     plFpsWorldWeaponComponent::CreateComponent(pWwObj, pWw);
     check(pWw != nullptr && pWw->m_vLocalOffset.IsZero(0.001f), "P2 D-02: plFpsWorldWeaponComponent created with valid defaults", 1.0);
 
-    // 4. Player quick-melee cooldown & ThrowEquipment spawning bouncing grenade
-    plFpsPlayerComponent* pPlayer = nullptr;
-    plFpsPlayerComponent::CreateComponent(pPlayerObj, pPlayer);
-    pPlayer->m_fQuickMeleeCooldown = 0.5f;
-    pPlayer->m_fThrowCooldown = 0.5f;
-    pPlayer->m_sThrowAmmoItem = "Frag";
+    // 4. Quick-melee cooldown & a throw spawning a bouncing grenade
+    plFpsActorComponent* pActor = nullptr;
+    plFpsActorComponent::CreateComponent(pPlayerObj, pActor);
+    plFpsEquipmentComponent* pEquipment = nullptr;
+    plFpsEquipmentComponent::CreateComponent(pPlayerObj, pEquipment);
+    pEquipment->m_fMeleeCooldown = 0.5f;
+    pEquipment->m_fThrowCooldown = 0.5f;
+    pEquipment->m_sThrowAmmoItem = "Frag";
     pInv->GiveItem("Frag", 1);
 
-    check(pPlayer->TriggerQuickMelee(), "P2: TriggerQuickMelee succeeds when off cooldown", 1.0);
-    check(!pPlayer->TriggerQuickMelee(), "P2: TriggerQuickMelee rejects while on cooldown", 0.0);
+    check(pEquipment->QuickMelee(), "P2: QuickMelee succeeds when off cooldown", 1.0);
+    check(!pEquipment->QuickMelee(), "P2: QuickMelee rejects while on cooldown", 0.0);
 
-    check(pPlayer->ThrowEquipment(0.5f), "P2: ThrowEquipment consumes throw item and launches grenade", 1.0);
-    check(pInv->GetItemCount("Frag") == 0, "P2: ThrowEquipment deducted item from inventory", pInv->GetItemCount("Frag"));
-    check(!pPlayer->ThrowEquipment(0.0f), "P2: ThrowEquipment rejects while on cooldown / out of grenades", 0.0);
+    check(pEquipment->ThrowNow(0.5f), "P2: ThrowNow consumes the throw item and launches a grenade", 1.0);
+    check(pInv->GetItemCount("Frag") == 0, "P2: ThrowNow deducted the item from the inventory", pInv->GetItemCount("Frag"));
+    check(!pEquipment->ThrowNow(0.0f), "P2: ThrowNow rejects while on cooldown / out of grenades", 0.0);
   }
 
   void TestPhase3AiNavigationSlotsAndFactionTargeting(void (*check)(bool, const char*, double))
@@ -1035,8 +1043,8 @@ namespace
       gd.m_sName.Assign("PlayerLow");
       plGameObject* pObjA = nullptr;
       world.CreateObject(gd, pObjA);
-      plFpsPlayerComponent* pPlayerA = nullptr;
-      plFpsPlayerComponent::CreateComponent(pObjA, pPlayerA);
+      plFpsActorComponent* pPlayerA = nullptr;
+      plFpsActorComponent::CreateComponent(pObjA, pPlayerA);
       pPlayerA->m_iScore = 150;
       pPlayerA->m_iKills = 2;
       pPlayerA->m_iAssists = 1;
@@ -1045,8 +1053,8 @@ namespace
       gd.m_sName.Assign("PlayerTop");
       plGameObject* pObjB = nullptr;
       world.CreateObject(gd, pObjB);
-      plFpsPlayerComponent* pPlayerB = nullptr;
-      plFpsPlayerComponent::CreateComponent(pObjB, pPlayerB);
+      plFpsActorComponent* pPlayerB = nullptr;
+      plFpsActorComponent::CreateComponent(pObjB, pPlayerB);
       pPlayerB->m_iScore = 400;
       pPlayerB->m_iKills = 4;
       pPlayerB->m_iAssists = 2;
@@ -1065,19 +1073,19 @@ namespace
     }
 
     // 4A.6: Gamepad aim assist slowdown & magnetism
-    const auto aaHit = plFpsPlayerComponent::ComputeAimAssist(
+    const auto aaHit = plFpsAimAssistComponent::ComputeForTarget(
       plVec3(0.0f, 0.0f, 0.0f), plVec3(1.0f, 0.0f, 0.0f), plVec3(10.0f, 0.5f, 0.0f),
       35.0f, 8.0f, 0.55f, 35.0f, 0.6f, 0.016f);
     check(aaHit.m_bTargetInCone && aaHit.m_fSlowdownScale < 1.0f && plMath::Abs(aaHit.m_fYawPullRadians) > 0.0f,
       "P4A: aim assist slows sensitivity and applies yaw magnetism inside cone with stick input", aaHit.m_fSlowdownScale);
 
-    const auto aaNoStick = plFpsPlayerComponent::ComputeAimAssist(
+    const auto aaNoStick = plFpsAimAssistComponent::ComputeForTarget(
       plVec3(0.0f, 0.0f, 0.0f), plVec3(1.0f, 0.0f, 0.0f), plVec3(10.0f, 0.5f, 0.0f),
       35.0f, 8.0f, 0.55f, 35.0f, 0.0f, 0.016f);
     check(aaNoStick.m_fYawPullRadians == 0.0f && aaNoStick.m_fSlowdownScale == 1.0f,
       "P4A: aim assist applies zero magnetism when right stick is idle", aaNoStick.m_fYawPullRadians);
 
-    const auto aaOut = plFpsPlayerComponent::ComputeAimAssist(
+    const auto aaOut = plFpsAimAssistComponent::ComputeForTarget(
       plVec3(0.0f, 0.0f, 0.0f), plVec3(1.0f, 0.0f, 0.0f), plVec3(10.0f, 8.0f, 0.0f),
       35.0f, 8.0f, 0.55f, 35.0f, 0.8f, 0.016f);
     check(!aaOut.m_bTargetInCone && aaOut.m_fSlowdownScale == 1.0f && aaOut.m_fYawPullRadians == 0.0f,
@@ -1208,9 +1216,9 @@ namespace
         plFpsHudComponent* pHud = nullptr;
         plFpsHudComponent::CreateComponent(pObj, pHud);
 
-        plFpsPlayerComponent* pPlayer = nullptr;
-        plFpsPlayerComponent::CreateComponent(pObj, pPlayer);
-        pPlayer->m_uiInteractionLayer = 99;
+        plFpsInteractorComponent* pInteractor = nullptr;
+        plFpsInteractorComponent::CreateComponent(pObj, pInteractor);
+        pInteractor->m_uiInteractionLayer = 99;
 
         plFpsCaptureZoneComponent* pZone = nullptr;
         plFpsCaptureZoneComponent::CreateComponent(pObj, pZone);

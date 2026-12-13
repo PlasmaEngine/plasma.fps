@@ -31,9 +31,6 @@ PL_END_DYNAMIC_REFLECTED_TYPE;
 
 PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsLocomotionSetAssetDocument, 1, plRTTINoAllocator)
 PL_END_DYNAMIC_REFLECTED_TYPE;
-
-PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsControlsAssetDocument, 1, plRTTINoAllocator)
-PL_END_DYNAMIC_REFLECTED_TYPE;
 // clang-format on
 
 #define PL_FPS_DEFINE_PROFILE_DOCUMENT(NAME, DATA)                                                                                             \
@@ -45,7 +42,6 @@ PL_END_DYNAMIC_REFLECTED_TYPE;
 PL_FPS_DEFINE_PROFILE_DOCUMENT(plFpsAiProfileAssetDocument, plFpsAiProfile)
 PL_FPS_DEFINE_PROFILE_DOCUMENT(plFpsHealthProfileAssetDocument, plFpsHealthProfile)
 PL_FPS_DEFINE_PROFILE_DOCUMENT(plFpsLocomotionSetAssetDocument, plFpsLocomotionSet)
-PL_FPS_DEFINE_PROFILE_DOCUMENT(plFpsControlsAssetDocument, plFpsControls)
 
 //////////////////////////////////////////////////////////////////////////
 // documents
@@ -162,9 +158,7 @@ plFpsAssetDocumentManager::plFpsAssetDocumentManager()
 
   InitType(m_AiProfileType, "FpsAiProfile", plGetStaticRTTI<plFpsAiProfileAssetDocument>());
   InitType(m_HealthProfileType, "FpsHealthProfile", plGetStaticRTTI<plFpsHealthProfileAssetDocument>());
-  InitType(m_LocomotionSetType, "FpsLocomotionSet", plGetStaticRTTI<plFpsLocomotionSetAssetDocument>());
-  InitType(m_ControlsType, "FpsControls", plGetStaticRTTI<plFpsControlsAssetDocument>());
-}
+  InitType(m_LocomotionSetType, "FpsLocomotionSet", plGetStaticRTTI<plFpsLocomotionSetAssetDocument>());}
 
 void plFpsAssetDocumentManager::InitType(plAssetDocumentTypeDescriptor& ref_type, const char* szName, const plRTTI* pDocumentType)
 {
@@ -223,12 +217,7 @@ void plFpsAssetDocumentManager::OnDocumentManagerEvent(const plDocumentManager::
   else if (e.m_pDocument->GetDynamicRTTI() == plGetStaticRTTI<plFpsLocomotionSetAssetDocument>())
   {
     new plFpsPlaylistAssetDocumentWindow(e.m_pDocument, "Locomotion Set"); // NOLINT
-  }
-  else if (e.m_pDocument->GetDynamicRTTI() == plGetStaticRTTI<plFpsControlsAssetDocument>())
-  {
-    new plFpsPlaylistAssetDocumentWindow(e.m_pDocument, "Controls"); // NOLINT
-  }
-}
+  }}
 
 void plFpsAssetDocumentManager::InternalCreateDocument(plStringView sDocumentTypeName, plStringView sPath, bool bCreateNewDocument, plDocument*& out_pDocument, const plDocumentObject* pOpenContext)
 {
@@ -243,10 +232,7 @@ void plFpsAssetDocumentManager::InternalCreateDocument(plStringView sDocumentTyp
   else if (sDocumentTypeName == "FpsHealthProfile")
     out_pDocument = new plFpsHealthProfileAssetDocument(sPath);
   else if (sDocumentTypeName == "FpsLocomotionSet")
-    out_pDocument = new plFpsLocomotionSetAssetDocument(sPath);
-  else if (sDocumentTypeName == "FpsControls")
-    out_pDocument = new plFpsControlsAssetDocument(sPath);
-  else
+    out_pDocument = new plFpsLocomotionSetAssetDocument(sPath);  else
     out_pDocument = new plFpsWeaponAssetDocument(sPath);
 }
 
@@ -258,6 +244,4 @@ void plFpsAssetDocumentManager::InternalGetSupportedDocumentTypes(plDynamicArray
   inout_DocumentTypes.PushBack(&m_PlaylistType);
   inout_DocumentTypes.PushBack(&m_AiProfileType);
   inout_DocumentTypes.PushBack(&m_HealthProfileType);
-  inout_DocumentTypes.PushBack(&m_LocomotionSetType);
-  inout_DocumentTypes.PushBack(&m_ControlsType);
-}
+  inout_DocumentTypes.PushBack(&m_LocomotionSetType);}

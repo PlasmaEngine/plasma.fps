@@ -8,7 +8,7 @@
 #include <FpsPlugin/Items/FpsInventoryComponent.h>
 #include <FpsPlugin/Weapons/FpsWeaponData.h>
 #include <FpsPlugin/Items/FpsPickupComponent.h>
-#include <FpsPlugin/Player/FpsPlayerComponent.h>
+#include <FpsPlugin/Core/FpsActorComponent.h>
 #include <Foundation/Serialization/ReflectionSerializer.h>
 
 // clang-format off
@@ -424,7 +424,7 @@ void plFpsPickupComponent::Update()
 
   for (const plComponentHandle& h : pModule->GetPlayers())
   {
-    plFpsPlayerComponent* pPlayer = nullptr;
+    plFpsActorComponent* pPlayer = nullptr;
     if (!pWorld->TryGetComponent(h, pPlayer) || !pPlayer->IsActiveAndSimulating())
       continue;
 

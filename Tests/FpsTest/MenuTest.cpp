@@ -1,8 +1,8 @@
 #include <FpsTest/FpsTestPCH.h>
 
-#include <FpsPlugin/Menu/FpsMenuComponent.h>
-#include <FpsPlugin/Menu/FpsMenuFlow.h>
-#include <FpsPlugin/Menu/FpsSettingsModel.h>
+#include <FpsGameFramework/Menu/FpsMenuComponent.h>
+#include <FpsGameFramework/Menu/FpsMenuFlow.h>
+#include <FpsGameFramework/Menu/FpsSettingsModel.h>
 
 // The menus: which screen is up, and what a step, a drag or a toggle does to a row of the settings screen. All of it
 // runs on plain state and dictionaries, without a UI or the engine's settings.

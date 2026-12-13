@@ -12,11 +12,7 @@ public class FpsPluginModule : ModuleRules
         PlasmaPackageSdk.ConfigureJoltSibling(this, context);
         PlasmaPackageSdk.ConfigureCamerasSibling(this, context);
 
-        // the AI walks plasma.ai navmesh paths, avoids other agents through its crowd and fights from its cover points
+        // doors carve the plasma.ai navmesh while they are shut
         PlasmaPackageSdk.ConfigureAiSibling(this, context);
-
-        // the HUD draws through GameUi's draw lists; the GameUi runtime ships with the engine
-        PlasmaPackageSdk.AddImportLibrary(this, context, "plGameUiPlugin");
-        PlasmaPackageSdk.AddImportLibrary(this, context, "plUiCore");
     }
 }

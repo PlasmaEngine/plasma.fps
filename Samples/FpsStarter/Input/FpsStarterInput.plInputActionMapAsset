@@ -1,0 +1,2774 @@
+HeaderV2
+{
+o
+{
+	Uuid %id{u4{9183465020117742361,7720419958313904417}}
+	s %t{"plAssetDocumentInfo"}
+	u3 %v{2}
+	s %n{"Header"}
+	p
+	{
+		s %AssetType{"InputActionMap"}
+		VarArray %Dependencies{}
+		Uuid %DocumentID{u4{9183465020117742361,7720419958313904417}}
+		u4 %Hash{7906509251206984537}
+		VarArray %MetaInfo{}
+		VarArray %Outputs{}
+		VarArray %PackageDeps{}
+		VarArray %References{}
+	}
+}
+}
+Objects
+{
+o
+{
+	Uuid %id{u4{2070825824798470825,74656471541998823}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{4884511565798558667,583578181006357670}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{17825393382515508754,1001147987702318460}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{3834763484247602800,1168506213925014937}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{16681841779550142054,1203210478182324144}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{16133782227061516558,1618259298993774844}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{35696823802208989,1787601660196998904}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x9A99193E}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{5378775290979703334,2568522375768987334}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x9A99193E}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{2379680955494420016,3190474879505384560}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x9A99193E}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{7263423264978822460,3400586996794821575}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{5484863192887457422,12411370111813908233}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"DropWeapon"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{5058897088702585526,3482047290916176828}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{16310973383581372330,3538315574861565942}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{292786855061263058,3916995031614469460}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{12969124401953054789,11014296980902457225}}
+			Uuid{u4{15845879008435935197,7638486938223784604}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"Scoreboard"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{160535502514650845,4066573868369568762}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{13241107244805166581,4184490998275178245}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_x"}
+		}
+		Uuid %Trigger{u4{4884511565798558667,583578181006357670}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{9345327286182359791,4460387983796924247}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{6188803118177365676,4658847689942093601}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{2211989885731638714,5689128730322664014}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"Weapon5"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{16784959468732412858,4664798418199914291}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{3735825108881971876,5147229640106229898}}
+			Uuid{u4{9769859969898056121,5652389944408079230}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"Aim"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{12985151468977902993,4669837353535064988}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_button_x"}
+		}
+		Uuid %Trigger{u4{16569193636605459620,17384487174450791219}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{2723364061878688439,4690691096386308251}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"mouse_move_posx"}
+		}
+		Uuid %Trigger{u4{15076819245246410701,16665265120016500687}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{18394511493182938545,4693629422179174251}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_space"}
+		}
+		Uuid %Trigger{u4{7167277617841195884,5490815988904664695}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{12365469510096008628,4702567500079503866}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{9480151164802947972,4745113575205567270}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{5590535635886872192,4788504450137009422}}
+			Uuid{u4{8800075553701989536,5335961978707201988}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"MoveForward"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{10295417793110411173,4785182325511799771}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_3"}
+		}
+		Uuid %Trigger{u4{15564680168136776837,15734198488173923658}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{5590535635886872192,4788504450137009422}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_w"}
+		}
+		Uuid %Trigger{u4{13089421268325066333,13442222414797109829}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{9171699190135577005,4812067477667941839}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_s"}
+		}
+		Uuid %Trigger{u4{1953943625105643639,4976700702509140605}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{17867378642298356125,4824910669896960951}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{16150697809892417696,4923503625976781491}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"LookDown"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{13508776257700155838,4852478309463243173}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_right_shoulder"}
+		}
+		Uuid %Trigger{u4{9250062576362212317,16199648780378797776}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{9702148549478417027,4856335229123340604}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{7113809748108096413,5017888574602792069}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"LeanLeft"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{9730491101900081343,4892894516616803034}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_rightstick_negx"}
+		}
+		Uuid %Trigger{u4{10504123782458339197,17149533645029366215}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{16150697809892417696,4923503625976781491}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"mouse_move_posy"}
+		}
+		Uuid %Trigger{u4{9691394300789928638,8817178628546960070}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{6418702484911134598,4970406083693329366}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_leftstick_negy"}
+		}
+		Uuid %Trigger{u4{4303587760352642362,8207296320879243696}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{17794200806895024794,4971976641218861208}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{3981778516386243971,5401447931319225856}}
+			Uuid{u4{12985151468977902993,4669837353535064988}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"Reload"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{1953943625105643639,4976700702509140605}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{7387361395949282183,5017495524358852282}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{6090223737055942068,5755638898170810513}}
+			Uuid{u4{995251982041153944,5704999446763935367}}
+			Uuid{u4{18145826951914258061,5140602901480332920}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"Crouch"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{7113809748108096413,5017888574602792069}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_q"}
+		}
+		Uuid %Trigger{u4{12792828823373050267,11426739389242509937}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{744116566234165674,5040273312485184337}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{2546894643835014543,5643629780950754617}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"TurnLeft"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{15191252206095171974,5045873387047993859}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_1"}
+		}
+		Uuid %Trigger{u4{16310973383581372330,3538315574861565942}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{11480357588742233788,5058061677222997683}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{17826297485562714301,5348219353158830277}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"Weapon4"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{11810353701227034796,5088552005250826145}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"mouse_wheel_down"}
+		}
+		Uuid %Trigger{u4{11715369371291676858,15701543618099108123}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{10651942057147123597,5096178241564082220}}
+	s %t{"plInputActionMapAssetObject"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Contexts
+		{
+			Uuid{u4{11831590391460483519,5727415957357636121}}
+		}
+	}
+}
+o
+{
+	Uuid %id{u4{13830352326205114029,5102555459270669933}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_rightstick_posx"}
+		}
+		Uuid %Trigger{u4{5973978533426919199,17092562959363854738}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{18145826951914258061,5140602901480332920}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_button_b"}
+		}
+		Uuid %Trigger{u4{12101020698960039481,12055800982976927864}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{3735825108881971876,5147229640106229898}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"mouse_button_1"}
+		}
+		Uuid %Trigger{u4{2430469647816298271,11009173471046701837}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{17861244095626934440,5163368785610262358}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_left_shift"}
+		}
+		Uuid %Trigger{u4{2070825824798470825,74656471541998823}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{566876537613610907,5190604664411336843}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_left_stick"}
+		}
+		Uuid %Trigger{u4{1617129248210968433,13695427187754958851}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{6136880833605187754,5207544830635749753}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{10295417793110411173,4785182325511799771}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"Weapon3"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{14229498997581419950,5212846827779276987}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{10686283968216784565,5432969434920300031}}
+			Uuid{u4{17715709949619800239,5662981515651786521}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"StrafeLeft"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{17212601643942696071,5226575001755555209}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"mouse_button_0"}
+		}
+		Uuid %Trigger{u4{3834763484247602800,1168506213925014937}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{16784239917399376808,5252045952629108734}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_button_y"}
+		}
+		Uuid %Trigger{u4{14867115969605808322,5471243160013789086}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{17924275425405280680,5270030073473139303}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{9730491101900081343,4892894516616803034}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"PadTurnLeft"}
+		b %TimeScaled{1}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{9497003378089581497,5281230084461755342}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_left_shoulder"}
+		}
+		Uuid %Trigger{u4{9345327286182359791,4460387983796924247}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{17885764084751387283,5315452292987924329}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_d"}
+		}
+		Uuid %Trigger{u4{6573599784602806644,14528553414699715529}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{1565188973897527730,5316092831156589219}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_rightstick_negy"}
+		}
+		Uuid %Trigger{u4{12374518411574406566,6383192073359040090}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{13981511384815157636,5318710679998472471}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_button_a"}
+		}
+		Uuid %Trigger{u4{16681841779550142054,1203210478182324144}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{16109525765691667329,5323524496814461179}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_leftstick_posx"}
+		}
+		Uuid %Trigger{u4{16158718730568122033,12619423106862157962}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{8800075553701989536,5335961978707201988}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_leftstick_posy"}
+		}
+		Uuid %Trigger{u4{2379680955494420016,3190474879505384560}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{17826297485562714301,5348219353158830277}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_4"}
+		}
+		Uuid %Trigger{u4{6774424024501842042,10664237275494453255}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{13176344868657906064,5370059440413454922}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{1297155616677542819,5522652121824034057}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"PadLookUp"}
+		b %TimeScaled{1}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{14902761003339426992,5387206130648280754}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_right_trigger"}
+		}
+		Uuid %Trigger{u4{14115715840136764729,7398728070929994978}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{3981778516386243971,5401447931319225856}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_r"}
+		}
+		Uuid %Trigger{u4{7820396438997869142,14838199256294326109}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{10686283968216784565,5432969434920300031}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_a"}
+		}
+		Uuid %Trigger{u4{12318194755130223564,7058258881593534902}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{3983533636690348181,5444725481086699586}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_2"}
+		}
+		Uuid %Trigger{u4{586299675542911979,8173163057650486505}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{12647578339241605768,5455174254852980526}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{17885764084751387283,5315452292987924329}}
+			Uuid{u4{16109525765691667329,5323524496814461179}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"StrafeRight"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{14867115969605808322,5471243160013789086}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{16569504698660534974,5478670448955735106}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{9171699190135577005,4812067477667941839}}
+			Uuid{u4{6418702484911134598,4970406083693329366}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"MoveBackward"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{2868277981279336888,5481146908486515210}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"mouse_wheel_up"}
+		}
+		Uuid %Trigger{u4{13967515154325870300,9658587666331709461}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{7167277617841195884,5490815988904664695}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{9738026394464987534,5504922158437231350}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{13830352326205114029,5102555459270669933}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"PadTurnRight"}
+		b %TimeScaled{1}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{1297155616677542819,5522652121824034057}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_rightstick_posy"}
+		}
+		Uuid %Trigger{u4{5378775290979703334,2568522375768987334}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{4767044044095693956,5529951880917203051}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"mouse_move_negy"}
+		}
+		Uuid %Trigger{u4{6915189387965301445,13145999966826251889}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{2863245956708311724,5530667157359359316}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{2868277981279336888,5481146908486515210}}
+			Uuid{u4{9497003378089581497,5281230084461755342}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"PreviousWeapon"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{188483865791119781,5534134068305818842}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{1565188973897527730,5316092831156589219}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"PadLookDown"}
+		b %TimeScaled{1}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{14201884931017548726,5536817486363607588}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{3983533636690348181,5444725481086699586}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"Weapon2"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{15666364156611807618,5544531689409324195}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{17861244095626934440,5163368785610262358}}
+			Uuid{u4{566876537613610907,5190604664411336843}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"Sprint"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{6060832248320062371,5573230328027718066}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{4767044044095693956,5529951880917203051}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"LookUp"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{6674079472057981582,5604721006685245984}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_f"}
+		}
+		Uuid %Trigger{u4{10016059522785451593,17421329260190211498}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{3229459985425382565,5639894056518698072}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{15191252206095171974,5045873387047993859}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"Weapon1"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{2546894643835014543,5643629780950754617}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"mouse_move_negx"}
+		}
+		Uuid %Trigger{u4{12365469510096008628,4702567500079503866}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{9769859969898056121,5652389944408079230}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_left_trigger"}
+		}
+		Uuid %Trigger{u4{5058897088702585526,3482047290916176828}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{6090908675370699664,5653922247063050739}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{6674079472057981582,5604721006685245984}}
+			Uuid{u4{16784239917399376808,5252045952629108734}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"Use"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{17715709949619800239,5662981515651786521}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_leftstick_negx"}
+		}
+		Uuid %Trigger{u4{35696823802208989,1787601660196998904}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{8207483238598300817,5673960230025138947}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{18394511493182938545,4693629422179174251}}
+			Uuid{u4{13981511384815157636,5318710679998472471}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"Jump"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{9287228848234231483,5687196873480727674}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{2723364061878688439,4690691096386308251}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"TurnRight"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{2211989885731638714,5689128730322664014}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_5"}
+		}
+		Uuid %Trigger{u4{17383911835105165062,6582701573079778106}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{13771581972893846166,5696514939142505873}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{11810353701227034796,5088552005250826145}}
+			Uuid{u4{13508776257700155838,4852478309463243173}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"NextWeapon"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{995251982041153944,5704999446763935367}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_c"}
+		}
+		Uuid %Trigger{u4{160535502514650845,4066573868369568762}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{11831590391460483519,5727415957357636121}}
+	s %t{"plInputContextDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Actions
+		{
+			Uuid{u4{9480151164802947972,4745113575205567270}}
+			Uuid{u4{16569504698660534974,5478670448955735106}}
+			Uuid{u4{14229498997581419950,5212846827779276987}}
+			Uuid{u4{12647578339241605768,5455174254852980526}}
+			Uuid{u4{8207483238598300817,5673960230025138947}}
+			Uuid{u4{15666364156611807618,5544531689409324195}}
+			Uuid{u4{7387361395949282183,5017495524358852282}}
+			Uuid{u4{16343129640204502144,5746416911939008352}}
+			Uuid{u4{16784959468732412858,4664798418199914291}}
+			Uuid{u4{17794200806895024794,4971976641218861208}}
+			Uuid{u4{6090908675370699664,5653922247063050739}}
+			Uuid{u4{13771581972893846166,5696514939142505873}}
+			Uuid{u4{2863245956708311724,5530667157359359316}}
+			Uuid{u4{9702148549478417027,4856335229123340604}}
+			Uuid{u4{744116566234165674,5040273312485184337}}
+			Uuid{u4{9287228848234231483,5687196873480727674}}
+			Uuid{u4{6060832248320062371,5573230328027718066}}
+			Uuid{u4{17867378642298356125,4824910669896960951}}
+			Uuid{u4{17924275425405280680,5270030073473139303}}
+			Uuid{u4{9738026394464987534,5504922158437231350}}
+			Uuid{u4{13176344868657906064,5370059440413454922}}
+			Uuid{u4{188483865791119781,5534134068305818842}}
+			Uuid{u4{3229459985425382565,5639894056518698072}}
+			Uuid{u4{14201884931017548726,5536817486363607588}}
+			Uuid{u4{6136880833605187754,5207544830635749753}}
+			Uuid{u4{11480357588742233788,5058061677222997683}}
+			Uuid{u4{6188803118177365676,4658847689942093601}}
+			Uuid{u4{1151157136492133900,7134189978434999630}}
+			Uuid{u4{6682510219507317982,7352142984425953506}}
+			Uuid{u4{17322429398574187849,11158153658807895373}}
+			Uuid{u4{10749043850081867671,17517113843839292391}}
+			Uuid{u4{1871751347765355728,13959046796612430107}}
+			Uuid{u4{7263423264978822460,3400586996794821575}}
+			Uuid{u4{8311236647590053833,10556642233643455485}}
+			Uuid{u4{292786855061263058,3916995031614469460}}
+		}
+		b %ActiveByDefault{1}
+		b %ConsumeInput{0}
+		s %Name{"Gameplay"}
+		i3 %Priority{0}
+	}
+}
+o
+{
+	Uuid %id{u4{16343129640204502144,5746416911939008352}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{17212601643942696071,5226575001755555209}}
+			Uuid{u4{14902761003339426992,5387206130648280754}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"Fire"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{6090223737055942068,5755638898170810513}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_left_ctrl"}
+		}
+		Uuid %Trigger{u4{6986310673811592670,14213110418298439267}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{12374518411574406566,6383192073359040090}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x9A99193E}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{18096612296587978288,6449934965513159559}}
+	s %t{"plDocumentRoot"}
+	u3 %v{1}
+	s %n{"ObjectTree"}
+	p
+	{
+		VarArray %Children
+		{
+			Uuid{u4{10651942057147123597,5096178241564082220}}
+		}
+	}
+}
+o
+{
+	Uuid %id{u4{17383911835105165062,6582701573079778106}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{12318194755130223564,7058258881593534902}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{1151157136492133900,7134189978434999630}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{7094952660450611481,11383752525327097774}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"LeanRight"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{6682510219507317982,7352142984425953506}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{13241107244805166581,4184490998275178245}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"LastWeapon"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{11332557577136153027,7377986727136033993}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{14115715840136764729,7398728070929994978}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{15845879008435935197,7638486938223784604}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_button_back"}
+		}
+		Uuid %Trigger{u4{17825393382515508754,1001147987702318460}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{586299675542911979,8173163057650486505}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{4303587760352642362,8207296320879243696}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x9A99193E}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{14865496239616317595,8698650644664761568}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_v"}
+		}
+		Uuid %Trigger{u4{16133782227061516558,1618259298993774844}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{9691394300789928638,8817178628546960070}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{13967515154325870300,9658587666331709461}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{14250166228792878676,10227816009363792256}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_b"}
+		}
+		Uuid %Trigger{u4{348083333056948876,13514305275836297446}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{8311236647590053833,10556642233643455485}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{18132616657198352309,18302984519983282911}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"Throw"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{6774424024501842042,10664237275494453255}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{2430469647816298271,11009173471046701837}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{12969124401953054789,11014296980902457225}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_tab"}
+		}
+		Uuid %Trigger{u4{5929238898088911047,17542639453004536664}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{17322429398574187849,11158153658807895373}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{14865496239616317595,8698650644664761568}}
+			Uuid{u4{16387466220033226397,13955750967306900746}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"QuickMelee"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{7094952660450611481,11383752525327097774}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_e"}
+		}
+		Uuid %Trigger{u4{13189982259125527634,15396113410589340784}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{12792828823373050267,11426739389242509937}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{12101020698960039481,12055800982976927864}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{7447315621325879949,12346611254212871130}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"mouse_button_2"}
+		}
+		Uuid %Trigger{u4{11332557577136153027,7377986727136033993}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{5484863192887457422,12411370111813908233}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_z"}
+		}
+		Uuid %Trigger{u4{6779203655733184460,13141019270005769507}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{16158718730568122033,12619423106862157962}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x9A99193E}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{6779203655733184460,13141019270005769507}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{6915189387965301445,13145999966826251889}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{13089421268325066333,13442222414797109829}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{348083333056948876,13514305275836297446}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{1617129248210968433,13695427187754958851}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x9A99193E}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{16387466220033226397,13955750967306900746}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"controller_right_stick"}
+		}
+		Uuid %Trigger{u4{8707873864938388202,15364743387974117184}}
+		VarArray %XRPaths{}
+	}
+}
+o
+{
+	Uuid %id{u4{1871751347765355728,13959046796612430107}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{7447315621325879949,12346611254212871130}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"AltFire"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{6986310673811592670,14213110418298439267}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{6573599784602806644,14528553414699715529}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{7820396438997869142,14838199256294326109}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{8707873864938388202,15364743387974117184}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{13189982259125527634,15396113410589340784}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{11715369371291676858,15701543618099108123}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{15564680168136776837,15734198488173923658}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{9250062576362212317,16199648780378797776}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{15076819245246410701,16665265120016500687}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{15188854215877296645,16900992132170399112}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{5973978533426919199,17092562959363854738}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x9A99193E}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{10504123782458339197,17149533645029366215}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x9A99193E}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{16569193636605459620,17384487174450791219}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{10016059522785451593,17421329260190211498}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{10749043850081867671,17517113843839292391}}
+	s %t{"plInputActionDesc"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Bindings
+		{
+			Uuid{u4{14250166228792878676,10227816009363792256}}
+		}
+		s %DisplayName{""}
+		Uuid %Guid{u4{0,0}}
+		s %Name{"FireMode"}
+		b %TimeScaled{0}
+		s %ValueType{"plInputValueType::Button"}
+	}
+}
+o
+{
+	Uuid %id{u4{5929238898088911047,17542639453004536664}}
+	s %t{"plInputTriggerDesc"}
+	u3 %v{1}
+	p
+	{
+		Time %RepeatInterval{d{0x9A9999999999B93F}}
+		f %Threshold{0x0000003F}
+		Time %Time{d{0x333333333333D33F}}
+		s %Type{"plInputTriggerType::Down"}
+	}
+}
+o
+{
+	Uuid %id{u4{18132616657198352309,18302984519983282911}}
+	s %t{"plInputBindingDesc"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Guid{u4{0,0}}
+		s %Kind{"plInputBindingKind::Simple"}
+		VarArray %Modifiers{}
+		VarArray %Processors{}
+		b %Rebindable{1}
+		s %Scheme{"plInputScheme::Any"}
+		VarArray %Slots
+		{
+			s{"keyboard_g"}
+		}
+		Uuid %Trigger{u4{15188854215877296645,16900992132170399112}}
+		VarArray %XRPaths{}
+	}
+}
+}
+Types
+{
+o
+{
+	Uuid %id{u4{15858200799249084397,1020464219854223548}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plBitflagsBase"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{8832404570713036719,1209102371699067022}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plInputValueType"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{10220466233350998011,2084202517595382701}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plInputBindingDesc"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{4577999435748773311,3285477271862374574}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plInputTriggerType"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{18125186360406975516,4779011858770674348}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plInputActionDesc"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{8216307375701637963,5010758113121193491}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plInputContextDesc"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{13463847639763467270,6968616517035451541}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plInputProcessorDesc"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{9116026074535322718,7063051822107172983}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plInputScheme"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{11462505155473808642,7876785330121558193}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plInputXRPathDesc"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{7009381072334277535,9659459603664967231}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plReflectedClass"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plDocumentRoot"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{8822797720587230308,9733010234586377277}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Bitflags|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plBitflagsBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plInputAxisMask"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{16819636187740221814,11089501717885464587}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plEnumBase"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{17953836379823350585,16152239269485615648}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plReflectedClass"}
+		s %PluginName{"plEditorPluginAssets"}
+		VarArray %Properties{}
+		s %TypeName{"plInputActionMapAssetObject"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{14759289451224225884,16769351401925450284}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plInputTriggerDesc"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{15497550078141409586,17005204302270559597}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plInputBindingKind"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{13033624727069548121,17368468367984449402}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plReflectedClass"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{482173962889345553,18391267543199489091}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plInputProcessorType"}
+		u3 %TypeVersion{1}
+	}
+}
+}

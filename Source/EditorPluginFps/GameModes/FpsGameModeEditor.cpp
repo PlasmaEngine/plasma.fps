@@ -11,9 +11,9 @@
 #include <Foundation/Reflection/ReflectionUtils.h>
 #include <Foundation/Serialization/ReflectionSerializer.h>
 #include <Foundation/Utilities/ConversionUtils.h>
-#include <FpsPlugin/GameMode/FpsGameModeData.h>
-#include <FpsPlugin/GameMode/FpsGameSession.h>
-#include <FpsPlugin/GameMode/FpsPlaylist.h>
+#include <FpsGameFramework/GameMode/FpsGameModeData.h>
+#include <FpsGameFramework/GameMode/FpsGameSession.h>
+#include <FpsGameFramework/GameMode/FpsPlaylist.h>
 #include <GuiFoundation/PropertyGrid/DefaultState.h>
 #include <ToolsFoundation/Document/DocumentManager.h>
 #include <ToolsFoundation/Object/ObjectAccessorBase.h>

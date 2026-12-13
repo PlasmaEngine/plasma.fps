@@ -2,6 +2,8 @@
 
 #include <Core/WorldSerializer/WorldReader.h>
 #include <Core/WorldSerializer/WorldWriter.h>
+#include <FpsPlugin/Core/FpsActorComponent.h>
+#include <FpsPlugin/Core/FpsMessages.h>
 #include <FpsPlugin/Core/FpsWorldModule.h>
 #include <FpsPlugin/Items/FpsInventoryComponent.h>
 #include <FpsPlugin/Items/FpsPickupComponent.h>
@@ -352,6 +354,11 @@ void plFpsInventoryComponent::SelectWeapon(plInt32 iIndex)
 
   if (plFpsWeaponComponent* pWeapon = FindWeaponComponent())
     pWeapon->Equip(m_Weapons[iIndex].m_hData, m_Weapons[iIndex].m_iMagazine);
+
+  plMsgFpsWeaponEquipped equipped;
+  equipped.m_iIndex = iIndex;
+  equipped.m_sWeaponData = plFpsUtils::GetResourceId(m_Weapons[iIndex].m_hData);
+  plFpsActorComponent::SendToActor(GetOwner(), equipped);
 }
 
 void plFpsInventoryComponent::SelectSlot(plUInt8 uiSlot)

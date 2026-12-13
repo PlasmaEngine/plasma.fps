@@ -3,6 +3,7 @@
 #include <Core/World/WorldModule.h>
 #include <Foundation/Communication/Event.h>
 #include <Foundation/Containers/Deque.h>
+#include <Foundation/Threading/Mutex.h>
 #include <Foundation/IO/Stream.h>
 #include <Foundation/Types/Delegate.h>
 #include <Foundation/Types/Variant.h>
@@ -12,11 +13,10 @@
 class plDebugRendererContext;
 class plView;
 
-class plFpsPlayerComponent;
+class plFpsActorComponent;
 class plFpsHealthComponent;
 class plFpsLadderComponent;
 class plFpsInteractableComponent;
-class plFpsCaptureZoneComponent;
 struct plMsgFpsDamage;
 
 /// \brief Fire replication payload emitted when a weapon fires (used by optional networking bridges).
@@ -31,8 +31,6 @@ struct PL_FPS_DLL plFpsFireReplicationEvent
   bool m_bAltFire = false;
   plUInt32 m_uiShotCounter = 0;
 };
-
-class plFpsCarryObjectiveComponent;
 
 /// \brief Something that happened in an FPS game. Raised through plFpsWorldModule::m_Events.
 ///
@@ -171,12 +169,23 @@ public:
 
   bool CanDamage(const plGameObject* pVictim, const plGameObject* pInstigator) const;
 
-  void RegisterPlayer(plFpsPlayerComponent* pPlayer);
-  void UnregisterPlayer(plFpsPlayerComponent* pPlayer);
+  /// \brief Every active plFpsActorComponent registers itself here.
+  void RegisterActor(plFpsActorComponent* pActor);
+  void UnregisterActor(plFpsActorComponent* pActor);
+
+  /// \brief Every actor: players, AI and remote players.
+  const plDynamicArray<plComponentHandle>& GetActors() const { return m_Actors; }
+
+  /// \brief The actors that are local players.
   const plDynamicArray<plComponentHandle>& GetPlayers() const { return m_Players; }
 
-  /// \brief The player with this index (plFpsPlayerComponent::m_uiPlayerIndex), or nullptr.
-  plFpsPlayerComponent* FindPlayer(plUInt8 uiPlayerIndex) const;
+  /// \brief The player actor with this index (plFpsActorComponent::m_uiPlayerIndex), or nullptr.
+  plFpsActorComponent* FindPlayer(plUInt8 uiPlayerIndex) const;
+
+  /// \brief Scales the damage \a pVictim takes (difficulty). Set by the game rules; unset means 1.
+  plDelegate<float(const plGameObject* pVictim)> m_DamageScale;
+
+  float GetDamageScale(const plGameObject* pVictim) const { return m_DamageScale.IsValid() ? m_DamageScale(pVictim) : 1.0f; }
 
   void RegisterHealth(plFpsHealthComponent* pHealth);
   void UnregisterHealth(plFpsHealthComponent* pHealth);
@@ -192,32 +201,17 @@ public:
   void UnregisterInteractable(plFpsInteractableComponent* pInteractable);
   const plDynamicArray<plComponentHandle>& GetInteractables() const { return m_Interactables; }
 
-  void RegisterCaptureZone(plFpsCaptureZoneComponent* pZone);
-  void UnregisterCaptureZone(plFpsCaptureZoneComponent* pZone);
-  const plDynamicArray<plComponentHandle>& GetCaptureZones() const { return m_CaptureZones; }
+  /// \brief Raised once for every new FPS world module, right after it initialised. Optional layers (the FPS game
+  /// framework's game rules, menus and HUD) add their own world module from here.
+  static plEvent<plFpsWorldModule&, plMutex> s_ModuleCreated;
 
-  void RegisterCarryObjective(plFpsCarryObjectiveComponent* pObjective);
-  void UnregisterCarryObjective(plFpsCarryObjectiveComponent* pObjective);
-  const plDynamicArray<plComponentHandle>& GetCarryObjectives() const { return m_CarryObjectives; }
-
-  /// \brief The game mode the session runs in this world, or nullptr. The HUD reads its objective.
-  class plFpsGameMode* GetActiveMode() const;
-
-  /// \brief A menu (plFpsMenuComponent) counts itself in while it has a screen open.
+  /// \brief A menu counts itself in while it has a screen open, so players ignore their input.
   void AddOpenMenu() { ++m_uiOpenMenus; }
   void RemoveOpenMenu() { m_uiOpenMenus -= plMath::Min<plUInt32>(m_uiOpenMenus, 1); }
   bool IsMenuOpen() const { return m_uiOpenMenus > 0; }
 
   /// \brief Whether players should ignore their input right now: a menu is open, or the engine's pause menu is up.
   bool IsInputBlocked() const;
-
-  /// \brief The item of the pause menu's first page that the next menu on the pause canvas gives the focus to. Set
-  /// when the pause menu is opened anew to leave its settings page; that menu clears it.
-  plString m_sPauseMenuFocus;
-
-  /// \brief The game settings a menu applied last where they are not saved (the editor's play mode), so the
-  /// settings screen shows them when it opens again. Empty until something was applied.
-  plVariantDictionary m_SessionSettings;
 
   /// \brief Keeps the last 64 damage calculations for the Damage Trace view. Gives the record its id.
   void RecordDamage(plFpsDamageRecord&& record);
@@ -280,10 +274,6 @@ public:
 private:
   void Update(const plWorldModule::UpdateContext& context);
 
-  /// \brief Puts a plFpsMenuComponent on the canvas the engine creates for its pause menu, so the pause document can
-  /// show the settings screen and the match values.
-  void HostPauseMenu();
-
   plUInt32 m_uiOpenMenus = 0;
 
   /// \brief The Damage Trace view (cvar Fps.Debug.DamageTrace), drawn into every main view of this world: a diamond
@@ -295,12 +285,11 @@ private:
   void DrawDamageTrace() const;
   void DrawHitZones(const plDebugRendererContext& context, const plView& view) const;
 
+  plDynamicArray<plComponentHandle> m_Actors;
   plDynamicArray<plComponentHandle> m_Players;
   plDynamicArray<plComponentHandle> m_Health;
   plDynamicArray<plComponentHandle> m_Ladders;
   plDynamicArray<plComponentHandle> m_Interactables;
-  plDynamicArray<plComponentHandle> m_CaptureZones;
-  plDynamicArray<plComponentHandle> m_CarryObjectives;
   plDeque<plFpsDamageRecord> m_DamageRecords;
   plUInt32 m_uiNextDamageRecordId = 1;
 

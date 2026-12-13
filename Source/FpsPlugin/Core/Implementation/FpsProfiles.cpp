@@ -77,22 +77,11 @@ PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsLocomotionSet, 1, plRTTIDefaultAllocator<pl
   PL_END_PROPERTIES;
 }
 PL_END_DYNAMIC_REFLECTED_TYPE;
-
-PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plFpsControls, 1, plRTTIDefaultAllocator<plFpsControls>)
-{
-  PL_BEGIN_PROPERTIES
-  {
-    PL_MEMBER_PROPERTY("Actions", m_Actions),
-  }
-  PL_END_PROPERTIES;
-}
-PL_END_DYNAMIC_REFLECTED_TYPE;
 // clang-format on
 
 PL_DEFINE_CUSTOM_DATA_RESOURCE(plFpsAiProfile);
 PL_DEFINE_CUSTOM_DATA_RESOURCE(plFpsHealthProfile);
 PL_DEFINE_CUSTOM_DATA_RESOURCE(plFpsLocomotionSet);
-PL_DEFINE_CUSTOM_DATA_RESOURCE(plFpsControls);
 
 void plFpsProfiles::Apply(const void* pProfile, const plRTTI* pProfileType, plReflectedClass* pTarget)
 {

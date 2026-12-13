@@ -1,9 +1,6 @@
 #include <FpsPlugin/FpsPCH.h>
 
-#include <CamerasPlugin/Core/CameraDirectorComponent.h>
-#include <CamerasPlugin/Core/CameraMessages.h>
-#include <CamerasPlugin/Core/CameraWorldModule.h>
-
+#include <FpsPlugin/Core/FpsActorComponent.h>
 #include <FpsPlugin/Core/FpsProfiles.h>
 #include <Core/WorldSerializer/WorldReader.h>
 #include <Core/WorldSerializer/WorldWriter.h>
@@ -13,9 +10,7 @@
 #include <FpsPlugin/Damage/FpsDamageType.h>
 #include <FpsPlugin/Damage/FpsHealthComponent.h>
 #include <FpsPlugin/Damage/FpsHitZoneComponent.h>
-#include <FpsPlugin/GameMode/FpsGameMode.h>
 #include <Foundation/Configuration/CVar.h>
-#include <FpsPlugin/Player/FpsPlayerComponent.h>
 #include <FpsPlugin/Character/FpsCharacterAnimationComponent.h>
 #include <GameEngine/Messages/DamageMessage.h>
 #include <JoltPlugin/JoltPluginPCH.h>
@@ -438,8 +433,8 @@ void plFpsHealthComponent::TakeHit(const plMsgFpsDamage& msg)
   // debug: players take no damage
   if (cvar_FpsDebugGod)
   {
-    const plFpsPlayerComponent* pPlayer = nullptr;
-    if (GetOwner()->TryGetComponentOfBaseType(pPlayer))
+    const plFpsActorComponent* pActor = plFpsActorComponent::FindActor(GetOwner());
+    if (pActor != nullptr && pActor->IsPlayer())
       return;
   }
 
@@ -456,9 +451,8 @@ void plFpsHealthComponent::TakeHit(const plMsgFpsDamage& msg)
   plFpsDamageInput input;
   FillDamageInput(msg, input);
 
-  // the difficulty: players and everything else take more or less damage
-  if (const plFpsGameMode* pMode = pModule->GetActiveMode())
-    input.m_fBaseDamage *= pMode->GetDamageScale(GetOwner());
+  // the game rules (difficulty) may scale the damage
+  input.m_fBaseDamage *= pModule->GetDamageScale(GetOwner());
 
   const bool bTrace = plFpsWorldModule::IsDamageTraceEnabled();
   plFpsDamageRecord record;
@@ -485,27 +479,13 @@ void plFpsHealthComponent::TakeHit(const plMsgFpsDamage& msg)
     plFpsUtils::SpawnEffect(GetWorld(), m_hDamagedPrefab, plTransform(GetOwner()->GetGlobalPosition() + plVec3(0.0f, 0.0f, 1.2f)), GetOwner());
   }
 
-  // camera hit shake on player damage, scaled by accessibility screen shake
+  // the view shakes with the damage taken
   if (const float fTotalTaken = res.m_fHealthDamage + res.m_fArmorDamage; fTotalTaken > 0.0f)
   {
-    const plFpsPlayerComponent* pPlayer = nullptr;
-    if (GetOwner()->TryGetComponentOfBaseType(pPlayer))
-    {
-      const float fShakeScale = plFpsWorldModule::GetAccessibilityScreenShakeScale();
-      if (fShakeScale > 0.0f)
-      {
-        if (plCameraWorldModule* pCamMod = GetWorld()->GetModule<plCameraWorldModule>())
-        {
-          if (plCameraDirectorComponent* pDirector = pCamMod->FindDirector(pPlayer->m_uiPlayerIndex))
-          {
-            plMsgCameraImpulse shake;
-            shake.m_Type = plCameraImpulseType::Shake;
-            shake.m_fStrength = plMath::Clamp((fTotalTaken / plMath::Max(1.0f, m_fMaxHealth)) * 0.9f, 0.08f, 0.7f) * fShakeScale;
-            pDirector->GetOwner()->SendMessage(shake);
-          }
-        }
-      }
-    }
+    plMsgFpsViewFeedback shake;
+    shake.m_Type = plFpsViewFeedbackType::Shake;
+    shake.m_fValue = plMath::Clamp((fTotalTaken / plMath::Max(1.0f, m_fMaxHealth)) * 0.9f, 0.08f, 0.7f);
+    plFpsActorComponent::SendViewFeedback(GetOwner(), shake);
   }
 
   if (bTrace)

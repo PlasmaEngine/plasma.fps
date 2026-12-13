@@ -3,7 +3,7 @@
 #include <EditorFramework/Assets/AssetCurator.h>
 #include <EditorFramework/EditorApp/EditorApp.h>
 #include <EditorPluginFps/AssetEditors/FpsWeaponEditorView.h>
-#include <FpsPlugin/Hud/FpsHudComponent.h>
+#include <FpsGameFramework/Hud/FpsHudComponent.h>
 #include <Foundation/Utilities/ConversionUtils.h>
 #include <ToolsFoundation/Document/Document.h>
 
