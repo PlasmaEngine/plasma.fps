@@ -15,7 +15,7 @@ struct PL_FPS_DLL plFpsHitZoneRule
 
 PL_DECLARE_REFLECTABLE_TYPE(PL_FPS_DLL, plFpsHitZoneRule);
 
-using plFpsHitZoneComponentManager = plComponentManager<class plFpsHitZoneComponent, plBlockStorageType::Compact>;
+using plFpsHitZoneComponentManager = plComponentManager<class plFpsHitZoneComponent>;
 
 /// \brief Gives a character head, torso, stomach, arm and leg zones with their own damage multipliers.
 ///

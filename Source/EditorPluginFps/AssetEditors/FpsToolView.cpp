@@ -873,7 +873,7 @@ void plFpsToolView::Publish(const plUiDrawListWriter& writer, plStringView sName
 {
   plHashedString sEntry;
   sEntry.Assign(sName);
-  writer.Publish(GetBoard(), sEntry);
+  plUiPublishDrawList(GetBoard(), sEntry, writer);
 }
 
 void plFpsToolView::AddEmptyState(plUiElement* pRoot, plEditorUi::Icon icon, plStringView sTitle, plStringView sLine)

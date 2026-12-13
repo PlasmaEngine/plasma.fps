@@ -85,8 +85,7 @@ PL_DEFINE_CUSTOM_DATA_RESOURCE(plFpsLocomotionSet);
 
 void plFpsProfiles::Apply(const void* pProfile, const plRTTI* pProfileType, plReflectedClass* pTarget)
 {
-  plHybridArray<const plAbstractProperty*, 32> properties;
-  pProfileType->GetAllProperties(properties);
+  const auto properties = pProfileType->GetAllProperties();
 
   const plRTTI* pTargetType = pTarget->GetDynamicRTTI();
 

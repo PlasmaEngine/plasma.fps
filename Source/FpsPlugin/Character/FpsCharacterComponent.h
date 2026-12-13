@@ -10,7 +10,7 @@
 
 class plFpsLadderComponent;
 
-using plFpsCharacterComponentManager = plComponentManager<class plFpsCharacterComponent, plBlockStorageType::FreeList>;
+using plFpsCharacterComponentManager = plComponentManager<class plFpsCharacterComponent>;
 
 /// \brief The FPS character: the Jolt default character plus sprint, slide, coyote time, jump buffering, ladders and
 /// mantling, with a movement state the rest of the framework reads.

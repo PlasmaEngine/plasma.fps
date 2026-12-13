@@ -24,7 +24,7 @@ struct PL_FPSGAME_DLL plFpsGameRules
 
 PL_DECLARE_REFLECTABLE_TYPE(PL_FPSGAME_DLL, plFpsGameRules);
 
-using plFpsGameModeComponentManager = plComponentManager<class plFpsGameModeComponent, plBlockStorageType::Compact>;
+using plFpsGameModeComponentManager = plComponentManager<class plFpsGameModeComponent>;
 
 /// \brief Deprecated: use a plFpsLevelComponent with a Game Mode asset, and a plFpsWaveSpawnerComponent for waves.
 ///

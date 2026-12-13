@@ -486,8 +486,7 @@ void plFpsWavesView::ReadModel()
         plUniquePtr<plFpsGameMode> pLevelMode = plFpsGameModeEditor::CreateEffectiveMode(m_sModeAsset, &m_sModeName);
         if (pLevelMode != nullptr)
         {
-          plHybridArray<const plAbstractProperty*, 32> properties;
-          pLevelMode->GetDynamicRTTI()->GetAllProperties(properties);
+          const auto properties = pLevelMode->GetDynamicRTTI()->GetAllProperties();
           for (const plAbstractProperty* pProp : properties)
           {
             if (pProp->GetCategory() == plPropertyCategory::Member)
@@ -1679,12 +1678,12 @@ void plFpsWavesView::PublishMap()
       const plVec2 tris[] = {p[0], p[1], p[2], p[0], p[2], p[3]};
       const plColorGammaUB fill = kind == plFpsLevelBox::Kind::Floor ? floorFill : kind == plFpsLevelBox::Kind::Wall ? wallFill
                                                                                                                        : obstacleFill;
-      w.Triangles(plMakeArrayPtr(tris), fill);
+      w.Triangles(plUiPoints(plMakeArrayPtr(tris)), fill);
 
       if (kind != plFpsLevelBox::Kind::Floor)
       {
         const plVec2 outline[] = {p[0], p[1], p[2], p[3], p[0]};
-        w.Polyline(plMakeArrayPtr(outline), kind == plFpsLevelBox::Kind::Wall ? Line1() : plFpsPanelUi::Mix(S1(), Line1(), 0.6f));
+        w.Polyline(plUiPoints(plMakeArrayPtr(outline)), kind == plFpsLevelBox::Kind::Wall ? Line1() : plFpsPanelUi::Mix(S1(), Line1(), 0.6f));
       }
     }
   }
@@ -1746,7 +1745,7 @@ void plFpsWavesView::PublishMap()
       case plFpsSpawnUse::Players:
       {
         const plVec2 tri[] = {p + plVec2(-9, 8) * k, p + plVec2(9, 8) * k, p + plVec2(0, -10) * k};
-        w.Triangles(plMakeArrayPtr(tri), color);
+        w.Triangles(plUiPoints(plMakeArrayPtr(tri)), color);
         break;
       }
       case plFpsSpawnUse::Enemies:
@@ -1769,7 +1768,7 @@ void plFpsWavesView::PublishMap()
       const plVec2 vLeft(vDir.x * c - vDir.y * sn, vDir.x * sn + vDir.y * c);
       const plVec2 vRight(vDir.x * c + vDir.y * sn, -vDir.x * sn + vDir.y * c);
       const plVec2 wedge[] = {p, p + vLeft * fConeDist, p + vRight * fConeDist};
-      w.Triangles(plMakeArrayPtr(wedge), plFpsPanelUi::WithAlpha(plFpsPanelUi::Hold(), 28));
+      w.Triangles(plUiPoints(plMakeArrayPtr(wedge)), plFpsPanelUi::WithAlpha(plFpsPanelUi::Hold(), 28));
       w.Line(p, p + vLeft * fConeDist, plFpsPanelUi::WithAlpha(plFpsPanelUi::Hold(), 90), 1.0f);
       w.Line(p, p + vRight * fConeDist, plFpsPanelUi::WithAlpha(plFpsPanelUi::Hold(), 90), 1.0f);
 
@@ -2040,7 +2039,7 @@ void plFpsWavesView::PublishTimeline()
 
   steps.PushBack(plVec2(X(tl.m_fEnd), Y(uiPrev)));
   steps.PushBack(plVec2(X(tl.m_fEnd), Y(0)));
-  w.Polyline(steps.GetArrayPtr(), plFpsPanelUi::Ai(), 1.0f);
+  w.Polyline(plUiPoints(steps.GetArrayPtr()), plFpsPanelUi::Ai(), 1.0f);
 
   w.Line(plVec2(L, Y(m_Settings.m_uiMaxAlive)), plVec2(L + fTracks, Y(m_Settings.m_uiMaxAlive)), Foreground(), 1.0f, 5.0f, 4.0f);
   s.SetFormat("MaxAlive {}", m_Settings.m_uiMaxAlive);

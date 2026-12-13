@@ -1094,7 +1094,7 @@ void plFpsWeaponEditorView::DrawRange()
   }
 
   if (aimPath.GetCount() > 1)
-    writer.Polyline(aimPath, plColorGammaUB(180, 180, 188, 90), 1.0f, 3.0f, 3.0f);
+    writer.Polyline(plUiPoints(aimPath), plColorGammaUB(180, 180, 188, 90), 1.0f, 3.0f, 3.0f);
 
   // impacts: head white, other zones in the weapon colour, misses grey
   const float fDot = plFpsWeaponLab::GetPellets(*m_pWeapon) > 1 ? 2.0f : 3.0f;
@@ -1143,7 +1143,7 @@ void plFpsWeaponEditorView::DrawRange()
       const float fh = h * fAimScale;
       const plRectFloat adsRect((w - fw) * 0.5f, (h - fh) * 0.5f, fw, fh);
       const plVec2 adsBox[] = {plVec2(adsRect.x, adsRect.y), plVec2(adsRect.Right(), adsRect.y), plVec2(adsRect.Right(), adsRect.Bottom()), plVec2(adsRect.x, adsRect.Bottom()), plVec2(adsRect.x, adsRect.y)};
-      writer.Polyline(adsBox, WithAlpha(Accent(), 95), 1.0f, 4.0f, 3.0f);
+      writer.Polyline(plUiPoints(adsBox), WithAlpha(Accent(), 95), 1.0f, 4.0f, 3.0f);
     }
 
     plStringBuilder sModes;
@@ -1252,7 +1252,7 @@ void plFpsWeaponEditorView::DrawRecoil()
     for (plUInt32 i = uiEntries; i < path.GetCount(); ++i)
       ghost.PushBack(P(path[i]));
 
-    writer.Polyline(ghost, WithAlpha(GameplayColor(), 115), 1.0f, 4.0f, 4.0f);
+    writer.Polyline(plUiPoints(ghost), WithAlpha(GameplayColor(), 115), 1.0f, 4.0f, 4.0f);
 
     for (plUInt32 i = 1; i < ghost.GetCount(); ++i)
       writer.Circle(ghost[i], 2.5f, Transparent(), WithAlpha(GameplayColor(), 150), 1.0f);
@@ -1268,7 +1268,7 @@ void plFpsWeaponEditorView::DrawRecoil()
     line.PushBack(P(path[i]));
 
   if (line.GetCount() > 1)
-    writer.Polyline(line, GameplayColor(), 2.0f);
+    writer.Polyline(plUiPoints(line), GameplayColor(), 2.0f);
 
   writer.Circle(o, 3.0f, Dim());
   PutText(writer, o.x + 6.0f, o.y + 11.0f, "aim", Dim(), s_uiSmall);
@@ -1443,7 +1443,7 @@ void plFpsWeaponEditorView::DrawFalloff()
     for (float d = 0.0f; d <= fRange + 0.001f; d += 0.5f)
       points.PushBack(plVec2(X(d), plMath::Max(s_fChartTop - 8.0f, Y(damageAt(d, zone)))));
 
-    writer.Polyline(points, color, bDashed ? 1.0f : 2.0f, bDashed ? 3.0f : 0.0f, bDashed ? 4.0f : 0.0f);
+    writer.Polyline(plUiPoints(points), color, bDashed ? 1.0f : 2.0f, bDashed ? 3.0f : 0.0f, bDashed ? 4.0f : 0.0f);
   };
 
   curve(plFpsHitZone::Torso, GameplayColor(), false);
@@ -1685,7 +1685,7 @@ void plFpsWeaponEditorView::DrawCompare()
     auto flush = [&]()
     {
       if (run.GetCount() > 1)
-        writer.Polyline(run, colors[k], 2.0f, k == 1 ? 6.0f : 0.0f, k == 1 ? 3.0f : 0.0f);
+        writer.Polyline(plUiPoints(run), colors[k], 2.0f, k == 1 ? 6.0f : 0.0f, k == 1 ? 3.0f : 0.0f);
       run.Clear();
     };
 
