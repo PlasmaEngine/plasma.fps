@@ -3,17 +3,18 @@
 #include <Core/World/World.h>
 #include <Foundation/Configuration/Startup.h>
 #include <Foundation/Math/Random.h>
+#include <Foundation/System/CrashHandler.h>
 #include <FpsPlugin/Core/FpsMessages.h>
 #include <FpsPlugin/Core/FpsWorldModule.h>
 #include <FpsPlugin/Damage/FpsDamage.h>
 #include <FpsPlugin/Damage/FpsHealthComponent.h>
 #include <FpsPlugin/Damage/FpsHitZoneComponent.h>
-#include <FpsPlugin/GameMode/FpsGameModeComponent.h>
-#include <FpsPlugin/Hud/FpsHudComponent.h>
+#include <FpsGameFramework/GameMode/FpsGameModeComponent.h>
+#include <FpsGameFramework/Hud/FpsHudComponent.h>
 #include <FpsPlugin/Items/FpsInteractableComponent.h>
 #include <FpsPlugin/Items/FpsInventoryComponent.h>
 #include <FpsPlugin/Items/FpsPickupComponent.h>
-#include <FpsPlugin/Player/FpsPlayerComponent.h>
+#include <FpsPlugin/Core/FpsActorComponent.h>
 #include <FpsPlugin/Weapons/FpsWeaponData.h>
 #include <GameEngine/Messages/DamageMessage.h>
 
@@ -349,8 +350,8 @@ namespace
     world.SetWorldSimulationEnabled(true);
 
     plGameObject* pPlayerObject = CreateObject(world, "Player");
-    plFpsPlayerComponent* pPlayer = nullptr;
-    plFpsPlayerComponent::CreateComponent(pPlayerObject, pPlayer);
+    plFpsActorComponent* pPlayer = nullptr;
+    plFpsActorComponent::CreateComponent(pPlayerObject, pPlayer);
     plFpsHealthComponent* pHealth = nullptr;
     plFpsHealthComponent::CreateComponent(pPlayerObject, pHealth);
     plFpsInventoryComponent* pInventory = nullptr;
@@ -422,10 +423,10 @@ namespace
 
     plGameObject* pA = CreateObject(world, "Alice");
     plGameObject* pB = CreateObject(world, "Bob");
-    plFpsPlayerComponent* pPlayerA = nullptr;
-    plFpsPlayerComponent* pPlayerB = nullptr;
-    plFpsPlayerComponent::CreateComponent(pA, pPlayerA);
-    plFpsPlayerComponent::CreateComponent(pB, pPlayerB);
+    plFpsActorComponent* pPlayerA = nullptr;
+    plFpsActorComponent* pPlayerB = nullptr;
+    plFpsActorComponent::CreateComponent(pA, pPlayerA);
+    plFpsActorComponent::CreateComponent(pB, pPlayerB);
     pPlayerB->m_uiPlayerIndex = 1;
     plFpsHealthComponent* pHealthB = nullptr;
     plFpsHealthComponent::CreateComponent(pB, pHealthB);
@@ -519,6 +520,9 @@ void RunGameModeTests(void (*check)(bool, const char*, double)); // Tests/FpsTes
 void RunComponentUxTests(void (*check)(bool, const char*, double)); // Tests/FpsTest/ComponentUxTest.cpp
 void RunPlanPhaseTests(void (*check)(bool, const char*, double));   // Tests/FpsTest/PlanPhaseTests.cpp
 void RunAiNavigationTests(void (*check)(bool, const char*, double)); // Tests/FpsTest/AiNavigationTest.cpp
+void RunBuildingBlocksTests(void (*check)(bool, const char*, double)); // Tests/FpsTest/BuildingBlocksTest.cpp
+void RunStarterControllerTests(void (*check)(bool, const char*, double)); // Tests/FpsTest/StarterControllerTest.cpp
+void RunAiBlocksTests(void (*check)(bool, const char*, double));          // Tests/FpsTest/AiBlocksTest.cpp
 
 namespace
 {
@@ -539,6 +543,10 @@ int main(int argc, const char** argv)
   PL_IGNORE_UNUSED(argv);
 
   plSetAssertHandler(PrintAssertAndExit);
+
+  // unbuffered: a crash leaves the last check passed in the log, followed by its call stack
+  std::setvbuf(stdout, nullptr, _IONBF, 0);
+  plCrashHandler::SetCrashHandler(&plCrashHandler_WriteMiniDump::g_Instance);
 
   plStartup::StartupCoreSystems();
 
@@ -561,6 +569,9 @@ int main(int argc, const char** argv)
   RunComponentUxTests(Check);
   RunPlanPhaseTests(Check);
   RunAiNavigationTests(Check);
+  RunBuildingBlocksTests(Check);
+  RunStarterControllerTests(Check);
+  RunAiBlocksTests(Check);
 
   std::printf("\n%u checks, %u failed\n", s_uiChecks, s_uiFailures);
 

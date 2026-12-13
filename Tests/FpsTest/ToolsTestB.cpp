@@ -7,7 +7,7 @@
 #include <FpsPlugin/Damage/FpsDamage.h>
 #include <FpsPlugin/Damage/FpsHealthComponent.h>
 #include <FpsPlugin/Damage/FpsHitZoneComponent.h>
-#include <FpsPlugin/GameMode/FpsGameModeComponent.h>
+#include <FpsGameFramework/GameMode/FpsGameModeComponent.h>
 
 // The editor tools' maths (Waves editor, Damage Trace panel) is UI free; the program compiles those files directly.
 #include <EditorPluginFps/DamageTrace/FpsDamageWhatIf.cpp>

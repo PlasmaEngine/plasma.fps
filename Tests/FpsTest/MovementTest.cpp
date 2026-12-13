@@ -4,7 +4,7 @@
 #include <FpsPlugin/Character/FpsMovementProfile.h>
 #include <Core/World/World.h>
 #include <FpsPlugin/Core/FpsMessages.h>
-#include <FpsPlugin/GameMode/FpsAiShooterComponent.h>
+#include <FpsGameFramework/GameMode/FpsAiShooterComponent.h>
 #include <FpsPlugin/Items/FpsDoorComponent.h>
 #include <FpsPlugin/Player/FpsViewmodelComponent.h>
 #include <FpsPlugin/Weapons/FpsWeaponComponent.h>

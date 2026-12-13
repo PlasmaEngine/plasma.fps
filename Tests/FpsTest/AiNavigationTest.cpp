@@ -3,7 +3,7 @@
 #include <Core/Interfaces/NavmeshGeoWorldModule.h>
 #include <Core/World/World.h>
 #include <Foundation/Math/BoundingBox.h>
-#include <FpsPlugin/GameMode/FpsAiMover.h>
+#include <FpsGameFramework/GameMode/FpsAiMover.h>
 
 // The FPS AI walks plasma.ai navmesh paths: on a U-shaped floor the straight line from start to goal crosses a gap,
 // and the agent has to walk round through the connecting strip. The floor comes from a navmesh geometry module of

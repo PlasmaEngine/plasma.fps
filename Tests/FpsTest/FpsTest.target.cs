@@ -14,6 +14,7 @@ public class FpsTestTarget : TargetRules
         UsePCHFiles = false;
         UseUnityBuild = false;
         TargetDependencies.Add("FpsPlugin");
+        TargetDependencies.Add("FpsGameFramework");
         ExtraModules.Add("FpsTestModule");
     }
 }

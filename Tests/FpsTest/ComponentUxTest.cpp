@@ -10,13 +10,13 @@
 #include <FpsPlugin/Core/FpsMessages.h>
 #include <FpsPlugin/Core/FpsProfiles.h>
 #include <FpsPlugin/Damage/FpsHealthComponent.h>
-#include <FpsPlugin/GameMode/FpsAiShooterComponent.h>
-#include <FpsPlugin/GameMode/FpsGameModeData.h>
-#include <FpsPlugin/GameMode/FpsGameSession.h>
-#include <FpsPlugin/GameMode/FpsLevelComponent.h>
+#include <FpsGameFramework/GameMode/FpsAiShooterComponent.h>
+#include <FpsGameFramework/GameMode/FpsGameModeData.h>
+#include <FpsGameFramework/GameMode/FpsGameSession.h>
+#include <FpsGameFramework/GameMode/FpsLevelComponent.h>
 #include <FpsPlugin/Items/FpsInventoryComponent.h>
 #include <FpsPlugin/Items/FpsPickupComponent.h>
-#include <FpsPlugin/Player/FpsPlayerComponent.h>
+#include <FpsPlugin/Core/FpsActorComponent.h>
 
 // The component UX pass: pickup grants, shared profiles (AI, health, controls) and spawn points kept for some modes.
 // Profiles and modes come from memory, like the game mode tests.
@@ -156,10 +156,8 @@ namespace
   {
     MemoryLoader<plFpsAiProfile> aiLoader;
     MemoryLoader<plFpsHealthProfile> healthLoader;
-    MemoryLoader<plFpsControls> controlsLoader;
     plResourceManager::SetResourceTypeLoader<plFpsAiProfileResource>(&aiLoader);
     plResourceManager::SetResourceTypeLoader<plFpsHealthProfileResource>(&healthLoader);
-    plResourceManager::SetResourceTypeLoader<plFpsControlsResource>(&controlsLoader);
 
     plFpsAiProfile elite;
     elite.m_fAimError = 0.5f;
@@ -172,10 +170,6 @@ namespace
     tough.m_fStartHealth = 250.0f;
     tough.m_Resistances.ExpandAndGetRef().m_sDamageType = "Explosive";
     healthLoader.m_Assets["Test/Tough"] = &tough;
-
-    plFpsControls controls;
-    controls.m_Actions.m_sFire = "Shoot";
-    controlsLoader.m_Assets["Test/Controls"] = &controls;
 
     {
       TestWorld w;
@@ -190,11 +184,6 @@ namespace
       plFpsHealthComponent::CreateComponent(pGrunt, pHealth);
       pHealth->m_sProfile = "Test/Tough";
 
-      plGameObject* pPlayerObject = CreateObject(w.m_World, "Player");
-      plFpsPlayerComponent* pPlayer = nullptr;
-      plFpsPlayerComponent::CreateComponent(pPlayerObject, pPlayer);
-      pPlayer->m_sControls = "Test/Controls";
-
       plFpsAiShooterComponent* pPlain = nullptr;
       plFpsAiShooterComponent::CreateComponent(CreateObject(w.m_World, "Plain"), pPlain);
       pPlain->m_fAimError = 7.0f;
@@ -205,9 +194,7 @@ namespace
       check(pAi->m_ReactionTime == plTime::MakeFromSeconds(0.15), "every value of it", pAi->m_ReactionTime.GetSeconds());
       check(pPlain->m_fAimError == 7.0f, "an AI without a profile keeps its own", pPlain->m_fAimError);
       check(pHealth->GetHealth() == 250.0f && pHealth->m_fMaxHealth == 300.0f, "a Health Profile sets the start and maximum health", pHealth->GetHealth());
-      check(pHealth->m_Resistances.GetCount() == 1 && pHealth->m_Resistances[0].m_sDamageType == "Explosive", "and its resistances", pHealth->m_Resistances.GetCount());
-      check(pPlayer->m_Actions.m_sFire == "Shoot", "a Controls asset sets the player's action names", 0);
-    }
+      check(pHealth->m_Resistances.GetCount() == 1 && pHealth->m_Resistances[0].m_sDamageType == "Explosive", "and its resistances", pHealth->m_Resistances.GetCount());    }
 
     {
       // a missing profile: a warning, the component keeps its values
@@ -223,7 +210,6 @@ namespace
     plResourceManager::FreeAllUnusedResources();
     plResourceManager::SetResourceTypeLoader<plFpsAiProfileResource>(nullptr);
     plResourceManager::SetResourceTypeLoader<plFpsHealthProfileResource>(nullptr);
-    plResourceManager::SetResourceTypeLoader<plFpsControlsResource>(nullptr);
   }
 
   void TestSpawnModes(CheckFunc check)
@@ -258,8 +244,8 @@ namespace
       pMinePoint->m_Modes.PushBack("Test/Dm");
 
       plGameObject* pPlayerObject = CreateObject(w.m_World, "Player");
-      plFpsPlayerComponent* pPlayer = nullptr;
-      plFpsPlayerComponent::CreateComponent(pPlayerObject, pPlayer);
+      plFpsActorComponent* pPlayer = nullptr;
+      plFpsActorComponent::CreateComponent(pPlayerObject, pPlayer);
 
       w.m_World.Update();
       w.m_World.Update();
