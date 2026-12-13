@@ -1,5 +1,6 @@
-// plasma.fps — FPS framework: player movement, health and damage, weapons, inventory, pickups, interaction,
-// viewmodel, HUD, accessibility, game modes, AI combat, editor tools, and multiplayer authority hooks.
+// plasma.fps — FPS building blocks (actor, character and movement abilities, health and damage, weapons, equipment,
+// inventory, interaction, view feedback, aim assist, viewmodel) driven by your own controller in C++, C#, AngelScript or
+// Visual Script, plus an optional game layer (game modes, AI shooters, HUD, menus) and editor tools.
 //
 // The AUTHORED manifest, kept in source next to the plugin. Component hashes and sizes are NOT
 // here: the packaging step computes those and emits them into the published manifest.
@@ -9,7 +10,7 @@
 PackageInfo
 {
 	string %Id{"plasma.fps"}
-	string %Version{"1.1.0"}
+	string %Version{"2.0.0"}
 	string %Publisher{"PlasmaTechnology"}
 	string %License{"MIT"}
 	string %Homepage{"https://plasmagameengine.com"}
@@ -20,13 +21,15 @@ PackageInfo
 
 	string %DisplayName{"FPS Framework"}
 	string %Category{"Gameplay"}
-	string %Description{"A first-person shooter framework: FPS movement (walk, sprint, crouch, slope-aware slide, jump, fall damage, ladders, mantle, swim, stamina, lean), health and armour with damage types, hit zones and ragdoll death, data-driven weapons (hitscan with penetration, bouncing/fused projectiles, melee, select-fire/alt-fire, spread, recoil patterns, damage falloff, reload, ADS camera zoom), inventory with weapon drops and world visuals, pickups, Use interaction, a procedural wall-retracting viewmodel, aspect-aware HUD with markers/scoreboard/accessibility, gamepad aim assist, spatial AI with squad firing budgets and optional navigation hooks, layered character animation, multi-squad waves and objective modes (Deathmatch, TDM, Waves, Domination, KOTH, Elimination), multiplayer authority hooks, and Weapon Lab / Movement / Waves / Damage Trace editor tools.
+	string %Description{"Building blocks for first-person shooters. Each block takes commands, answers queries and raises events, and your own controller drives them in C++, C#, AngelScript or Visual Script: an actor (player or not, view, match statistics), a character (walk, sprint, crouch, jump, fall damage) with slide, mantle, ladder, swim, lean and stamina as ability components, health and armour with damage types, hit zones and ragdoll death, data-driven weapons (hitscan with penetration, bouncing/fused projectiles, melee, select-fire/alt-fire, spread, recoil patterns, damage falloff, reload, ADS zoom), quick melee and throwables, inventory with weapon drops, pickups and interaction, view feedback, gamepad aim assist and a procedural viewmodel. Starter player controllers in all four languages, copied into your project by Create FPS Player.
+
+An optional game layer adds game modes (Deathmatch, TDM, Waves, Domination, KOTH, Elimination) with multi-squad waves and missions, AI shooters with squad firing budgets, an aspect-aware HUD and menus, multiplayer authority hooks, and the Weapon Lab / Movement / Waves / Damage Trace editor tools.
 
 Built on the engine's packages rather than beside them: Jolt Physics (character, ragdolls, triggers), Gameplay Cameras, AI (navigation, perception, squads, cover, encounters), Game UI (HUD and menus) and Particles (effects)."}
 
 	string %EditorPlugins{"plEditorPluginFps"}
 	string %EditorEnginePlugins{"plEnginePluginFps"}
-	string %RuntimePlugins{"plFpsPlugin"}
+	string %RuntimePlugins{"plFpsPlugin", "plFpsGameFramework"}
 	string %PackageDependencies{}
 
 	Requires { string %Id{"plasma.jolt"} string %Range{"^1.0"} }
@@ -36,7 +39,7 @@ Built on the engine's packages rather than beside them: Jolt Physics (character,
 	Requires { string %Id{"plasma.particles"} string %Range{"^1.10"} }
 
 	// ---- assets ---------------------------------------------------------------
-	// Zero-dependency starter damage types, movement & controls profiles, built-in game modes, and editor shape icons.
+	// Zero-dependency starter damage types, movement profiles, built-in game modes, and editor shape icons.
 	Mount { string %Path{"Assets"} string %RootName{"plasma.fps"} bool %Writable{false} }
 
 	// Titles of the Waves and Damage Trace panels.
@@ -48,6 +51,7 @@ Built on the engine's packages rather than beside them: Jolt Physics (character,
 	Component { string %Name{"editor-win64"} string %Platform{"win64"} }
 	Component { string %Name{"runtime-linux64"} string %Platform{"linux64"} }
 	Component { string %Name{"editor-linux64"} string %Platform{"linux64"} }
-	Component { string %Name{"tool"} string %Platform{"any"} string %Path{"EditorIcons"} }
+	// the editor's icons, and the starters Create FPS Player copies into a project
+	Component { string %Name{"tool"} string %Platform{"any"} string %Path{"EditorIcons", "Samples"} }
 	Component { string %Name{"localization"} string %Platform{"any"} }
 }

@@ -1,22 +1,42 @@
 # FPS Framework (`plasma.fps`)
 
-A first-person shooter framework for Plasma Engine: a physics character, health and damage, weapons, inventory,
-pickups, interaction, a viewmodel, a HUD, AI opponents and game modes. A project builds an FPS by placing components
-and authoring weapon, damage and game mode assets; the package brings the code and starter assets.
+Building blocks for first-person shooters in Plasma Engine: a physics character with movement abilities, health and
+damage, weapons, equipment, inventory, interaction, view feedback, aim assist and a viewmodel. Each block takes
+commands, answers queries and raises events. Your game decides what the input does, in C++, C#, AngelScript or Visual
+Script.
+
+A second, optional plugin brings ready-made game rules on top: game modes, missions, AI shooters, a HUD and menus.
 
 ## What is in it
 
-| Area | Contents |
+| Plugin | Area | Contents |
+| --- | --- | --- |
+| `plFpsPlugin` | **Actor** | `plFpsActorComponent`: who a character is (a local player or not), what it sees through, match statistics, and whether input is allowed now. |
+| | **Character** | Walk, sprint, crouch and jump on a Jolt character, fall damage. Slide, mantle, ladder, swim, lean and stamina are ability components: add one to get it. |
+| | **Damage** | Health and armour, damage types, hit zones, damage falloff. |
+| | **Weapons** | Data-driven hitscan (with penetration), projectiles that bounce or fuse, melee, select-fire and alt-fire, spread, recoil patterns, reload and aim-down-sights zoom. Quick melee and throwables on `plFpsEquipmentComponent`. |
+| | **Items** | Inventory with weapon drops and world visuals, pickups, interactables (doors) and `plFpsInteractorComponent`, which finds them and uses them. |
+| | **View** | View feedback (zoom, lean roll, shake), gamepad aim assist, a procedural viewmodel that retracts at walls. |
+| `plFpsGameFramework` | **Game modes** | Deathmatch, Team Deathmatch, Waves, Domination, King of the Hill and Elimination, with multi-squad waves, missions and multiplayer authority hooks. |
+| | **AI** | Shooter bots that move on `plasma.ai` navmesh paths with crowd avoidance, take cover and fire within squad budgets. They drive the same blocks as a player. |
+| | **HUD and menus** | An aspect-aware HUD with markers, a scoreboard and accessibility options, and the menus, built on Game UI. |
+| Editor | **Tools** | Weapon Lab, Movement, Waves and Damage Trace panels, and **Create FPS Player**. |
+
+## Starter controllers
+
+The blocks read no input. A controller does: it reads your input map and calls the blocks' commands.
+`Samples/FpsStarter` has the same starter player controller in four languages:
+
+| Language | File |
 | --- | --- |
-| **Character** | Walk, sprint, crouch, slope-aware slide, jump, fall damage, ladders, mantle, swim, stamina and lean on a Jolt character. Layered character animation and ragdoll death. |
-| **Damage** | Health and armour, damage types, hit zones, damage falloff. |
-| **Weapons** | Data-driven hitscan (with penetration), projectiles that bounce or fuse, melee, select-fire and alt-fire, spread, recoil patterns, reload and aim-down-sights zoom. |
-| **Items** | Inventory with weapon drops and world visuals, pickups and Use interaction, such as doors. |
-| **Player** | Input actions, a procedural viewmodel that retracts at walls, gamepad aim assist. |
-| **HUD and menus** | An aspect-aware HUD with markers, a scoreboard and accessibility options, built on Game UI. |
-| **AI** | Bots that move on `plasma.ai` navmesh paths with crowd avoidance, take cover, and fire within squad budgets. |
-| **Game modes** | Deathmatch, Team Deathmatch, Waves, Domination, King of the Hill and Elimination, with multi-squad waves, missions and multiplayer authority hooks. |
-| **Editor tools** | Weapon Lab, Movement, Waves and Damage Trace panels. |
+| C# | `Samples/FpsStarter/CSharp/FpsStarterPlayer.cs` |
+| C++ | `Samples/FpsStarter/Cpp/FpsStarterPlayerComponent.h/.cpp` |
+| AngelScript | `Samples/FpsStarter/AngelScript/FpsStarterPlayer.as` |
+| Visual Script | `Samples/FpsStarter/VisualScript/FpsStarterPlayer.plVisualScriptClassAsset` |
+
+**Tools > FPS > Create FPS Player** copies the controller in the language you pick, the starter input map
+(`FpsStarterInput`) and a player into your project. The copies are yours to change; the package never overwrites
+them.
 
 ## Packages it needs
 
@@ -24,26 +44,30 @@ and authoring weapon, damage and game mode assets; the package brings the code a
 | --- | --- |
 | `plasma.jolt` | The character, ragdolls and triggers. |
 | `plasma.cameras` | Gameplay camera modifiers, such as the camera shake when the player is hit. |
-| `plasma.ai` | Navigation, perception, squads and cover for the bots. |
+| `plasma.ai` | Doors carve the navmesh; navigation, perception, squads and cover for the bots. |
 | `plasma.gameui` | The HUD and menus. |
 | `plasma.particles` | Particle effects in the weapon and impact effect prefabs. |
 
 ## Layout
 
 ```
-Source/FpsPlugin/          runtime plugin (plFpsPlugin): Character, Damage, Weapons, Items, Player, Hud, Menu, GameMode
+Source/FpsPlugin/          runtime plugin (plFpsPlugin): the building blocks
+Source/FpsGameFramework/   runtime plugin (plFpsGameFramework): game modes, AI shooters, HUD, menus, scene validation
 Source/EnginePluginFps/    editor engine plugin: the Damage Trace view
-Source/EditorPluginFps/    editor plugin: asset editors, game mode and waves editors, tool panels
+Source/EditorPluginFps/    editor plugin: asset editors, game mode and waves editors, tool panels, Create FPS Player
+Samples/FpsStarter/        starter controllers in four languages and the starter input map
 Tests/FpsTest/             headless tests
-Assets/                    starter damage types, movement and controls profiles, game modes, editor shape icons
+Assets/                    starter damage types, movement profiles, game modes, editor shape icons
 EditorIcons/               component icons for the editor UI
 Utilities/GenerateIcons.py regenerates the icon sets
+Documentation/             manual pages, including the 1.x to 2.0 migration
 ```
 
 ## Building
 
 ```bash
 PLASMA_SDK_ROOT=<engine checkout> plasmabuild build FpsPlugin
+PLASMA_SDK_ROOT=<engine checkout> plasmabuild build FpsGameFramework
 PLASMA_SDK_ROOT=<engine checkout> plasmabuild build EnginePluginFps
 PLASMA_SDK_ROOT=<engine checkout> plasmabuild build EditorPluginFps
 PLASMA_SDK_ROOT=<engine checkout> plasmabuild build FpsTest
