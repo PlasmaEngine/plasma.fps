@@ -1,13 +1,10 @@
 #include <FpsPlugin/FpsPCH.h>
 
-#include <CamerasPlugin/Core/CameraDirectorComponent.h>
 #include <CamerasPlugin/Core/CameraMessages.h>
-#include <CamerasPlugin/Core/CameraWorldModule.h>
-#include <CamerasPlugin/Modifiers/EffectModifiers.h>
-#include <FpsPlugin/Player/FpsPlayerComponent.h>
 #include <Core/WorldSerializer/WorldReader.h>
 #include <Core/WorldSerializer/WorldWriter.h>
 #include <FpsPlugin/Character/FpsCharacterComponent.h>
+#include <FpsPlugin/Core/FpsActorComponent.h>
 #include <FpsPlugin/Core/FpsMessages.h>
 #include <FpsPlugin/Core/FpsWorldModule.h>
 #include <FpsPlugin/Damage/FpsHealthComponent.h>
@@ -42,6 +39,12 @@ PL_BEGIN_COMPONENT_TYPE(plFpsWeaponComponent, 1, plComponentMode::Dynamic)
     PL_SCRIPT_FUNCTION_PROPERTY(GetReserveAmmo),
     PL_SCRIPT_FUNCTION_PROPERTY(IsAiming),
     PL_SCRIPT_FUNCTION_PROPERTY(GetCurrentSpread),
+    PL_SCRIPT_FUNCTION_PROPERTY(GetAimAmount),
+    PL_SCRIPT_FUNCTION_PROPERTY(GetAimMoveScale),
+    PL_SCRIPT_FUNCTION_PROPERTY(GetAimLookScale),
+    PL_SCRIPT_FUNCTION_PROPERTY(IsReloading),
+    PL_SCRIPT_FUNCTION_PROPERTY(GetStateInt),
+    PL_SCRIPT_FUNCTION_PROPERTY(GetReloadProgress),
   }
   PL_END_FUNCTIONS;
 }
@@ -101,32 +104,19 @@ void plFpsWeaponComponent::OnDeactivated()
 
 void plFpsWeaponComponent::UpdateCameraZoom(const plFpsWeaponData* pData, bool bZoomed)
 {
-  const plFpsPlayerComponent* pPlayer = plFpsUtils::FindComponentInParents<plFpsPlayerComponent>(GetOwner());
-  if (pPlayer == nullptr)
-    return;
-
-  plCameraWorldModule* pCamMod = GetWorld()->GetModule<plCameraWorldModule>();
-  if (pCamMod == nullptr)
-    return;
-
-  plCameraDirectorComponent* pDirector = pCamMod->FindDirector(pPlayer->m_uiPlayerIndex);
-  if (pDirector == nullptr)
-    return;
+  // the weapon decides when the view zooms (aim, reload, sprint), with the weapon's own field of view and look scale
+  plMsgFpsViewFeedback msg;
+  msg.m_Type = plFpsViewFeedbackType::Zoom;
+  msg.m_bZoomed = bZoomed;
+  if (pData != nullptr)
+  {
+    msg.m_fFovScale = pData->m_fAimFovScale;
+    msg.m_fLookScale = pData->m_fAimLookScale;
+    msg.m_BlendTime = pData->m_AimTime;
+  }
 
   m_bCameraZoomDriven = true;
-  pDirector->ForEachModifier<plCameraZoomModifier>([&](plCameraZoomModifier* pZoom)
-  {
-    // Weapon component owns ADS zoom so reload/sprint/toggle-ADS and per-weapon FOV scale stay authoritative.
-    if (!pZoom->m_sAction.IsEmpty())
-      pZoom->m_sAction.Clear();
-    if (pData != nullptr)
-    {
-      pZoom->m_fFovScale = plMath::Clamp(pData->m_fAimFovScale, 0.05f, 1.0f);
-      pZoom->m_BlendTime = pData->m_AimTime;
-      pZoom->m_fLookScale = plMath::Clamp(pData->m_fAimLookScale, 0.05f, 1.0f);
-    }
-  });
-  pDirector->SetZoomed(bZoomed);
+  plFpsActorComponent::SendViewFeedback(GetOwner(), msg);
 }
 
 void plFpsWeaponComponent::OnSimulationStarted()
@@ -325,6 +315,18 @@ plUInt32 plFpsWeaponComponent::TakeReserve(const plFpsWeaponData& data, plUInt32
   return m_bInfiniteReserve ? uiWanted : 0;
 }
 
+float plFpsWeaponComponent::GetAimMoveScale() const
+{
+  const plFpsWeaponData* pData = m_bAiming ? AcquireData() : nullptr;
+  return pData ? pData->m_fAimMoveScale : 1.0f;
+}
+
+float plFpsWeaponComponent::GetAimLookScale() const
+{
+  const plFpsWeaponData* pData = m_fAimAmount > 0.001f ? AcquireData() : nullptr;
+  return pData ? plMath::Lerp(1.0f, pData->m_fAimLookScale, m_fAimAmount) : 1.0f;
+}
+
 float plFpsWeaponComponent::GetReloadProgress() const
 {
   if (m_State != plFpsWeaponState::Reloading || m_fStateDuration <= 0.0f)
@@ -408,6 +410,11 @@ void plFpsWeaponComponent::FinishReload(const plFpsWeaponData& data)
     m_uiMagazine = data.m_uiMagazineSize;
 
   m_State = m_bLowered ? plFpsWeaponState::Lowered : plFpsWeaponState::Ready;
+
+  plMsgFpsReloaded reloaded;
+  reloaded.m_uiAmmoInMagazine = m_uiMagazine;
+  reloaded.m_uiReserveAmmo = GetReserveAmmo();
+  plFpsActorComponent::SendToActor(GetOwner(), reloaded);
 }
 
 bool plFpsWeaponComponent::FireOnce()

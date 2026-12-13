@@ -121,7 +121,7 @@ using plFpsPickupComponentManager = plComponentManagerSimple<class plFpsPickupCo
 
 /// \brief Something a player picks up by walking over it: a weapon, ammo, health, armour or an item.
 ///
-/// Players (plFpsPlayerComponent) within Radius take it when it is of use to them: a full-health player leaves a medkit
+/// Players (plFpsActorComponent) within Radius take it when it is of use to them: a full-health player leaves a medkit
 /// where it is. Afterwards the pickup hides its children and comes back after Respawn Time, or is deleted when Respawn
 /// Time is zero. Raises an ItemPickedUp game event.
 class PL_FPS_DLL plFpsPickupComponent : public plComponent
