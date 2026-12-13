@@ -15,6 +15,7 @@ public class EditorPluginFpsTarget : TargetRules
         UseAdaptiveUnityBuild = false;
         UseIncrementalLinking = true;
         TargetDependencies.Add("FpsPlugin");
+        TargetDependencies.Add("FpsGameFramework");
         TargetDependencies.Add("EnginePluginFps");
         ExtraModules.Add("EditorPluginFpsModule");
     }

@@ -10,8 +10,10 @@ public class EditorPluginFpsModule : ModuleRules
 
         PlasmaPackageSdk.ConfigureEditorSdkConsumer(this, context);
         PlasmaPackageSdk.AddPackagePluginImport(this, context, "Source/FpsPlugin", "plFpsPlugin");
+        PlasmaPackageSdk.AddPackagePluginImport(this, context, "Source/FpsGameFramework", "plFpsGameFramework");
         PlasmaPackageSdk.ConfigureJoltSibling(this, context);
         PlasmaPackageSdk.ConfigureCamerasSibling(this, context);
+        PlasmaPackageSdk.ConfigureAiSibling(this, context);
 
         // the package's icon folder is registered with the engine-drawn editor UI
         PlasmaPackageSdk.AddImportLibrary(this, context, "plEditorUi");

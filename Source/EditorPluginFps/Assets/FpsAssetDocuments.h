@@ -51,7 +51,7 @@ public:
   plFpsMovementProfileAssetDocument(plStringView sDocumentPath);
 };
 
-/// \brief The shared-settings assets (AI Profile, Health Profile, Locomotion Set, Controls): one data object each, edited
+/// \brief The shared-settings assets (AI Profile, Health Profile, Locomotion Set): one data object each, edited
 /// in the property grid.
 #define PL_FPS_DECLARE_PROFILE_DOCUMENT(NAME)                                \
   class PL_EDITORPLUGINFPS_DLL NAME : public plFpsDataAssetDocument          \
@@ -65,7 +65,6 @@ public:
 PL_FPS_DECLARE_PROFILE_DOCUMENT(plFpsAiProfileAssetDocument);
 PL_FPS_DECLARE_PROFILE_DOCUMENT(plFpsHealthProfileAssetDocument);
 PL_FPS_DECLARE_PROFILE_DOCUMENT(plFpsLocomotionSetAssetDocument);
-PL_FPS_DECLARE_PROFILE_DOCUMENT(plFpsControlsAssetDocument);
 
 /// \brief The document manager of both FPS asset types ("FpsWeapon" and "FpsMovementProfile", category Gameplay).
 /// Opens their document windows.
@@ -98,7 +97,6 @@ private:
   plAssetDocumentTypeDescriptor m_AiProfileType;
   plAssetDocumentTypeDescriptor m_HealthProfileType;
   plAssetDocumentTypeDescriptor m_LocomotionSetType;
-  plAssetDocumentTypeDescriptor m_ControlsType;
 
   void InitType(plAssetDocumentTypeDescriptor& ref_type, const char* szName, const plRTTI* pDocumentType);
 };
