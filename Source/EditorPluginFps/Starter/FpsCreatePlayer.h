@@ -34,7 +34,7 @@ namespace plFpsCreatePlayer
   {
     plDynamicArray<plString> m_Copied; ///< project-relative paths of the files written
     plDynamicArray<plString> m_Kept;   ///< files that already existed and were left alone
-    plDynamicArray<plString> m_Missing; ///< starter files the package does not ship (yet)
+    plDynamicArray<plString> m_Missing; ///< starter files missing from the package (a broken install)
     plString m_sNextStep;              ///< what the user does next, in one sentence
     bool m_bFailed = false;
   };

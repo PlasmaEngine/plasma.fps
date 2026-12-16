@@ -34,9 +34,12 @@ The blocks read no input. A controller does: it reads your input map and calls t
 | AngelScript | `Samples/FpsStarter/AngelScript/FpsStarterPlayer.as` |
 | Visual Script | `Samples/FpsStarter/VisualScript/FpsStarterPlayer.plVisualScriptClassAsset` |
 
-**Tools > FPS > Create FPS Player** copies the controller in the language you pick, the starter input map
-(`FpsStarterInput`) and a player into your project. The copies are yours to change; the package never overwrites
-them.
+**Tools > Create FPS Player** (in a scene window) copies the controller in the language you pick, the starter input
+map (`FpsStarterInput`) and the starter player prefab (`Samples/FpsStarter/Prefabs/FpsStarterPlayer.plPrefab`, a player
+with every block, a first-person camera and a Jolt character) into your project. When the project names no Input
+Action Map in its startup settings, the starter input map becomes it. **Tools > Create FPS Enemy**, **Create FPS
+Objective** and **Create FPS Rules** copy the starter enemy brain, mission objective and game mode rules the same way.
+All four starters exist in all four languages. The copies are yours to change; the package never overwrites them.
 
 ## Packages it needs
 

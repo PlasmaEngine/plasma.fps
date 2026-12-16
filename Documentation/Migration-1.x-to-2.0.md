@@ -9,8 +9,9 @@ that you own reads the input and drives them. 2.0 is a major version: a project 
 1. Open the player prefab and remove the **Fps Player** component (it no longer exists, so the editor shows it as an
    unknown component).
 2. Add the blocks it used to do the work of (table below).
-3. Run **Tools > FPS > Create FPS Player**, pick a language, and put the copied controller on the player instead of
-   creating the new player it also makes. Or copy the controller component from the new player.
+3. Run **Tools > Create FPS Player**, pick a language, and put the copied controller on your player. The tool also
+   copies a starter player prefab (`FpsStarter/FpsStarterPlayer`) with all the blocks, to compare with yours or to use
+   instead.
 
 ## Where each part went
 
@@ -57,8 +58,10 @@ headers changes `FpsPlugin/GameMode/`, `FpsPlugin/Hud/` and `FpsPlugin/Menu/` to
 ## Events
 
 Blocks raise their events on the actor's root object, where a controller listens: `plMsgFpsJumped`, `plMsgFpsLanded`,
-`plMsgFpsReloaded`, `plMsgFpsAmmoChanged`, `plMsgFpsWeaponEquipped`, `plMsgFpsInventoryChanged`,
-`plMsgFpsFocusChanged`, plus the 1.x damage and death messages.
+`plMsgFpsMovementStateChanged`, `plMsgFpsWeaponFired`, `plMsgFpsReloaded`, `plMsgFpsWeaponEquipped`,
+`plMsgFpsMeleeSwing`, `plMsgFpsThrown`, `plMsgFpsFocusChanged`, plus the 1.x damage and death messages. There are no
+ammunition or inventory change messages: read `GetAmmoInMagazine()`, `GetReserveAmmo()` and the inventory's queries
+when you need them.
 
 ## Scripted play tests
 

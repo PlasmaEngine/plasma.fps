@@ -1,0 +1,4156 @@
+HeaderV2
+{
+o
+{
+	Uuid %id{u4{14424937214047658912,5592104636922851472}}
+	s %t{"plAssetDocumentInfo"}
+	u3 %v{3}
+	s %n{"Header"}
+	p
+	{
+		s %AssetType{"VisualScriptClass"}
+		VarArray %Dependencies{}
+		Uuid %DocumentID{u4{14424937214047658912,5592104636922851472}}
+		u4 %Hash{3399195512912313244}
+		Uuid %ImportRecord{u4{10382373216252981382,12655160982219781233}}
+		VarArray %MetaInfo
+		{
+			Uuid{u4{12587920964777906651,9527646598821272972}}
+		}
+		VarArray %Outputs{}
+		VarArray %PackageDeps{}
+		VarArray %References{}
+	}
+}
+o
+{
+	Uuid %id{u4{8269133080502864223,9508121688885512638}}
+	s %t{"plExposedParameter"}
+	u3 %v{3}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		i3 %DefaultValue{1500}
+		s %Name{"ScoreTarget"}
+		s %Type{"plInt32"}
+	}
+}
+o
+{
+	Uuid %id{u4{12587920964777906651,9527646598821272972}}
+	s %t{"plExposedParameters"}
+	u3 %v{4}
+	p
+	{
+		VarArray %Parameters
+		{
+			Uuid{u4{894855043073228845,15054926961197545245}}
+			Uuid{u4{8269133080502864223,9508121688885512638}}
+			Uuid{u4{13136042544854589613,12452096359765214322}}
+			Uuid{u4{5630850124720134052,16831513263225378000}}
+		}
+		Uuid %SubAssetGuid{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{13136042544854589613,12452096359765214322}}
+	s %t{"plExposedParameter"}
+	u3 %v{3}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		i3 %DefaultValue{100}
+		s %Name{"KillPoints"}
+		s %Type{"plInt32"}
+	}
+}
+o
+{
+	Uuid %id{u4{10382373216252981382,12655160982219781233}}
+	s %t{"plAssetImportRecord"}
+	u3 %v{1}
+	p
+	{
+		s %GeneratorGroup{""}
+		s %Method{""}
+		s %Preset{""}
+		u4 %PresetHash{0}
+		s %RuleFile{""}
+		u3 %RuleIndex{0}
+	}
+}
+o
+{
+	Uuid %id{u4{894855043073228845,15054926961197545245}}
+	s %t{"plExposedParameter"}
+	u3 %v{3}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		f %DefaultValue{0x00009643}
+		s %Name{"TimeLimit"}
+		s %Type{"float"}
+	}
+}
+o
+{
+	Uuid %id{u4{5630850124720134052,16831513263225378000}}
+	s %t{"plExposedParameter"}
+	u3 %v{3}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		f %DefaultValue{0x00004040}
+		s %Name{"FreezeSeconds"}
+		s %Type{"float"}
+	}
+}
+}
+Objects
+{
+o
+{
+	Uuid %id{u4{15566179005292521119,4627692062594204736}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{12627479614787438729,4629134378058952374}}
+		s %SourcePin{""}
+		Uuid %Target{u4{16410373197488044949,5277537703663286704}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{12627479614787438729,4629134378058952374}}
+	s %t{"VisualScriptNode_Builtin_SetVariable"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"Running"}
+		Vec2 %Node::Pos{f{0x0000A043,0x00001644}}
+		Uuid %Scope{u4{0,0}}
+		b %Value{0}
+	}
+}
+o
+{
+	Uuid %id{u4{1912578656748040596,4633428816122232849}}
+	s %t{"plVisualScriptExpressionVariable"}
+	u3 %v{1}
+	p
+	{
+		HashedString %Name{s{"seconds"}}
+		s %Type{"plVisualScriptExpressionDataType::Float"}
+	}
+}
+o
+{
+	Uuid %id{u4{16228077418647354515,4637340283477486964}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{17136971323613624210,5163954806543220900}}
+		s %SourcePin{"seconds"}
+		Uuid %Target{u4{13312111327668607156,5442882775685576377}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{2122953545063387531,4637367009695645948}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{9605075910196612023,5682743265868292582}}
+		s %SourcePin{"Instigator"}
+		Uuid %Target{u4{17936989122814283956,5672335976637927193}}
+		s %TargetPin{"Object"}
+	}
+}
+o
+{
+	Uuid %id{u4{9742799482751934080,4645577591321726420}}
+	s %t{"plVisualScriptExpressionVariable"}
+	u3 %v{1}
+	p
+	{
+		HashedString %Name{s{"timeLeft"}}
+		s %Type{"plVisualScriptExpressionDataType::Float"}
+	}
+}
+o
+{
+	Uuid %id{u4{17998888526891328644,4660614250289936127}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{15726466339271061156,5453175565979251805}}
+		s %SourcePin{"True"}
+		Uuid %Target{u4{12516612912000600491,5504041742707119954}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{13707557641273315472,4664736177369633340}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{18079730800138105782,5630666307989520139}}
+		s %SourcePin{""}
+		Uuid %Target{u4{4539553204015303850,4917303451530739000}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{2784673805564309901,4669266982577648662}}
+	s %t{"VisualScriptNode_Builtin_GetVariable"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"ScoreTarget"}
+		Vec2 %Node::Pos{f{0,0x0040CE44}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{1339784982393680529,4671431421258963380}}
+	s %t{"VisualScriptNode_FpsRulesComponent::GetTimeLeft"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x00002044,0x00001643}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{278006794308720783,4690461643016931778}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{12516612912000600491,5504041742707119954}}
+		s %SourcePin{"Died"}
+		Uuid %Target{u4{2611194901511339434,5553915985785706028}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{17186286416884374658,4697394281955333021}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{9605075910196612023,5682743265868292582}}
+		s %SourcePin{"Type"}
+		Uuid %Target{u4{12516612912000600491,5504041742707119954}}
+		s %TargetPin{"Value"}
+	}
+}
+o
+{
+	Uuid %id{u4{7219731845774071231,4705315098623194901}}
+	s %t{"VisualScriptNode_Builtin_And"}
+	u3 %v{1}
+	p
+	{
+		b %A{0}
+		b %B{0}
+		Vec2 %Node::Pos{f{0x00007044,0x00001644}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{3670428967421513397,4714577624546774579}}
+	s %t{"plVisualScriptExpressionVariable"}
+	u3 %v{1}
+	p
+	{
+		HashedString %Name{s{"timeLeft"}}
+		s %Type{"plVisualScriptExpressionDataType::Float"}
+	}
+}
+o
+{
+	Uuid %id{u4{9338070960310116013,4717438499037228715}}
+	s %t{"VisualScriptNode_Builtin_ToInt"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x0000A044,0x00009643}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{10264635637514210728,4723247873166962585}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{6772835763903109550,5571600584893319149}}
+		s %SourcePin{"ones"}
+		Uuid %Target{u4{2537474845512515003,5105982892471130709}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{4298715406598281628,4745411695289618309}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{13903367973139704227,5119495145327683282}}
+		s %SourcePin{"True"}
+		Uuid %Target{u4{8519594265370817939,5246468709265287828}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{14439275463740076684,4752742967793527855}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{1024133336350210487,5173234579519612959}}
+		s %SourcePin{"True"}
+		Uuid %Target{u4{3446940008488610451,5302035057827566929}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{7328196192788597889,4754652069699969357}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{16647401601703066795,5615945391823322751}}
+		s %SourcePin{"Component"}
+		Uuid %Target{u4{16514504904990659749,5073916907784181543}}
+		s %TargetPin{"FpsRulesComponent"}
+	}
+}
+o
+{
+	Uuid %id{u4{4309940926414499501,4760590495602890593}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{16647401601703066795,5615945391823322751}}
+		s %SourcePin{"Component"}
+		Uuid %Target{u4{6603385891999173261,5564483850275894394}}
+		s %TargetPin{"FpsRulesComponent"}
+	}
+}
+o
+{
+	Uuid %id{u4{3852956135649587115,4787166590590196441}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{6137317381129416343,4969141120305807167}}
+		s %SourcePin{"Value"}
+		Uuid %Target{u4{498496393816110749,4810260862984508829}}
+		s %TargetPin{"A"}
+	}
+}
+o
+{
+	Uuid %id{u4{14803215243353168290,4803206737856844519}}
+	s %t{"plVisualScriptExpressionVariable"}
+	u3 %v{1}
+	p
+	{
+		HashedString %Name{s{"timeLimit"}}
+		s %Type{"plVisualScriptExpressionDataType::Float"}
+	}
+}
+o
+{
+	Uuid %id{u4{10561186267859474074,4806516647073679554}}
+	s %t{"VisualScriptNode_Builtin_GetVariable"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"ScoreTarget"}
+		Vec2 %Node::Pos{f{0,0x0080BB44}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{7714091898266734264,4809215968967256130}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{6599852666008024748,5085887024333892084}}
+		s %SourcePin{""}
+		Uuid %Target{u4{15726466339271061156,5453175565979251805}}
+		s %TargetPin{"Condition"}
+	}
+}
+o
+{
+	Uuid %id{u4{498496393816110749,4810260862984508829}}
+	s %t{"VisualScriptNode_Builtin_Compare"}
+	u3 %v{1}
+	p
+	{
+		Invalid %A{}
+		d %B{0}
+		Vec2 %Node::Pos{f{0x0000A043,0x00001643}}
+		s %Operator{"plComparisonOperator::Greater"}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{3137669534998229923,4812422854533744286}}
+	s %t{"VisualScriptNode_Component::GetScriptOwner"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0,0}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{2111746738694260122,4813303555288595998}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{6670977706777226647,5708373025734366606}}
+		s %SourcePin{""}
+		Uuid %Target{u4{14777688531578258866,5130336614463788665}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{14279223813494412204,4820363747094233953}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{7374755011587557305,5069499301910648770}}
+		s %SourcePin{"True"}
+		Uuid %Target{u4{6507645683973086599,5373429874204551533}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{10686628076670134165,4822258546451995403}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{15126781006328133801,5505537005737663830}}
+		s %SourcePin{""}
+		Uuid %Target{u4{13903367973139704227,5119495145327683282}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{8937575597733008285,4858019619279547219}}
+	s %t{"VisualScriptNode_Builtin_GetVariable"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"KillPoints"}
+		Vec2 %Node::Pos{f{0,0x00C0A844}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{14224572073569440683,4859252990776131467}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{16647401601703066795,5615945391823322751}}
+		s %SourcePin{"Component"}
+		Uuid %Target{u4{14777688531578258866,5130336614463788665}}
+		s %TargetPin{"FpsRulesComponent"}
+	}
+}
+o
+{
+	Uuid %id{u4{17790094032004517797,4863464053537619073}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{6217604613332405662,4967195637963522063}}
+		s %SourcePin{""}
+		Uuid %Target{u4{16385580006830507934,4878884973234816377}}
+		s %TargetPin{"Params[2]"}
+	}
+}
+o
+{
+	Uuid %id{u4{16277631573419381899,4865344773124450946}}
+	s %t{"VisualScriptNode_Builtin_GetVariable"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"TimeLimit"}
+		Vec2 %Node::Pos{f{0,0x0000E143}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{16385580006830507934,4878884973234816377}}
+	s %t{"VisualScriptNode_Builtin_String_Format"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x0000C844,0x0000E143}}
+		VarArray %Params
+		{
+			d{0}
+			d{0}
+			d{0}
+			d{0}
+		}
+		Uuid %Scope{u4{0,0}}
+		s %Text{"First to {}  -  {}:{}{} left"}
+	}
+}
+o
+{
+	Uuid %id{u4{13431802416004077478,4884487661224879575}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{3137669534998229923,4812422854533744286}}
+		s %SourcePin{"GameObject"}
+		Uuid %Target{u4{16647401601703066795,5615945391823322751}}
+		s %TargetPin{"GameObject"}
+	}
+}
+o
+{
+	Uuid %id{u4{660788202337116307,4885661723020357021}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{2611194901511339434,5553915985785706028}}
+		s %SourcePin{"True"}
+		Uuid %Target{u4{17936989122814283956,5672335976637927193}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{328076843064115868,4889799686859445896}}
+	s %t{"plVisualScriptExpressionVariable"}
+	u3 %v{1}
+	p
+	{
+		HashedString %Name{s{"minutes"}}
+		s %Type{"plVisualScriptExpressionDataType::Float"}
+	}
+}
+o
+{
+	Uuid %id{u4{2401206992459369605,4910980287766292746}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{16647401601703066795,5615945391823322751}}
+		s %SourcePin{"Component"}
+		Uuid %Target{u4{4327612518904362122,5227013048411119803}}
+		s %TargetPin{"FpsRulesComponent"}
+	}
+}
+o
+{
+	Uuid %id{u4{2294376449294896772,4912187587824704236}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{16647401601703066795,5615945391823322751}}
+		s %SourcePin{"Component"}
+		Uuid %Target{u4{17936989122814283956,5672335976637927193}}
+		s %TargetPin{"FpsRulesComponent"}
+	}
+}
+o
+{
+	Uuid %id{u4{4321143504472469924,4914860497410059104}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{1339784982393680529,4671431421258963380}}
+		s %SourcePin{"Result"}
+		Uuid %Target{u4{6772835763903109550,5571600584893319149}}
+		s %TargetPin{"timeLeft"}
+	}
+}
+o
+{
+	Uuid %id{u4{4539553204015303850,4917303451530739000}}
+	s %t{"VisualScriptNode_Builtin_Branch"}
+	u3 %v{1}
+	p
+	{
+		b %Condition{0}
+		Vec2 %Node::Pos{f{0x0000A044,0x00408344}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{9448485109812859812,4935182966319488589}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{14494390845229979578,5064321850483570343}}
+		s %SourcePin{"Value"}
+		Uuid %Target{u4{16385580006830507934,4878884973234816377}}
+		s %TargetPin{"Params[0]"}
+	}
+}
+o
+{
+	Uuid %id{u4{1815725163786615434,4942985133830882705}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{16385580006830507934,4878884973234816377}}
+		s %SourcePin{""}
+		Uuid %Target{u4{3432694516736551602,5756134931153347634}}
+		s %TargetPin{"Text"}
+	}
+}
+o
+{
+	Uuid %id{u4{2603291527666593719,4947172505722287809}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{16410373197488044949,5277537703663286704}}
+		s %SourcePin{"True"}
+		Uuid %Target{u4{10860077556998802354,5539716494577304965}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{742210044347599294,4959913081923241208}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{16647401601703066795,5615945391823322751}}
+		s %SourcePin{"Component"}
+		Uuid %Target{u4{15931552316137107600,5567091549544475175}}
+		s %TargetPin{"FpsRulesComponent"}
+	}
+}
+o
+{
+	Uuid %id{u4{6217604613332405662,4967195637963522063}}
+	s %t{"VisualScriptNode_Builtin_ToInt"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x0000A044,0x0000E143}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{6137317381129416343,4969141120305807167}}
+	s %t{"VisualScriptNode_Builtin_GetVariable"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"FreezeSeconds"}
+		Vec2 %Node::Pos{f{0,0x00009643}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{4535766612791241358,4971599651342354040}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{16514504904990659749,5073916907784181543}}
+		s %SourcePin{"Result"}
+		Uuid %Target{u4{1024133336350210487,5173234579519612959}}
+		s %TargetPin{"A"}
+	}
+}
+o
+{
+	Uuid %id{u4{4418039225129279119,4991461338095318368}}
+	s %t{"plVisualScriptVariable"}
+	u3 %v{2}
+	p
+	{
+		b %ClampRange{0}
+		b %DefaultValue{0}
+		d %MaxValue{0x000000000000F03F}
+		d %MinValue{0}
+		HashedString %Name{s{"Running"}}
+		plVisualScriptVariableTypeDeclaration %Type
+		{
+			i4 %Type{1}
+			i4 %Category{0}
+			b %Public{0}
+		}
+	}
+}
+o
+{
+	Uuid %id{u4{1808865120962795173,4996685490802028851}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{17936989122814283956,5672335976637927193}}
+		s %SourcePin{""}
+		Uuid %Target{u4{1024133336350210487,5173234579519612959}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{5106820948151678119,4996923796774966220}}
+	s %t{"plVisualScriptVariable"}
+	u3 %v{2}
+	p
+	{
+		b %ClampRange{0}
+		i3 %DefaultValue{100}
+		d %MaxValue{0x000000000000F03F}
+		d %MinValue{0}
+		HashedString %Name{s{"KillPoints"}}
+		plVisualScriptVariableTypeDeclaration %Type
+		{
+			i4 %Type{3}
+			i4 %Category{0}
+			b %Public{1}
+		}
+	}
+}
+o
+{
+	Uuid %id{u4{17320653495666305934,5011195879948843816}}
+	s %t{"VisualScriptNode_Builtin_Not"}
+	u3 %v{1}
+	p
+	{
+		b %A{0}
+		Vec2 %Node::Pos{f{0x0000A043,0x0000E143}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{9917509791891363981,5017039712665972187}}
+	s %t{"VisualScriptNode_Builtin_Not"}
+	u3 %v{1}
+	p
+	{
+		b %A{0}
+		Vec2 %Node::Pos{f{0x00002044,0x0000E143}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{14308066085506074521,5018451346832998992}}
+	s %t{"plVisualScriptExpressionVariable"}
+	u3 %v{1}
+	p
+	{
+		HashedString %Name{s{"freeze"}}
+		s %Type{"plVisualScriptExpressionDataType::Float"}
+	}
+}
+o
+{
+	Uuid %id{u4{14213677342906924989,5039923518939948510}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{8937575597733008285,4858019619279547219}}
+		s %SourcePin{"Value"}
+		Uuid %Target{u4{17936989122814283956,5672335976637927193}}
+		s %TargetPin{"Points"}
+	}
+}
+o
+{
+	Uuid %id{u4{17832287884588472727,5044002430984502727}}
+	s %t{"VisualScriptNode_Builtin_IsValid"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x00002044,0}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{14494390845229979578,5064321850483570343}}
+	s %t{"VisualScriptNode_Builtin_GetVariable"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"ScoreTarget"}
+		Vec2 %Node::Pos{f{0,0x00001645}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{7374755011587557305,5069499301910648770}}
+	s %t{"VisualScriptNode_Builtin_Branch"}
+	u3 %v{1}
+	p
+	{
+		b %Condition{0}
+		Vec2 %Node::Pos{f{0x0000C844,0x00001644}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{196457105234042784,5071835914042075884}}
+	s %t{"VisualScriptNode_Builtin_GetVariable"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"Frozen"}
+		Vec2 %Node::Pos{f{0,0x00400345}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{16514504904990659749,5073916907784181543}}
+	s %t{"VisualScriptNode_FpsRulesComponent::GetScore"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x00002044,0x00009643}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{8595427438626491013,5074313689528794706}}
+	s %t{"VisualScriptNode_Builtin_GetVariable"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"FreezeSeconds"}
+		Vec2 %Node::Pos{f{0,0x00001644}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{5665625238547946636,5079223480603075349}}
+	s %t{"VisualScriptNode_Builtin_GetVariable"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"TimeLimit"}
+		Vec2 %Node::Pos{f{0,0x00A00C45}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{6599852666008024748,5085887024333892084}}
+	s %t{"VisualScriptNode_Builtin_And"}
+	u3 %v{1}
+	p
+	{
+		b %A{0}
+		b %B{0}
+		Vec2 %Node::Pos{f{0x00007044,0x0000E143}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{7688492083799723918,5104264396546282515}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{6507645683973086599,5373429874204551533}}
+		s %SourcePin{"False"}
+		Uuid %Target{u4{12491113935668127628,5375763485456401787}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{2537474845512515003,5105982892471130709}}
+	s %t{"VisualScriptNode_Builtin_ToInt"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x0000A044,0x00001644}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{11411582244803583893,5110489762437353211}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{9917509791891363981,5017039712665972187}}
+		s %SourcePin{""}
+		Uuid %Target{u4{7219731845774071231,4705315098623194901}}
+		s %TargetPin{"B"}
+	}
+}
+o
+{
+	Uuid %id{u4{13857376918772391347,5116880001088536871}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{1795678148412447137,5631774106620341500}}
+		s %SourcePin{""}
+		Uuid %Target{u4{4539553204015303850,4917303451530739000}}
+		s %TargetPin{"Condition"}
+	}
+}
+o
+{
+	Uuid %id{u4{13903367973139704227,5119495145327683282}}
+	s %t{"VisualScriptNode_Builtin_Branch"}
+	u3 %v{1}
+	p
+	{
+		b %Condition{0}
+		Vec2 %Node::Pos{f{0x00007044,0}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{11305112986560762037,5128313921200422401}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{10110179001356765842,5392691312199852817}}
+		s %SourcePin{"seconds"}
+		Uuid %Target{u4{14777688531578258866,5130336614463788665}}
+		s %TargetPin{"Seconds"}
+	}
+}
+o
+{
+	Uuid %id{u4{14777688531578258866,5130336614463788665}}
+	s %t{"VisualScriptNode_FpsRulesComponent::SetTimeLimit"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x0000F044,0}}
+		Uuid %Scope{u4{0,0}}
+		d %Seconds{0}
+	}
+}
+o
+{
+	Uuid %id{u4{404448179265149824,5133562545827649526}}
+	s %t{"VisualScriptNode_Builtin_GetVariable"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"Running"}
+		Vec2 %Node::Pos{f{0,0x00C0F344}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{1032369957601541258,5140860953647339862}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{2784673805564309901,4669266982577648662}}
+		s %SourcePin{"Value"}
+		Uuid %Target{u4{13160116834926030489,5578776120194755218}}
+		s %TargetPin{"Params[0]"}
+	}
+}
+o
+{
+	Uuid %id{u4{6380359490550963340,5149756686568527262}}
+	s %t{"plVisualScriptVariable"}
+	u3 %v{2}
+	p
+	{
+		b %ClampRange{0}
+		f %DefaultValue{0x00009643}
+		d %MaxValue{0x000000000000F03F}
+		d %MinValue{0}
+		HashedString %Name{s{"TimeLimit"}}
+		plVisualScriptVariableTypeDeclaration %Type
+		{
+			i4 %Type{5}
+			i4 %Category{0}
+			b %Public{1}
+		}
+	}
+}
+o
+{
+	Uuid %id{u4{14909086227953806210,5159052774268611020}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{2829562135504377234,5680953795647797854}}
+		s %SourcePin{"Value"}
+		Uuid %Target{u4{17320653495666305934,5011195879948843816}}
+		s %TargetPin{"A"}
+	}
+}
+o
+{
+	Uuid %id{u4{17136971323613624210,5163954806543220900}}
+	s %t{"VisualScriptNode_Builtin_Expression"}
+	u3 %v{1}
+	p
+	{
+		s %Expression{"fight = timeLeft - timeLimit;\nseconds = ceil(fight);"}
+		VarArray %Inputs
+		{
+			Uuid{u4{3670428967421513397,4714577624546774579}}
+			Uuid{u4{16046187348512236431,5742827337483499478}}
+		}
+		Vec2 %Node::Pos{f{0x00007044,0x00006144}}
+		VarArray %Outputs
+		{
+			Uuid{u4{18207922703392671412,5419283616968425267}}
+			Uuid{u4{14836859294229549195,5532487155207672450}}
+		}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{8632188848941621927,5165592410259945298}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{404448179265149824,5133562545827649526}}
+		s %SourcePin{"Value"}
+		Uuid %Target{u4{1795678148412447137,5631774106620341500}}
+		s %TargetPin{"A"}
+	}
+}
+o
+{
+	Uuid %id{u4{9479566417998213024,5168590507420693926}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{7219731845774071231,4705315098623194901}}
+		s %SourcePin{""}
+		Uuid %Target{u4{2611194901511339434,5553915985785706028}}
+		s %TargetPin{"Condition"}
+	}
+}
+o
+{
+	Uuid %id{u4{1024133336350210487,5173234579519612959}}
+	s %t{"VisualScriptNode_Builtin_CompareExec"}
+	u3 %v{1}
+	p
+	{
+		Invalid %A{}
+		Invalid %B{}
+		Vec2 %Node::Pos{f{0x00002045,0x00001643}}
+		s %Operator{"plComparisonOperator::GreaterEqual"}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{9542934229272863912,5189372154451511964}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{17832287884588472727,5044002430984502727}}
+		s %SourcePin{""}
+		Uuid %Target{u4{13903367973139704227,5119495145327683282}}
+		s %TargetPin{"Condition"}
+	}
+}
+o
+{
+	Uuid %id{u4{1297267136771819154,5192372552031476757}}
+	s %t{"VisualScriptNode_Builtin_String_Format"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x0000C844,0x00009643}}
+		VarArray %Params
+		{
+			d{0}
+		}
+		Uuid %Scope{u4{0,0}}
+		s %Text{"Fight in {}"}
+	}
+}
+o
+{
+	Uuid %id{u4{16791468328105609108,5193298413085842870}}
+	s %t{"plVisualScriptExpressionVariable"}
+	u3 %v{1}
+	p
+	{
+		HashedString %Name{s{"ones"}}
+		s %Type{"plVisualScriptExpressionDataType::Float"}
+	}
+}
+o
+{
+	Uuid %id{u4{15981766241808045725,5196710697660422446}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{9605075910196612023,5682743265868292582}}
+		s %SourcePin{"Instigator"}
+		Uuid %Target{u4{3446940008488610451,5302035057827566929}}
+		s %TargetPin{"Winner"}
+	}
+}
+o
+{
+	Uuid %id{u4{10774197001575982748,5209123226184841329}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{17832287884588472727,5044002430984502727}}
+		s %SourcePin{""}
+		Uuid %Target{u4{6599852666008024748,5085887024333892084}}
+		s %TargetPin{"B"}
+	}
+}
+o
+{
+	Uuid %id{u4{8384083319175951765,5209525746407611086}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{12491113935668127628,5375763485456401787}}
+		s %SourcePin{""}
+		Uuid %Target{u4{4327612518904362122,5227013048411119803}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{7550350148647247793,5223744223590881024}}
+	s %t{"plVisualScriptExpressionVariable"}
+	u3 %v{1}
+	p
+	{
+		HashedString %Name{s{"tens"}}
+		s %Type{"plVisualScriptExpressionDataType::Float"}
+	}
+}
+o
+{
+	Uuid %id{u4{4327612518904362122,5227013048411119803}}
+	s %t{"VisualScriptNode_FpsRulesComponent::SetDamageEnabled"}
+	u3 %v{1}
+	p
+	{
+		b %Enabled{1}
+		Vec2 %Node::Pos{f{0x00002045,0}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{3087505319170729898,5238176780227450053}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{9338070960310116013,4717438499037228715}}
+		s %SourcePin{""}
+		Uuid %Target{u4{16385580006830507934,4878884973234816377}}
+		s %TargetPin{"Params[1]"}
+	}
+}
+o
+{
+	Uuid %id{u4{8519594265370817939,5246468709265287828}}
+	s %t{"VisualScriptNode_Builtin_SetVariable"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"Running"}
+		Vec2 %Node::Pos{f{0x0000A044,0}}
+		Uuid %Scope{u4{0,0}}
+		b %Value{1}
+	}
+}
+o
+{
+	Uuid %id{u4{9913335912022176932,5258474146048115336}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{4327612518904362122,5227013048411119803}}
+		s %SourcePin{""}
+		Uuid %Target{u4{3432694516736551602,5756134931153347634}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{185588936255436948,5271411098196145056}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{1297267136771819154,5192372552031476757}}
+		s %SourcePin{""}
+		Uuid %Target{u4{15931552316137107600,5567091549544475175}}
+		s %TargetPin{"Text"}
+	}
+}
+o
+{
+	Uuid %id{u4{16410373197488044949,5277537703663286704}}
+	s %t{"VisualScriptNode_Builtin_Branch"}
+	u3 %v{1}
+	p
+	{
+		b %Condition{0}
+		Vec2 %Node::Pos{f{0x00007044,0x00009643}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{17328992395962268073,5282264924558179356}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{8519594265370817939,5246468709265287828}}
+		s %SourcePin{""}
+		Uuid %Target{u4{6670977706777226647,5708373025734366606}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{1988407826960270981,5283251083672730895}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{6507645683973086599,5373429874204551533}}
+		s %SourcePin{"True"}
+		Uuid %Target{u4{15931552316137107600,5567091549544475175}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{12877782036529317762,5293065000017385871}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{4539553204015303850,4917303451530739000}}
+		s %SourcePin{"True"}
+		Uuid %Target{u4{7374755011587557305,5069499301910648770}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{6976180239741188271,5293260104386072421}}
+	s %t{"VisualScriptNode_OnMsgFpsMatchEnded"}
+	u3 %v{1}
+	p
+	{
+		s %CoroutineMode{"plScriptCoroutineCreationMode::StopOther"}
+		Vec2 %Node::Pos{f{0,0x00006144}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{9196406912289072002,5295269342692762635}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{9605075910196612023,5682743265868292582}}
+		s %SourcePin{"Instigator"}
+		Uuid %Target{u4{1558714073220738180,5601339702538456365}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{3446940008488610451,5302035057827566929}}
+	s %t{"VisualScriptNode_FpsRulesComponent::EndMatch"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x00003445,0x00001643}}
+		s %Reason{""}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{9208457771089390004,5328973183629266256}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{17832287884588472727,5044002430984502727}}
+		s %SourcePin{""}
+		Uuid %Target{u4{16410373197488044949,5277537703663286704}}
+		s %TargetPin{"Condition"}
+	}
+}
+o
+{
+	Uuid %id{u4{6507645683973086599,5373429874204551533}}
+	s %t{"VisualScriptNode_Builtin_CompareExec"}
+	u3 %v{1}
+	p
+	{
+		Invalid %A{}
+		d %B{0}
+		Vec2 %Node::Pos{f{0x0000F044,0x00009643}}
+		s %Operator{"plComparisonOperator::Greater"}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{12491113935668127628,5375763485456401787}}
+	s %t{"VisualScriptNode_Builtin_SetVariable"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"Frozen"}
+		Vec2 %Node::Pos{f{0x00000C45,0x00009643}}
+		Uuid %Scope{u4{0,0}}
+		b %Value{0}
+	}
+}
+o
+{
+	Uuid %id{u4{7545104001271390646,5376260233125820716}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{13160116834926030489,5578776120194755218}}
+		s %SourcePin{""}
+		Uuid %Target{u4{3446940008488610451,5302035057827566929}}
+		s %TargetPin{"Reason"}
+	}
+}
+o
+{
+	Uuid %id{u4{5363526100614869425,5382601931660666379}}
+	s %t{"VisualScriptNode_Builtin_GetVariable"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"Running"}
+		Vec2 %Node::Pos{f{0,0x00009644}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{10110179001356765842,5392691312199852817}}
+	s %t{"VisualScriptNode_Builtin_Expression"}
+	u3 %v{1}
+	p
+	{
+		s %Expression{"seconds = timeLimit + freeze;"}
+		VarArray %Inputs
+		{
+			Uuid{u4{14803215243353168290,4803206737856844519}}
+			Uuid{u4{14308066085506074521,5018451346832998992}}
+		}
+		Vec2 %Node::Pos{f{0x0000A043,0x00009643}}
+		VarArray %Outputs
+		{
+			Uuid{u4{1912578656748040596,4633428816122232849}}
+		}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{11886719292633287819,5402326912564154273}}
+	s %t{"VisualScriptNode_Builtin_Compare"}
+	u3 %v{1}
+	p
+	{
+		Invalid %A{}
+		Invalid %B{}
+		Vec2 %Node::Pos{f{0x0000A043,0x00006144}}
+		s %Operator{"plComparisonOperator::Equal"}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{11627011230621799058,5403147689586687357}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{1339784982393680529,4671431421258963380}}
+		s %SourcePin{"Result"}
+		Uuid %Target{u4{17136971323613624210,5163954806543220900}}
+		s %TargetPin{"timeLeft"}
+	}
+}
+o
+{
+	Uuid %id{u4{4569049764340787876,5404099349128509491}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{16647401601703066795,5615945391823322751}}
+		s %SourcePin{"Component"}
+		Uuid %Target{u4{3446940008488610451,5302035057827566929}}
+		s %TargetPin{"FpsRulesComponent"}
+	}
+}
+o
+{
+	Uuid %id{u4{8538150925712059027,5406342848288667090}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{9605075910196612023,5682743265868292582}}
+		s %SourcePin{""}
+		Uuid %Target{u4{15726466339271061156,5453175565979251805}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{2099245184032907651,5406972387749036791}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{5665625238547946636,5079223480603075349}}
+		s %SourcePin{"Value"}
+		Uuid %Target{u4{17136971323613624210,5163954806543220900}}
+		s %TargetPin{"timeLimit"}
+	}
+}
+o
+{
+	Uuid %id{u4{18207922703392671412,5419283616968425267}}
+	s %t{"plVisualScriptExpressionVariable"}
+	u3 %v{1}
+	p
+	{
+		HashedString %Name{s{"fight"}}
+		s %Type{"plVisualScriptExpressionDataType::Float"}
+	}
+}
+o
+{
+	Uuid %id{u4{2022546558311739012,5419819401924424835}}
+	s %t{"plVisualScriptVariable"}
+	u3 %v{2}
+	p
+	{
+		b %ClampRange{0}
+		f %DefaultValue{0x00004040}
+		d %MaxValue{0x000000000000F03F}
+		d %MinValue{0}
+		HashedString %Name{s{"FreezeSeconds"}}
+		plVisualScriptVariableTypeDeclaration %Type
+		{
+			i4 %Type{5}
+			i4 %Category{0}
+			b %Public{1}
+		}
+	}
+}
+o
+{
+	Uuid %id{u4{13618963349785280683,5421185610420228555}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{8595427438626491013,5074313689528794706}}
+		s %SourcePin{"Value"}
+		Uuid %Target{u4{10110179001356765842,5392691312199852817}}
+		s %TargetPin{"freeze"}
+	}
+}
+o
+{
+	Uuid %id{u4{13312111327668607156,5442882775685576377}}
+	s %t{"VisualScriptNode_Builtin_ToInt"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x0000A044,0x00006144}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{7448580164104277907,5445369712656910588}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{16277631573419381899,4865344773124450946}}
+		s %SourcePin{"Value"}
+		Uuid %Target{u4{10110179001356765842,5392691312199852817}}
+		s %TargetPin{"timeLimit"}
+	}
+}
+o
+{
+	Uuid %id{u4{15726466339271061156,5453175565979251805}}
+	s %t{"VisualScriptNode_Builtin_Branch"}
+	u3 %v{1}
+	p
+	{
+		b %Condition{0}
+		Vec2 %Node::Pos{f{0x0000A044,0x00803B44}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{2981577671693336750,5456031736417582892}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{16647401601703066795,5615945391823322751}}
+		s %SourcePin{"Component"}
+		Uuid %Target{u4{10860077556998802354,5539716494577304965}}
+		s %TargetPin{"FpsRulesComponent"}
+	}
+}
+o
+{
+	Uuid %id{u4{5087008970257282196,5456676524151057284}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{7374755011587557305,5069499301910648770}}
+		s %SourcePin{"False"}
+		Uuid %Target{u4{3432694516736551602,5756134931153347634}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{4547825907420963239,5458101182069921355}}
+	s %t{"plVisualScriptVariable"}
+	u3 %v{2}
+	p
+	{
+		b %ClampRange{0}
+		b %DefaultValue{0}
+		d %MaxValue{0x000000000000F03F}
+		d %MinValue{0}
+		HashedString %Name{s{"Frozen"}}
+		plVisualScriptVariableTypeDeclaration %Type
+		{
+			i4 %Type{1}
+			i4 %Category{0}
+			b %Public{0}
+		}
+	}
+}
+o
+{
+	Uuid %id{u4{10647978044506672001,5475412179310399297}}
+	s %t{"plVisualScriptVariable"}
+	u3 %v{2}
+	p
+	{
+		b %ClampRange{0}
+		i3 %DefaultValue{1500}
+		d %MaxValue{0x000000000000F03F}
+		d %MinValue{0}
+		HashedString %Name{s{"ScoreTarget"}}
+		plVisualScriptVariableTypeDeclaration %Type
+		{
+			i4 %Type{3}
+			i4 %Category{0}
+			b %Public{1}
+		}
+	}
+}
+o
+{
+	Uuid %id{u4{12274478171955419323,5476754499266961443}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{14777688531578258866,5130336614463788665}}
+		s %SourcePin{""}
+		Uuid %Target{u4{6603385891999173261,5564483850275894394}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{3919971959943554710,5487387681896503261}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{17136971323613624210,5163954806543220900}}
+		s %SourcePin{"fight"}
+		Uuid %Target{u4{6507645683973086599,5373429874204551533}}
+		s %TargetPin{"A"}
+	}
+}
+o
+{
+	Uuid %id{u4{12322919154621734564,5491964389829818518}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{498496393816110749,4810260862984508829}}
+		s %SourcePin{""}
+		Uuid %Target{u4{6670977706777226647,5708373025734366606}}
+		s %TargetPin{"Value"}
+	}
+}
+o
+{
+	Uuid %id{u4{17753966795208130443,5499900092309989714}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{5363526100614869425,5382601931660666379}}
+		s %SourcePin{"Value"}
+		Uuid %Target{u4{6599852666008024748,5085887024333892084}}
+		s %TargetPin{"A"}
+	}
+}
+o
+{
+	Uuid %id{u4{12516612912000600491,5504041742707119954}}
+	s %t{"VisualScriptNode_FpsGameEventTypeSwitch"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x0000C844,0x00001643}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{15126781006328133801,5505537005737663830}}
+	s %t{"VisualScriptNode_OnMsgFpsMatchStarted"}
+	u3 %v{1}
+	p
+	{
+		s %CoroutineMode{"plScriptCoroutineCreationMode::StopOther"}
+		Vec2 %Node::Pos{f{0,0x00001643}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{3800172257453896587,5506721170929110108}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{11886719292633287819,5402326912564154273}}
+		s %SourcePin{""}
+		Uuid %Target{u4{9917509791891363981,5017039712665972187}}
+		s %TargetPin{"A"}
+	}
+}
+o
+{
+	Uuid %id{u4{754990625365328303,5508835549883405190}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{6772835763903109550,5571600584893319149}}
+		s %SourcePin{"minutes"}
+		Uuid %Target{u4{9338070960310116013,4717438499037228715}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{14836859294229549195,5532487155207672450}}
+	s %t{"plVisualScriptExpressionVariable"}
+	u3 %v{1}
+	p
+	{
+		HashedString %Name{s{"seconds"}}
+		s %Type{"plVisualScriptExpressionDataType::Float"}
+	}
+}
+o
+{
+	Uuid %id{u4{12802517579116467602,5534738669228546831}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{16647401601703066795,5615945391823322751}}
+		s %SourcePin{"Component"}
+		Uuid %Target{u4{3432694516736551602,5756134931153347634}}
+		s %TargetPin{"FpsRulesComponent"}
+	}
+}
+o
+{
+	Uuid %id{u4{10860077556998802354,5539716494577304965}}
+	s %t{"VisualScriptNode_FpsRulesComponent::SetObjectiveText"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x0000A044,0x00001643}}
+		Uuid %Scope{u4{0,0}}
+		s %Text{""}
+	}
+}
+o
+{
+	Uuid %id{u4{6511476358652894610,5545786001922997621}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{16647401601703066795,5615945391823322751}}
+		s %SourcePin{"Component"}
+		Uuid %Target{u4{17832287884588472727,5044002430984502727}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{2611194901511339434,5553915985785706028}}
+	s %t{"VisualScriptNode_Builtin_Branch"}
+	u3 %v{1}
+	p
+	{
+		b %Condition{0}
+		Vec2 %Node::Pos{f{0x0000F044,0x00001643}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{6503884091694130356,5561595973673010306}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{17320653495666305934,5011195879948843816}}
+		s %SourcePin{""}
+		Uuid %Target{u4{6603385891999173261,5564483850275894394}}
+		s %TargetPin{"Enabled"}
+	}
+}
+o
+{
+	Uuid %id{u4{6603385891999173261,5564483850275894394}}
+	s %t{"VisualScriptNode_FpsRulesComponent::SetDamageEnabled"}
+	u3 %v{1}
+	p
+	{
+		b %Enabled{0}
+		Vec2 %Node::Pos{f{0x00000C45,0}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{13256247982179164350,5566901118245866848}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{9605075910196612023,5682743265868292582}}
+		s %SourcePin{"Object"}
+		Uuid %Target{u4{11886719292633287819,5402326912564154273}}
+		s %TargetPin{"B"}
+	}
+}
+o
+{
+	Uuid %id{u4{15931552316137107600,5567091549544475175}}
+	s %t{"VisualScriptNode_FpsRulesComponent::SetObjectiveText"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x00000C45,0x00001643}}
+		Uuid %Scope{u4{0,0}}
+		s %Text{""}
+	}
+}
+o
+{
+	Uuid %id{u4{6772835763903109550,5571600584893319149}}
+	s %t{"VisualScriptNode_Builtin_Expression"}
+	u3 %v{1}
+	p
+	{
+		s %Expression{"var s = ceil(max(timeLeft, 0));\nminutes = floor(s / 60);\nvar rest = s - minutes * 60;\ntens = floor(rest / 10);\nones = rest - tens * 10;"}
+		VarArray %Inputs
+		{
+			Uuid{u4{9742799482751934080,4645577591321726420}}
+		}
+		Vec2 %Node::Pos{f{0x00007044,0x00001643}}
+		VarArray %Outputs
+		{
+			Uuid{u4{328076843064115868,4889799686859445896}}
+			Uuid{u4{7550350148647247793,5223744223590881024}}
+			Uuid{u4{16791468328105609108,5193298413085842870}}
+		}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{12604971785336167586,5572845636493385455}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{17832287884588472727,5044002430984502727}}
+		s %SourcePin{""}
+		Uuid %Target{u4{1795678148412447137,5631774106620341500}}
+		s %TargetPin{"B"}
+	}
+}
+o
+{
+	Uuid %id{u4{13160116834926030489,5578776120194755218}}
+	s %t{"VisualScriptNode_Builtin_String_Format"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x0000A043,0x00408344}}
+		VarArray %Params
+		{
+			d{0}
+		}
+		Uuid %Scope{u4{0,0}}
+		s %Text{"Reached {} points"}
+	}
+}
+o
+{
+	Uuid %id{u4{3317209829123958168,5589152251464518005}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{16647401601703066795,5615945391823322751}}
+		s %SourcePin{"Component"}
+		Uuid %Target{u4{1339784982393680529,4671431421258963380}}
+		s %TargetPin{"FpsRulesComponent"}
+	}
+}
+o
+{
+	Uuid %id{u4{15481285714729215156,5589589413518186065}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{1558714073220738180,5601339702538456365}}
+		s %SourcePin{""}
+		Uuid %Target{u4{7219731845774071231,4705315098623194901}}
+		s %TargetPin{"A"}
+	}
+}
+o
+{
+	Uuid %id{u4{1558714073220738180,5601339702538456365}}
+	s %t{"VisualScriptNode_Builtin_IsValid"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x0000A043,0x00803B44}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{12546168257261403543,5602392130370987011}}
+	s %t{"plVisualScriptClassAssetProperties"}
+	u3 %v{1}
+	p
+	{
+		s %BaseClass{"Component"}
+		b %DumpAST{0}
+		s %GraphName{"Event Graph"}
+		VarArray %Variables
+		{
+			Uuid{u4{6380359490550963340,5149756686568527262}}
+			Uuid{u4{10647978044506672001,5475412179310399297}}
+			Uuid{u4{5106820948151678119,4996923796774966220}}
+			Uuid{u4{2022546558311739012,5419819401924424835}}
+			Uuid{u4{4418039225129279119,4991461338095318368}}
+			Uuid{u4{4547825907420963239,5458101182069921355}}
+		}
+	}
+}
+o
+{
+	Uuid %id{u4{16647401601703066795,5615945391823322751}}
+	s %t{"VisualScriptNode_Builtin_TryGetComponentOfBaseType"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x0000A043,0}}
+		Uuid %Scope{u4{0,0}}
+		s %TypeName{"plFpsRulesComponent"}
+	}
+}
+o
+{
+	Uuid %id{u4{11516498171307056062,5621611969822638305}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{13312111327668607156,5442882775685576377}}
+		s %SourcePin{""}
+		Uuid %Target{u4{1297267136771819154,5192372552031476757}}
+		s %TargetPin{"Params[0]"}
+	}
+}
+o
+{
+	Uuid %id{u4{10141238378106397061,5624554657927328116}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{6976180239741188271,5293260104386072421}}
+		s %SourcePin{""}
+		Uuid %Target{u4{12627479614787438729,4629134378058952374}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{18079730800138105782,5630666307989520139}}
+	s %t{"VisualScriptNode_Component::Update"}
+	u3 %v{1}
+	p
+	{
+		s %CoroutineMode{"plScriptCoroutineCreationMode::StopOther"}
+		Vec2 %Node::Pos{f{0,0x0000E144}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{1795678148412447137,5631774106620341500}}
+	s %t{"VisualScriptNode_Builtin_And"}
+	u3 %v{1}
+	p
+	{
+		b %A{0}
+		b %B{0}
+		Vec2 %Node::Pos{f{0x00007044,0x00803B44}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{17936989122814283956,5672335976637927193}}
+	s %t{"VisualScriptNode_FpsRulesComponent::AddScore"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x00000C45,0x0000E143}}
+		i3 %Points{0}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{720548845024722600,5679844976165171936}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{2537474845512515003,5105982892471130709}}
+		s %SourcePin{""}
+		Uuid %Target{u4{16385580006830507934,4878884973234816377}}
+		s %TargetPin{"Params[3]"}
+	}
+}
+o
+{
+	Uuid %id{u4{2829562135504377234,5680953795647797854}}
+	s %t{"VisualScriptNode_Builtin_GetVariable"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"Frozen"}
+		Vec2 %Node::Pos{f{0,0x00803B44}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{9605075910196612023,5682743265868292582}}
+	s %t{"VisualScriptNode_OnMsgFpsGameEvent"}
+	u3 %v{1}
+	p
+	{
+		s %CoroutineMode{"plScriptCoroutineCreationMode::StopOther"}
+		Vec2 %Node::Pos{f{0,0x00408344}}
+		Uuid %Scope{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{14489057865624091577,5700214326503454608}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{9605075910196612023,5682743265868292582}}
+		s %SourcePin{"Instigator"}
+		Uuid %Target{u4{16514504904990659749,5073916907784181543}}
+		s %TargetPin{"Object"}
+	}
+}
+o
+{
+	Uuid %id{u4{6670977706777226647,5708373025734366606}}
+	s %t{"VisualScriptNode_Builtin_SetVariable"}
+	u3 %v{1}
+	p
+	{
+		s %Name{"Frozen"}
+		Vec2 %Node::Pos{f{0x0000C844,0}}
+		Uuid %Scope{u4{0,0}}
+		Invalid %Value{}
+	}
+}
+o
+{
+	Uuid %id{u4{2759124207120607373,5713236449851337578}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{196457105234042784,5071835914042075884}}
+		s %SourcePin{"Value"}
+		Uuid %Target{u4{7374755011587557305,5069499301910648770}}
+		s %TargetPin{"Condition"}
+	}
+}
+o
+{
+	Uuid %id{u4{16046187348512236431,5742827337483499478}}
+	s %t{"plVisualScriptExpressionVariable"}
+	u3 %v{1}
+	p
+	{
+		HashedString %Name{s{"timeLimit"}}
+		s %Type{"plVisualScriptExpressionDataType::Float"}
+	}
+}
+o
+{
+	Uuid %id{u4{12122395825280327840,5743493764526875204}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{9605075910196612023,5682743265868292582}}
+		s %SourcePin{"Instigator"}
+		Uuid %Target{u4{11886719292633287819,5402326912564154273}}
+		s %TargetPin{"A"}
+	}
+}
+o
+{
+	Uuid %id{u4{17963644718110394496,5748738392111016197}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{6772835763903109550,5571600584893319149}}
+		s %SourcePin{"tens"}
+		Uuid %Target{u4{6217604613332405662,4967195637963522063}}
+		s %TargetPin{""}
+	}
+}
+o
+{
+	Uuid %id{u4{12824718125192994711,5750061695589564855}}
+	s %t{"plDocumentObject_ConnectionBase"}
+	u3 %v{1}
+	p
+	{
+		Uuid %Source{u4{10561186267859474074,4806516647073679554}}
+		s %SourcePin{"Value"}
+		Uuid %Target{u4{1024133336350210487,5173234579519612959}}
+		s %TargetPin{"B"}
+	}
+}
+o
+{
+	Uuid %id{u4{3432694516736551602,5756134931153347634}}
+	s %t{"VisualScriptNode_FpsRulesComponent::SetObjectiveText"}
+	u3 %v{1}
+	p
+	{
+		Vec2 %Node::Pos{f{0x00003445,0}}
+		Uuid %Scope{u4{0,0}}
+		s %Text{""}
+	}
+}
+o
+{
+	Uuid %id{u4{18096612296587978288,6449934965513159559}}
+	s %t{"plDocumentRoot"}
+	u3 %v{1}
+	s %n{"ObjectTree"}
+	p
+	{
+		VarArray %Children
+		{
+			Uuid{u4{12546168257261403543,5602392130370987011}}
+			Uuid{u4{3137669534998229923,4812422854533744286}}
+			Uuid{u4{16647401601703066795,5615945391823322751}}
+			Uuid{u4{13431802416004077478,4884487661224879575}}
+			Uuid{u4{17832287884588472727,5044002430984502727}}
+			Uuid{u4{6511476358652894610,5545786001922997621}}
+			Uuid{u4{15126781006328133801,5505537005737663830}}
+			Uuid{u4{13903367973139704227,5119495145327683282}}
+			Uuid{u4{9542934229272863912,5189372154451511964}}
+			Uuid{u4{10686628076670134165,4822258546451995403}}
+			Uuid{u4{8519594265370817939,5246468709265287828}}
+			Uuid{u4{4298715406598281628,4745411695289618309}}
+			Uuid{u4{6137317381129416343,4969141120305807167}}
+			Uuid{u4{498496393816110749,4810260862984508829}}
+			Uuid{u4{3852956135649587115,4787166590590196441}}
+			Uuid{u4{6670977706777226647,5708373025734366606}}
+			Uuid{u4{12322919154621734564,5491964389829818518}}
+			Uuid{u4{17328992395962268073,5282264924558179356}}
+			Uuid{u4{10110179001356765842,5392691312199852817}}
+			Uuid{u4{16277631573419381899,4865344773124450946}}
+			Uuid{u4{7448580164104277907,5445369712656910588}}
+			Uuid{u4{8595427438626491013,5074313689528794706}}
+			Uuid{u4{13618963349785280683,5421185610420228555}}
+			Uuid{u4{14777688531578258866,5130336614463788665}}
+			Uuid{u4{14224572073569440683,4859252990776131467}}
+			Uuid{u4{11305112986560762037,5128313921200422401}}
+			Uuid{u4{2111746738694260122,4813303555288595998}}
+			Uuid{u4{2829562135504377234,5680953795647797854}}
+			Uuid{u4{17320653495666305934,5011195879948843816}}
+			Uuid{u4{14909086227953806210,5159052774268611020}}
+			Uuid{u4{6603385891999173261,5564483850275894394}}
+			Uuid{u4{4309940926414499501,4760590495602890593}}
+			Uuid{u4{6503884091694130356,5561595973673010306}}
+			Uuid{u4{12274478171955419323,5476754499266961443}}
+			Uuid{u4{6976180239741188271,5293260104386072421}}
+			Uuid{u4{12627479614787438729,4629134378058952374}}
+			Uuid{u4{10141238378106397061,5624554657927328116}}
+			Uuid{u4{16410373197488044949,5277537703663286704}}
+			Uuid{u4{9208457771089390004,5328973183629266256}}
+			Uuid{u4{15566179005292521119,4627692062594204736}}
+			Uuid{u4{10860077556998802354,5539716494577304965}}
+			Uuid{u4{2981577671693336750,5456031736417582892}}
+			Uuid{u4{2603291527666593719,4947172505722287809}}
+			Uuid{u4{9605075910196612023,5682743265868292582}}
+			Uuid{u4{5363526100614869425,5382601931660666379}}
+			Uuid{u4{6599852666008024748,5085887024333892084}}
+			Uuid{u4{17753966795208130443,5499900092309989714}}
+			Uuid{u4{10774197001575982748,5209123226184841329}}
+			Uuid{u4{15726466339271061156,5453175565979251805}}
+			Uuid{u4{7714091898266734264,4809215968967256130}}
+			Uuid{u4{8538150925712059027,5406342848288667090}}
+			Uuid{u4{12516612912000600491,5504041742707119954}}
+			Uuid{u4{17998888526891328644,4660614250289936127}}
+			Uuid{u4{17186286416884374658,4697394281955333021}}
+			Uuid{u4{1558714073220738180,5601339702538456365}}
+			Uuid{u4{9196406912289072002,5295269342692762635}}
+			Uuid{u4{11886719292633287819,5402326912564154273}}
+			Uuid{u4{12122395825280327840,5743493764526875204}}
+			Uuid{u4{13256247982179164350,5566901118245866848}}
+			Uuid{u4{9917509791891363981,5017039712665972187}}
+			Uuid{u4{3800172257453896587,5506721170929110108}}
+			Uuid{u4{7219731845774071231,4705315098623194901}}
+			Uuid{u4{15481285714729215156,5589589413518186065}}
+			Uuid{u4{11411582244803583893,5110489762437353211}}
+			Uuid{u4{2611194901511339434,5553915985785706028}}
+			Uuid{u4{9479566417998213024,5168590507420693926}}
+			Uuid{u4{278006794308720783,4690461643016931778}}
+			Uuid{u4{8937575597733008285,4858019619279547219}}
+			Uuid{u4{17936989122814283956,5672335976637927193}}
+			Uuid{u4{2294376449294896772,4912187587824704236}}
+			Uuid{u4{2122953545063387531,4637367009695645948}}
+			Uuid{u4{14213677342906924989,5039923518939948510}}
+			Uuid{u4{660788202337116307,4885661723020357021}}
+			Uuid{u4{16514504904990659749,5073916907784181543}}
+			Uuid{u4{7328196192788597889,4754652069699969357}}
+			Uuid{u4{14489057865624091577,5700214326503454608}}
+			Uuid{u4{1024133336350210487,5173234579519612959}}
+			Uuid{u4{1808865120962795173,4996685490802028851}}
+			Uuid{u4{4535766612791241358,4971599651342354040}}
+			Uuid{u4{10561186267859474074,4806516647073679554}}
+			Uuid{u4{12824718125192994711,5750061695589564855}}
+			Uuid{u4{2784673805564309901,4669266982577648662}}
+			Uuid{u4{13160116834926030489,5578776120194755218}}
+			Uuid{u4{1032369957601541258,5140860953647339862}}
+			Uuid{u4{3446940008488610451,5302035057827566929}}
+			Uuid{u4{4569049764340787876,5404099349128509491}}
+			Uuid{u4{15981766241808045725,5196710697660422446}}
+			Uuid{u4{7545104001271390646,5376260233125820716}}
+			Uuid{u4{14439275463740076684,4752742967793527855}}
+			Uuid{u4{18079730800138105782,5630666307989520139}}
+			Uuid{u4{404448179265149824,5133562545827649526}}
+			Uuid{u4{1795678148412447137,5631774106620341500}}
+			Uuid{u4{8632188848941621927,5165592410259945298}}
+			Uuid{u4{12604971785336167586,5572845636493385455}}
+			Uuid{u4{4539553204015303850,4917303451530739000}}
+			Uuid{u4{13857376918772391347,5116880001088536871}}
+			Uuid{u4{13707557641273315472,4664736177369633340}}
+			Uuid{u4{196457105234042784,5071835914042075884}}
+			Uuid{u4{7374755011587557305,5069499301910648770}}
+			Uuid{u4{2759124207120607373,5713236449851337578}}
+			Uuid{u4{12877782036529317762,5293065000017385871}}
+			Uuid{u4{1339784982393680529,4671431421258963380}}
+			Uuid{u4{3317209829123958168,5589152251464518005}}
+			Uuid{u4{17136971323613624210,5163954806543220900}}
+			Uuid{u4{11627011230621799058,5403147689586687357}}
+			Uuid{u4{5665625238547946636,5079223480603075349}}
+			Uuid{u4{2099245184032907651,5406972387749036791}}
+			Uuid{u4{6507645683973086599,5373429874204551533}}
+			Uuid{u4{14279223813494412204,4820363747094233953}}
+			Uuid{u4{3919971959943554710,5487387681896503261}}
+			Uuid{u4{13312111327668607156,5442882775685576377}}
+			Uuid{u4{16228077418647354515,4637340283477486964}}
+			Uuid{u4{1297267136771819154,5192372552031476757}}
+			Uuid{u4{11516498171307056062,5621611969822638305}}
+			Uuid{u4{15931552316137107600,5567091549544475175}}
+			Uuid{u4{742210044347599294,4959913081923241208}}
+			Uuid{u4{185588936255436948,5271411098196145056}}
+			Uuid{u4{1988407826960270981,5283251083672730895}}
+			Uuid{u4{12491113935668127628,5375763485456401787}}
+			Uuid{u4{7688492083799723918,5104264396546282515}}
+			Uuid{u4{4327612518904362122,5227013048411119803}}
+			Uuid{u4{2401206992459369605,4910980287766292746}}
+			Uuid{u4{8384083319175951765,5209525746407611086}}
+			Uuid{u4{6772835763903109550,5571600584893319149}}
+			Uuid{u4{4321143504472469924,4914860497410059104}}
+			Uuid{u4{9338070960310116013,4717438499037228715}}
+			Uuid{u4{754990625365328303,5508835549883405190}}
+			Uuid{u4{6217604613332405662,4967195637963522063}}
+			Uuid{u4{17963644718110394496,5748738392111016197}}
+			Uuid{u4{2537474845512515003,5105982892471130709}}
+			Uuid{u4{10264635637514210728,4723247873166962585}}
+			Uuid{u4{14494390845229979578,5064321850483570343}}
+			Uuid{u4{16385580006830507934,4878884973234816377}}
+			Uuid{u4{9448485109812859812,4935182966319488589}}
+			Uuid{u4{3087505319170729898,5238176780227450053}}
+			Uuid{u4{17790094032004517797,4863464053537619073}}
+			Uuid{u4{720548845024722600,5679844976165171936}}
+			Uuid{u4{3432694516736551602,5756134931153347634}}
+			Uuid{u4{12802517579116467602,5534738669228546831}}
+			Uuid{u4{1815725163786615434,4942985133830882705}}
+			Uuid{u4{5087008970257282196,5456676524151057284}}
+			Uuid{u4{9913335912022176932,5258474146048115336}}
+		}
+	}
+}
+}
+Types
+{
+o
+{
+	Uuid %id{u4{8459055507193510438,9438254530485078}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x097F023E,0x07C10D3E,0x118F193E,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{14169908912128486370,35789733287480375}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x097F023E,0x07C10D3E,0x118F193E,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{6338948109683896450,55574795832752892}}
+	s %t{"plTitleAttribute"}
+	u3 %v{1}
+	p
+	{
+		s %Title{"Expression::{Expression}"}
+	}
+}
+o
+{
+	Uuid %id{u4{18319160170321644320,106375697575123822}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x097F023E,0x07C10D3E,0x118F193E,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{11328927983653446892,144568098297487475}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plPropertyAttribute"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plTitleAttribute"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{12986305455743706855,404034865103744879}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{5955402072555425298,10908516198191130978}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties{}
+		s %TypeName{"VisualScriptNode_Builtin_IsValid"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{17960972475758393638,586752293890103772}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"Text"}
+		s %Type{"plString"}
+	}
+}
+o
+{
+	Uuid %id{u4{3182435389379780829,668345387191634688}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{2704307095509630922,2528198461262495569}}
+		}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"TypeName"}
+		s %Type{"plString"}
+	}
+}
+o
+{
+	Uuid %id{u4{12231226481619566783,708867988244525836}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{584445421459698871,4039045860122126924}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{10336055352612207484,13534066015271054492}}
+		}
+		s %TypeName{"VisualScriptNode_FpsRulesComponent::SetDamageEnabled"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{3503071447688999074,1033978251675539571}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"Reason"}
+		s %Type{"plString"}
+	}
+}
+o
+{
+	Uuid %id{u4{6751686725043364905,1299638293817200870}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"plEditorPluginVisualScript"}
+		VarArray %Properties{}
+		s %TypeName{"plVisualScriptVariableTypeDeclaration"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{289428407850786943,1633812099386451432}}
+	s %t{"plTitleAttribute"}
+	u3 %v{1}
+	p
+	{
+		s %Title{"String::Format {Text}"}
+	}
+}
+o
+{
+	Uuid %id{u4{10045631357687304014,1812665161821354360}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x195DEA3D,0xC2C79E3C,0x32AB1F3E,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{312729658515531952,1824447540770880567}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x32AB1F3E,0xDB85903C,0x2827B13D,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{17334392756969754120,1873356183206953415}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{17601748048729279361,6918974278701945691}}
+			Uuid{u4{6338948109683896450,55574795832752892}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{2427058370398113368,15593416892956553081}}
+			Uuid{u4{8667508441349995190,2112351025012130941}}
+			Uuid{u4{7694571769668971342,10366891264615676824}}
+		}
+		s %TypeName{"VisualScriptNode_Builtin_Expression"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{17844189781719464535,2072705836331660830}}
+	s %t{"plTitleAttribute"}
+	u3 %v{1}
+	p
+	{
+		s %Title{"GameObject::TryGet {TypeName}"}
+	}
+}
+o
+{
+	Uuid %id{u4{8160159332823359050,2094681620637979609}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{18319160170321644320,106375697575123822}}
+			Uuid{u4{5260302671777611628,14901822116580455644}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{6032343143552693559,16838670648451175550}}
+		}
+		s %TypeName{"VisualScriptNode_Builtin_Not"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{8667508441349995190,2112351025012130941}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{1275234866045616619,2901987749238799346}}
+		}
+		s %Category{"plPropertyCategory::Array"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::Class|plPropertyFlags::Phantom"}
+		s %Name{"Inputs"}
+		s %Type{"plVisualScriptExpressionVariable"}
+	}
+}
+o
+{
+	Uuid %id{u4{16600876704180613061,2136430046429707949}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"Condition"}
+		s %Type{"bool"}
+	}
+}
+o
+{
+	Uuid %id{u4{1404234893207394433,2163513376574265599}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{944364816946661078,8457051940674971372}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties{}
+		s %TypeName{"VisualScriptNode_FpsRulesComponent::GetScore"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{1019837890374623181,2314377039280468924}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{6484908058475040475,14232279686010375764}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{16600876704180613061,2136430046429707949}}
+		}
+		s %TypeName{"VisualScriptNode_Builtin_Branch"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{11054856193359947946,2343925426627995134}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"plEditorPluginVisualScript"}
+		VarArray %Properties{}
+		s %TypeName{"plVisualScriptExpressionDataType"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{5691624013226831460,2471437625274703596}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{312729658515531952,1824447540770880567}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{3419150949408227003,11305485481637477524}}
+		}
+		s %TypeName{"VisualScriptNode_FpsRulesComponent::AddScore"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{2704307095509630922,2528198461262495569}}
+	s %t{"plRttiTypeStringAttribute"}
+	u3 %v{1}
+	p
+	{
+		s %BaseType{"plComponent"}
+	}
+}
+o
+{
+	Uuid %id{u4{2891286090849987964,2620947696863119514}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{8909901308406928420,12674230596647517123}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{17642908598309516399,9802820459945647467}}
+		}
+		s %TypeName{"VisualScriptNode_FpsRulesComponent::SetTimeLimit"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{1275234866045616619,2901987749238799346}}
+	s %t{"plMaxArraySizeAttribute"}
+	u3 %v{1}
+	p
+	{
+		u3 %MaxSize{16}
+	}
+}
+o
+{
+	Uuid %id{u4{11338255037538305376,2904621358126733304}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{1881709211628950164,8798819834165457801}}
+		}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"Value"}
+		s %Type{"plVariant"}
+	}
+}
+o
+{
+	Uuid %id{u4{5399120254916333200,3027647405275395015}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{11265635622471698120,3333529229746231996}}
+			Uuid{u4{2341281794195841897,4930996682100628267}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{3503071447688999074,1033978251675539571}}
+		}
+		s %TypeName{"VisualScriptNode_FpsRulesComponent::EndMatch"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{6707874536517746306,3057052456003580826}}
+	s %t{"plTitleAttribute"}
+	u3 %v{1}
+	p
+	{
+		s %Title{"{A} {Operator} {B}"}
+	}
+}
+o
+{
+	Uuid %id{u4{13628538795454638519,3084888296063553722}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0xC214803E,0xD783A83D,0xDB85903C,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{11265635622471698120,3333529229746231996}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x32AB1F3E,0xDB85903C,0x2827B13D,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{12931731062459887035,3400090999481032326}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{10565660444029247733,13112019080651800471}}
+			Uuid{u4{12853193107308548865,11181181523898019189}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{16099069544287472150,17621308392081790365}}
+		}
+		s %TypeName{"VisualScriptNode_Builtin_GetVariable"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{12778022412526011569,3544045949024070996}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"plEditorPluginVisualScript"}
+		VarArray %Properties{}
+		s %TypeName{"plVisualScriptExpressionVariable"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{9726630953735062469,3559006463126821680}}
+	s %t{"plTitleAttribute"}
+	u3 %v{1}
+	p
+	{
+		s %Title{"FpsGameEventType::Switch"}
+	}
+}
+o
+{
+	Uuid %id{u4{13869922071811889081,3625637819765107085}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x097F023E,0x07C10D3E,0x118F193E,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{9174751543597295990,3757905947171119440}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{1710002058378158757,5311324299100101414}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{10069393294171731794,9292236634968171226}}
+		}
+		s %TypeName{"VisualScriptNode_OnMsgFpsMatchEnded"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{15080566030414426818,3855757020384974768}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{7865500580002751258,9895635149437256022}}
+			Uuid{u4{17844189781719464535,2072705836331660830}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{3182435389379780829,668345387191634688}}
+		}
+		s %TypeName{"VisualScriptNode_Builtin_TryGetComponentOfBaseType"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{7581664257639987142,3972900557137784519}}
+	s %t{"plVisualScriptVariableAttribute"}
+	u3 %v{1}
+	p{}
+}
+o
+{
+	Uuid %id{u4{584445421459698871,4039045860122126924}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x32AB1F3E,0xDB85903C,0x2827B13D,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{12512079974484170439,4741439694364557877}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plScriptCoroutineCreationMode"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{1857340001001443951,4813702204398051627}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"Name"}
+		s %Type{"plString"}
+	}
+}
+o
+{
+	Uuid %id{u4{2341281794195841897,4930996682100628267}}
+	s %t{"plTitleAttribute"}
+	u3 %v{1}
+	p
+	{
+		s %Title{"FpsRulesComponent::EndMatch {Reason}"}
+	}
+}
+o
+{
+	Uuid %id{u4{2946939746655581602,5173416103305862822}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{16332110825559796099,11615398079433574081}}
+			Uuid{u4{10270360318982207083,13855862747600399602}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{17597326573686170529,13400023947257779003}}
+		}
+		s %TypeName{"VisualScriptNode_FpsRulesComponent::SetObjectiveText"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{6893767758355057896,5248214761645911733}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{13628538795454638519,3084888296063553722}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{16259204671464376980,16703081730155826111}}
+		}
+		s %TypeName{"VisualScriptNode_OnMsgFpsGameEvent"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{1710002058378158757,5311324299100101414}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0xC214803E,0x64C56C3D,0xDFA56C3C,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{2644167443833421309,5556535193684101286}}
+	s %t{"plMaxArraySizeAttribute"}
+	u3 %v{1}
+	p
+	{
+		u3 %MaxSize{16}
+	}
+}
+o
+{
+	Uuid %id{u4{5779009529236522810,5649451831593990192}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::IsEnum|plPropertyFlags::Phantom"}
+		s %Name{"Operator"}
+		s %Type{"plComparisonOperator"}
+	}
+}
+o
+{
+	Uuid %id{u4{1630160121025253501,5652944570656703524}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{13015265043442855167,18126819165495955873}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties{}
+		s %TypeName{"VisualScriptNode_Builtin_ToInt"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{2490466214221766975,5839995135696447901}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plPropertyAttribute"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plColorAttribute"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{7289187180998687710,5884499165807454868}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Abstract|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plReflectedClass"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{6223803054641073433,6854062093053552925}}
+		}
+		s %TypeName{"plVisualScriptNodeBase"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{3642632265835772883,6442893663764394205}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x32AB1F3E,0xDB85903C,0x2827B13D,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{9231984773211114633,6485729142634655118}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{9814694464031005314,11852264102246367833}}
+		}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"B"}
+		s %Type{"plVariant"}
+	}
+}
+o
+{
+	Uuid %id{u4{2080867964305562301,6703698648149485880}}
+	s %t{"plExpressionWidgetAttribute"}
+	u3 %v{1}
+	p
+	{
+		s %InputsProperty{"Inputs"}
+		s %OutputsProperty{"Outputs"}
+	}
+}
+o
+{
+	Uuid %id{u4{6223803054641073433,6854062093053552925}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{14674911164066985254,17013407378435438329}}
+		}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"Scope"}
+		s %Type{"plUuid"}
+	}
+}
+o
+{
+	Uuid %id{u4{17601748048729279361,6918974278701945691}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0xB17E603C,0x772DE03D,0x29DD7A3D,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{12905035848053735036,7482291054119441163}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"plEditorPluginVisualScript"}
+		VarArray %Properties{}
+		s %TypeName{"plVisualScriptVariableType"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{3732189136797295814,7500227725848036831}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{7581664257639987142,3972900557137784519}}
+		}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"A"}
+		s %Type{"plVariant"}
+	}
+}
+o
+{
+	Uuid %id{u4{4218421179391882537,7669026323300263576}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{13869922071811889081,3625637819765107085}}
+			Uuid{u4{1670031380176017778,10809319481963439337}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{5779009529236522810,5649451831593990192}}
+			Uuid{u4{2578776228698851049,10614118282524210376}}
+			Uuid{u4{9231984773211114633,6485729142634655118}}
+		}
+		s %TypeName{"VisualScriptNode_Builtin_CompareExec"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{13008464133625654101,8410935833536150158}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{3432555467714984524,17392306646335423486}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties{}
+		s %TypeName{"VisualScriptNode_Component::GetScriptOwner"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{944364816946661078,8457051940674971372}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x32AB1F3E,0xDB85903C,0x2827B13D,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{6354145585898088698,8573503885750577300}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plReflectedClass"}
+		s %PluginName{"plEditorPluginVisualScript"}
+		VarArray %Properties{}
+		s %TypeName{"plVisualScriptClassAssetProperties"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{11670821608713488568,8779032828025771620}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{7602834995152394136,16160037700075310615}}
+		}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"B"}
+		s %Type{"plVariant"}
+	}
+}
+o
+{
+	Uuid %id{u4{1881709211628950164,8798819834165457801}}
+	s %t{"plVisualScriptVariableAttribute"}
+	u3 %v{1}
+	p{}
+}
+o
+{
+	Uuid %id{u4{10069393294171731794,9292236634968171226}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::IsEnum|plPropertyFlags::Phantom"}
+		s %Name{"CoroutineMode"}
+		s %Type{"plScriptCoroutineCreationMode"}
+	}
+}
+o
+{
+	Uuid %id{u4{7009381072334277535,9659459603664967231}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plReflectedClass"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plDocumentRoot"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{17642908598309516399,9802820459945647467}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"Seconds"}
+		s %Type{"double"}
+	}
+}
+o
+{
+	Uuid %id{u4{7865500580002751258,9895635149437256022}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x434D493C,0x670B813D,0x2283393E,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{8008015289659495656,9933530561247704236}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"A"}
+		s %Type{"bool"}
+	}
+}
+o
+{
+	Uuid %id{u4{7694571769668971342,10366891264615676824}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{2644167443833421309,5556535193684101286}}
+		}
+		s %Category{"plPropertyCategory::Array"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::Class|plPropertyFlags::Phantom"}
+		s %Name{"Outputs"}
+		s %Type{"plVisualScriptExpressionVariable"}
+	}
+}
+o
+{
+	Uuid %id{u4{2578776228698851049,10614118282524210376}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{9665310579839482151,15954319931254006758}}
+		}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"A"}
+		s %Type{"plVariant"}
+	}
+}
+o
+{
+	Uuid %id{u4{1670031380176017778,10809319481963439337}}
+	s %t{"plTitleAttribute"}
+	u3 %v{1}
+	p
+	{
+		s %Title{"{A} {Operator} {B}"}
+	}
+}
+o
+{
+	Uuid %id{u4{5955402072555425298,10908516198191130978}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x097F023E,0x07C10D3E,0x118F193E,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{16819636187740221814,11089501717885464587}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plEnumBase"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{12853193107308548865,11181181523898019189}}
+	s %t{"plTitleAttribute"}
+	u3 %v{1}
+	p
+	{
+		s %Title{"Get {Name}"}
+	}
+}
+o
+{
+	Uuid %id{u4{16563441620661627666,11234175058506479076}}
+	s %t{"plTitleAttribute"}
+	u3 %v{1}
+	p
+	{
+		s %Title{"{A} AND {B}"}
+	}
+}
+o
+{
+	Uuid %id{u4{3419150949408227003,11305485481637477524}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"Points"}
+		s %Type{"plInt32"}
+	}
+}
+o
+{
+	Uuid %id{u4{14209585135339028478,11308263336862562356}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plReflectedClass"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plPropertyAttribute"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{16170169783606172395,11394184575953673230}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{3642632265835772883,6442893663764394205}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties{}
+		s %TypeName{"VisualScriptNode_FpsRulesComponent::GetTimeLeft"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{4483726649387620864,11413160810097667088}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x097F023E,0x07C10D3E,0x118F193E,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{16332110825559796099,11615398079433574081}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x32AB1F3E,0xDB85903C,0x2827B13D,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{1074090072889797877,11801473241137163859}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::IsEnum|plPropertyFlags::Phantom"}
+		s %Name{"CoroutineMode"}
+		s %Type{"plScriptCoroutineCreationMode"}
+	}
+}
+o
+{
+	Uuid %id{u4{9814694464031005314,11852264102246367833}}
+	s %t{"plVisualScriptVariableAttribute"}
+	u3 %v{1}
+	p{}
+}
+o
+{
+	Uuid %id{u4{6344688726736084954,12219846549602282378}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"plEditorPluginVisualScript"}
+		VarArray %Properties{}
+		s %TypeName{"plVisualScriptVariable"}
+		u3 %TypeVersion{2}
+	}
+}
+o
+{
+	Uuid %id{u4{17519178627067970311,12651353270610763879}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0xC214803E,0x29DD7A3D,0x222D793C,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{2862395745410453067,12670181539206346402}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"plEditorPluginVisualScript"}
+		VarArray %Properties{}
+		s %TypeName{"plVisualScriptVariableCategory"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{8909901308406928420,12674230596647517123}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x32AB1F3E,0xDB85903C,0x2827B13D,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{10565660444029247733,13112019080651800471}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x097F023E,0x07C10D3E,0x118F193E,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{1743979613022254833,13356749583883337117}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{10045631357687304014,1812665161821354360}}
+			Uuid{u4{289428407850786943,1633812099386451432}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{17960972475758393638,586752293890103772}}
+			Uuid{u4{5864403248969067280,16353569629913572555}}
+		}
+		s %TypeName{"VisualScriptNode_Builtin_String_Format"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{17597326573686170529,13400023947257779003}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"Text"}
+		s %Type{"plString"}
+	}
+}
+o
+{
+	Uuid %id{u4{10336055352612207484,13534066015271054492}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"Enabled"}
+		s %Type{"bool"}
+	}
+}
+o
+{
+	Uuid %id{u4{10270360318982207083,13855862747600399602}}
+	s %t{"plTitleAttribute"}
+	u3 %v{1}
+	p
+	{
+		s %Title{"FpsRulesComponent::SetObjectiveText {Text}"}
+	}
+}
+o
+{
+	Uuid %id{u4{10542437880542269081,13889948843680998379}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{14219360545286752206,16799587305735830470}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{5708865091403760721,15526663811772310266}}
+		}
+		s %TypeName{"VisualScriptNode_Component::Update"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{6484908058475040475,14232279686010375764}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x097F023E,0x07C10D3E,0x118F193E,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{8175733387847195629,14471128153947924395}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"B"}
+		s %Type{"bool"}
+	}
+}
+o
+{
+	Uuid %id{u4{5260302671777611628,14901822116580455644}}
+	s %t{"plTitleAttribute"}
+	u3 %v{1}
+	p
+	{
+		s %Title{"NOT {A}"}
+	}
+}
+o
+{
+	Uuid %id{u4{3538491103242422985,15229303619116181666}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0xB17E603C,0x772DE03D,0x29DD7A3D,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{2476700059554447605,15334435499439497874}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plReflectedClass"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plDocumentObject_ConnectionBase"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{1161428842990506363,15470509737476490635}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plComparisonOperator"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{11131157115299564418,15499120330213062496}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{17519178627067970311,12651353270610763879}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{1074090072889797877,11801473241137163859}}
+		}
+		s %TypeName{"VisualScriptNode_OnMsgFpsMatchStarted"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{5708865091403760721,15526663811772310266}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::IsEnum|plPropertyFlags::Phantom"}
+		s %Name{"CoroutineMode"}
+		s %Type{"plScriptCoroutineCreationMode"}
+	}
+}
+o
+{
+	Uuid %id{u4{2427058370398113368,15593416892956553081}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{2080867964305562301,6703698648149485880}}
+		}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"Expression"}
+		s %Type{"plString"}
+	}
+}
+o
+{
+	Uuid %id{u4{11559005184534956536,15636582840273092579}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{4483726649387620864,11413160810097667088}}
+			Uuid{u4{16563441620661627666,11234175058506479076}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{8008015289659495656,9933530561247704236}}
+			Uuid{u4{8175733387847195629,14471128153947924395}}
+		}
+		s %TypeName{"VisualScriptNode_Builtin_And"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{9665310579839482151,15954319931254006758}}
+	s %t{"plVisualScriptVariableAttribute"}
+	u3 %v{1}
+	p{}
+}
+o
+{
+	Uuid %id{u4{7602834995152394136,16160037700075310615}}
+	s %t{"plVisualScriptVariableAttribute"}
+	u3 %v{1}
+	p{}
+}
+o
+{
+	Uuid %id{u4{5864403248969067280,16353569629913572555}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{13904956189165189938,18358569341721374111}}
+		}
+		s %Category{"plPropertyCategory::Array"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"Params"}
+		s %Type{"plVariant"}
+	}
+}
+o
+{
+	Uuid %id{u4{12856583767377212234,16444513061475170263}}
+	s %t{"plTitleAttribute"}
+	u3 %v{1}
+	p
+	{
+		s %Title{"Set {Name} = {Value}"}
+	}
+}
+o
+{
+	Uuid %id{u4{16259204671464376980,16703081730155826111}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::IsEnum|plPropertyFlags::Phantom"}
+		s %Name{"CoroutineMode"}
+		s %Type{"plScriptCoroutineCreationMode"}
+	}
+}
+o
+{
+	Uuid %id{u4{14219360545286752206,16799587305735830470}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x1954403E,0xDB85903C,0xBE4E2D3D,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{6032343143552693559,16838670648451175550}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"A"}
+		s %Type{"bool"}
+	}
+}
+o
+{
+	Uuid %id{u4{14674911164066985254,17013407378435438329}}
+	s %t{"plHiddenAttribute"}
+	u3 %v{1}
+	p{}
+}
+o
+{
+	Uuid %id{u4{15911129670863532122,17332425010269496544}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{3538491103242422985,15229303619116181666}}
+			Uuid{u4{9726630953735062469,3559006463126821680}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties{}
+		s %TypeName{"VisualScriptNode_FpsGameEventTypeSwitch"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{13033624727069548121,17368468367984449402}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plReflectedClass"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{3432555467714984524,17392306646335423486}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0x1954403E,0xDB85903C,0xBE4E2D3D,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{13053240712826739745,17495323594620933825}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::IsEnum|plPropertyFlags::Phantom"}
+		s %Name{"Operator"}
+		s %Type{"plComparisonOperator"}
+	}
+}
+o
+{
+	Uuid %id{u4{16099069544287472150,17621308392081790365}}
+	s %t{"plReflectedPropertyDescriptor"}
+	u3 %v{2}
+	p
+	{
+		VarArray %Attributes{}
+		s %Category{"plPropertyCategory::Member"}
+		Invalid %ConstantValue{}
+		s %Flags{"plPropertyFlags::StandardType|plPropertyFlags::Phantom"}
+		s %Name{"Name"}
+		s %Type{"plString"}
+	}
+}
+o
+{
+	Uuid %id{u4{13089992005402462510,17882630629850502473}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{14169908912128486370,35789733287480375}}
+			Uuid{u4{6707874536517746306,3057052456003580826}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{13053240712826739745,17495323594620933825}}
+			Uuid{u4{3732189136797295814,7500227725848036831}}
+			Uuid{u4{11670821608713488568,8779032828025771620}}
+		}
+		s %TypeName{"VisualScriptNode_Builtin_Compare"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{6592135468497910411,17938256978577843832}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes
+		{
+			Uuid{u4{8459055507193510438,9438254530485078}}
+			Uuid{u4{12856583767377212234,16444513061475170263}}
+		}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Phantom"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualScriptNodeBase"}
+		s %PluginName{"EditorPluginVisualScript"}
+		VarArray %Properties
+		{
+			Uuid{u4{1857340001001443951,4813702204398051627}}
+			Uuid{u4{11338255037538305376,2904621358126733304}}
+		}
+		s %TypeName{"VisualScriptNode_Builtin_SetVariable"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{13015265043442855167,18126819165495955873}}
+	s %t{"plColorAttribute"}
+	u3 %v{1}
+	p
+	{
+		Color %Color{f{0xB17E603C,0x772DE03D,0x29DD7A3D,0x0000803F}}
+	}
+}
+o
+{
+	Uuid %id{u4{13904956189165189938,18358569341721374111}}
+	s %t{"plVisualScriptVariableAttribute"}
+	u3 %v{1}
+	p{}
+}
+}
