@@ -5,11 +5,15 @@
 #include <Foundation/Configuration/Plugin.h>
 #include <Foundation/IO/FileSystem/FileSystem.h>
 #include <Foundation/IO/OSFile.h>
+#include <Foundation/Utilities/ConversionUtils.h>
+#include <GameEngine/Configuration/StartupConfig.h>
 #include <GuiFoundation/Action/ActionManager.h>
 #include <GuiFoundation/Action/ActionMapManager.h>
 #include <GuiFoundation/Action/BaseActions.h>
 #include <GuiFoundation/UIServices/UIServices.h>
 #include <ToolsFoundation/Project/ToolsProject.h>
+
+#include <cstdlib>
 
 namespace FpsCreatePlayerDetail
 {
@@ -36,11 +40,13 @@ namespace FpsCreatePlayerDetail
   plActionDescriptorHandle s_hStarterMenus[3];
   plActionDescriptorHandle s_hStarterLanguages[3][4];
 
+  /// Where Create FPS Player puts the starter input map, relative to the project.
+  constexpr const char* s_szInputMapTarget = "FpsStarter/FpsStarterInput.plInputActionMapAsset";
+
   struct CopyItem
   {
     plString m_sSource; ///< relative to Samples/FpsStarter
-    plString m_sTarget;     ///< relative to the project
-    bool m_bOptional = false;
+    plString m_sTarget; ///< relative to the project
   };
 
   plResult ReadText(plStringView sFile, plStringBuilder& out_sText)
@@ -179,14 +185,14 @@ namespace FpsCreatePlayerDetail
     plDynamicArray<CopyItem> items;
 
     // every language gets the input map and the player
-    items.PushBack({"Input/FpsStarterInput.plInputActionMapAsset", "FpsStarter/FpsStarterInput.plInputActionMapAsset"});
-    items.PushBack({"Prefabs/FpsStarterPlayer.plPrefab", "FpsStarter/FpsStarterPlayer.plPrefab", true});
+    items.PushBack({"Input/FpsStarterInput.plInputActionMapAsset", s_szInputMapTarget});
+    items.PushBack({"Prefabs/FpsStarterPlayer.plPrefab", "FpsStarter/FpsStarterPlayer.plPrefab"});
 
     switch (language)
     {
       case Language::CSharp:
         items.PushBack({"CSharp/FpsStarterPlayer.cs", "Scripts/FpsStarter/FpsStarterPlayer.cs"});
-        items.PushBack({"CSharp/FpsDoubleJump.cs", "Scripts/FpsStarter/FpsDoubleJump.cs", true});
+        items.PushBack({"CSharp/FpsDoubleJump.cs", "Scripts/FpsStarter/FpsDoubleJump.cs"});
         break;
 
       case Language::AngelScript:
@@ -219,14 +225,14 @@ namespace FpsCreatePlayerDetail
     switch (language)
     {
       case Language::CSharp:
-        return "Build the C# project, then add a Script component with FpsStarterPlayer to the player in FpsStarter/FpsStarterPlayer.";
+        return "Build the C# project, then open the player prefab FpsStarter/FpsStarterPlayer, add a Script component with FpsStarterPlayer to its root object and place the prefab in a scene.";
       case Language::AngelScript:
-        return "Add an AngelScript component with Scripts/FpsStarter/FpsStarterPlayer to the player in FpsStarter/FpsStarterPlayer.";
+        return "Open the player prefab FpsStarter/FpsStarterPlayer, add a Script component with Scripts/FpsStarter/FpsStarterPlayer to its root object and place the prefab in a scene.";
       case Language::VisualScript:
-        return "Add a Visual Script component with Scripts/FpsStarter/FpsStarterPlayer to the player in FpsStarter/FpsStarterPlayer.";
+        return "Open the player prefab FpsStarter/FpsStarterPlayer, add a Script component with Scripts/FpsStarter/FpsStarterPlayer to its root object and place the prefab in a scene.";
       case Language::Cpp:
-        return bCppPluginFound ? "Build the project's C++ plugin, then add the Fps Starter Player component to the player in FpsStarter/FpsStarterPlayer."
-                               : "The project has no C++ plugin: the files are in CppSource/FpsStarter. Add them to a plugin, build it, then add the Fps Starter Player component to the player.";
+        return bCppPluginFound ? "Build the project's C++ plugin, then open the player prefab FpsStarter/FpsStarterPlayer, add the Fps Starter Player component to its root object and place the prefab in a scene."
+                               : "The project has no C++ plugin: the files are in CppSource/FpsStarter. Add them to a plugin and build it, then add the Fps Starter Player component to the root object of the player prefab FpsStarter/FpsStarterPlayer.";
     }
 
     return "";
@@ -240,9 +246,9 @@ namespace FpsCreatePlayerDetail
       case Language::CSharp:
         return "Build the C# project, then on an object with an Fps Interactable (Single Use off), an Fps Objective component and a Global Key add a Script component with Scripts/FpsStarter/FpsStarterObjective.cs, and add a Script objective naming the key to the mission.";
       case Language::AngelScript:
-        return "On an object with an Fps Interactable (Single Use off), an Fps Objective component and a Global Key add an AngelScript component with Scripts/FpsStarter/FpsStarterObjective, and add a Script objective naming the key to the mission.";
+        return "On an object with an Fps Interactable (Single Use off), an Fps Objective component and a Global Key add a Script component with Scripts/FpsStarter/FpsStarterObjective, and add a Script objective naming the key to the mission.";
       case Language::VisualScript:
-        return "On an object with an Fps Interactable (Single Use off), an Fps Objective component and a Global Key add a Visual Script component with Scripts/FpsStarter/FpsStarterObjective, and add a Script objective naming the key to the mission.";
+        return "On an object with an Fps Interactable (Single Use off), an Fps Objective component and a Global Key add a Script component with Scripts/FpsStarter/FpsStarterObjective, and add a Script objective naming the key to the mission.";
       case Language::Cpp:
         return bCppPluginFound ? "Build the project's C++ plugin, then on an object with an Fps Interactable, an Fps Objective component and a Global Key add the Fps Starter Objective component, and add a Script objective naming the key to the mission."
                                : "The project has no C++ plugin: the files are in CppSource/FpsStarter. Add them to a plugin, build it, then add the Fps Starter Objective component next to an Fps Objective component.";
@@ -259,9 +265,9 @@ namespace FpsCreatePlayerDetail
       case Language::CSharp:
         return "Build the C# project, then make a prefab with an Fps Rules component and a Script component with Scripts/FpsStarter/FpsStarterRules.cs, and name it as Rules Prefab in a Game Mode asset of class Fps Scripted Rules Mode.";
       case Language::AngelScript:
-        return "Make a prefab with an Fps Rules component and an AngelScript component with Scripts/FpsStarter/FpsStarterRules, and name it as Rules Prefab in a Game Mode asset of class Fps Scripted Rules Mode.";
+        return "Make a prefab with an Fps Rules component and a Script component with Scripts/FpsStarter/FpsStarterRules, and name it as Rules Prefab in a Game Mode asset of class Fps Scripted Rules Mode.";
       case Language::VisualScript:
-        return "Make a prefab with an Fps Rules component and a Visual Script component with Scripts/FpsStarter/FpsStarterRules, and name it as Rules Prefab in a Game Mode asset of class Fps Scripted Rules Mode.";
+        return "Make a prefab with an Fps Rules component and a Script component with Scripts/FpsStarter/FpsStarterRules, and name it as Rules Prefab in a Game Mode asset of class Fps Scripted Rules Mode.";
       case Language::Cpp:
         return bCppPluginFound ? "Build the project's C++ plugin, then make a prefab with an Fps Rules component and the Fps Starter Rules component, and name it as Rules Prefab in a Game Mode asset of class Fps Scripted Rules Mode."
                                : "The project has no C++ plugin: the files are in CppSource/FpsStarter. Add them to a plugin, build it, then put the Fps Starter Rules component on a Rules Prefab with an Fps Rules component.";
@@ -278,15 +284,81 @@ namespace FpsCreatePlayerDetail
       case Language::CSharp:
         return "Build the C# project, then on an enemy with Fps Ai Senses, Mover, Gunner and Cover components (and no Fps Ai Shooter) add a Script component with Scripts/FpsStarter/FpsStarterEnemy.cs.";
       case Language::AngelScript:
-        return "On an enemy with Fps Ai Senses, Mover, Gunner and Cover components (and no Fps Ai Shooter) add an AngelScript component with Scripts/FpsStarter/FpsStarterEnemy.";
+        return "On an enemy with Fps Ai Senses, Mover, Gunner and Cover components (and no Fps Ai Shooter) add a Script component with Scripts/FpsStarter/FpsStarterEnemy.";
       case Language::VisualScript:
-        return "On an enemy with Fps Ai Senses, Mover, Gunner and Cover components (and no Fps Ai Shooter) add a Visual Script component with Scripts/FpsStarter/FpsStarterEnemy.";
+        return "On an enemy with Fps Ai Senses, Mover, Gunner and Cover components (and no Fps Ai Shooter) add a Script component with Scripts/FpsStarter/FpsStarterEnemy.";
       case Language::Cpp:
         return bCppPluginFound ? "Build the project's C++ plugin, then on an enemy with Fps Ai Senses, Mover, Gunner and Cover components (and no Fps Ai Shooter) add the Fps Starter Enemy component."
                                : "The project has no C++ plugin: the files are in CppSource/FpsStarter. Add them to a plugin, build it, then add the Fps Starter Enemy component to an enemy with the FPS AI blocks.";
     }
 
     return "";
+  }
+
+  /// The asset GUID of a copied asset document, read from its header (the copy keeps the starter's GUID).
+  plString ReadDocumentGuid(plStringView sFile)
+  {
+    plStringBuilder sText;
+    if (ReadText(sFile, sText).Failed())
+      return {};
+
+    const char* szId = sText.FindSubString("%DocumentID{u4{");
+    if (szId == nullptr)
+      return {};
+
+    plStringBuilder sValues = plStringView(szId + plStringUtils::GetStringElementCount("%DocumentID{u4{"), sText.GetData() + sText.GetElementCount());
+    plHybridArray<plStringView, 4> parts;
+    sValues.Split(false, parts, ",", "}");
+    if (parts.GetCount() < 2)
+      return {};
+
+    // the two halves are unsigned 64 bit numbers, beyond what plConversionUtils parses
+    plUInt64 uiValues[2] = {};
+    for (plUInt32 i = 0; i < 2; ++i)
+    {
+      const plStringBuilder sPart = parts[i];
+      char* szEnd = nullptr;
+      uiValues[i] = std::strtoull(sPart.GetData(), &szEnd, 10);
+      if (szEnd == sPart.GetData() || *szEnd != '\0')
+        return {};
+    }
+    const plUInt64 uiLow = uiValues[0];
+    const plUInt64 uiHigh = uiValues[1];
+
+    plStringBuilder sGuid;
+    plConversionUtils::ToString(plUuid(uiLow, uiHigh), sGuid);
+    return sGuid;
+  }
+
+  /// The starter reads the actions of the starter input map: the project uses it at startup unless it already names
+  /// one. Returns what the user has to know about it, or nothing.
+  plString UseStarterInputMap(plStringView sProjectDir)
+  {
+    plStringBuilder sStartup = sProjectDir;
+    sStartup.AppendPath("RuntimeConfigs/Startup.ddl");
+
+    plGameStartupConfig startup;
+    startup.Load(sStartup);
+
+    plStringBuilder sMap = sProjectDir;
+    sMap.AppendPath(s_szInputMapTarget);
+    const plString sGuid = ReadDocumentGuid(sMap);
+
+    if (sGuid.IsEmpty() || startup.m_sInputActionMap == sGuid)
+      return {};
+
+    if (!startup.m_sInputActionMap.IsEmpty())
+      return "The project starts with another Input Action Map: the controller reads the Gameplay actions of FpsStarter/FpsStarterInput, so select that map in the project's startup settings or add those actions to yours.";
+
+    startup.m_sInputActionMap = sGuid;
+    if (startup.Save(sStartup).Failed())
+    {
+      plLog::Error("Create FPS Player: RuntimeConfigs/Startup.ddl could not be written.");
+      return "Select FpsStarter/FpsStarterInput as the Input Action Map in the project's startup settings: the controller reads its actions.";
+    }
+
+    plLog::Success("Create FPS Player: the project now starts with the Input Action Map FpsStarter/FpsStarterInput.");
+    return "The project now starts with the Input Action Map FpsStarter/FpsStarterInput, whose actions the controller reads.";
   }
 } // namespace FpsCreatePlayerDetail
 
@@ -329,12 +401,12 @@ public:
     }
 
     plStringBuilder sMessage;
-    sMessage.SetFormat("{}: {} files copied", szTitle, result.m_Copied.GetCount());
+    sMessage.SetFormat("{}: {} {} copied", szTitle, result.m_Copied.GetCount(), result.m_Copied.GetCount() == 1 ? "file" : "files");
     if (!result.m_Kept.IsEmpty())
       sMessage.AppendFormat(", {} already in the project and kept", result.m_Kept.GetCount());
     sMessage.Append(".\n\n", result.m_sNextStep);
 
-    plEditorUiServices::MessageBoxInformation("{}", sMessage);
+    plEditorUiServices::MessageBoxInformation(plFmt("{}", sMessage));
   }
 
 private:
@@ -366,12 +438,8 @@ plFpsCreatePlayer::Result plFpsCreatePlayer::CopyStarter(Language language, plSt
 
     if (!plOSFile::ExistsFile(sSource))
     {
-      if (!item.m_bOptional)
-      {
-        plLog::Error("{}: the starter file '{}' is missing from the package.", szTitle, sSource);
-        result.m_bFailed = true;
-      }
-
+      plLog::Error("{}: the starter file '{}' is missing from the package.", szTitle, sSource);
+      result.m_bFailed = true;
       result.m_Missing.PushBack(item.m_sSource);
       continue;
     }
@@ -420,8 +488,17 @@ plFpsCreatePlayer::Result plFpsCreatePlayer::CopyStarter(Language language, plSt
   switch (starter)
   {
     case Starter::Player:
-      result.m_sNextStep = GetNextStep(language, bCppPlugin);
+    {
+      plStringBuilder sNextStep = GetNextStep(language, bCppPlugin);
+      if (!result.m_bFailed)
+      {
+        const plString sInputMap = UseStarterInputMap(sProjectDir);
+        if (!sInputMap.IsEmpty())
+          sNextStep.Append("\n\n", sInputMap);
+      }
+      result.m_sNextStep = sNextStep;
       break;
+    }
     case Starter::Enemy:
       result.m_sNextStep = GetEnemyNextStep(language, bCppPlugin);
       break;

@@ -10,12 +10,16 @@ Open a scene and pick **Tools > Create FPS Player** and a language. It copies in
 | File | What it is |
 | --- | --- |
 | `FpsStarter/FpsStarterInput` | The starter input map: move, look, jump, sprint, crouch, fire, aim, reload, use, weapon slots, melee, throw, lean. |
-| `FpsStarter/FpsStarterPlayer` | A player prefab with the blocks. |
+| `FpsStarter/FpsStarterPlayer` | A player prefab with the blocks, a first-person camera and the movement abilities. Your controller goes on its root object. |
 | The controller | C#: `Scripts/FpsStarter/FpsStarterPlayer.cs`. C++: `FpsStarter/FpsStarterPlayerComponent.h/.cpp` in your C++ plugin. AngelScript: `Scripts/FpsStarter/FpsStarterPlayer.as`. Visual Script: `Scripts/FpsStarter/FpsStarterPlayer`. |
 
 Nothing that is already in the project is overwritten, so you can run it again after deleting a file to get the
 original back. The message at the end says the one step left for your language (build the C# project or the C++
 plugin, then put the controller on the player).
+
+The controller reads the actions of the **Gameplay** context of `FpsStarterInput`. When the project's startup settings
+name no Input Action Map yet, Create FPS Player selects `FpsStarterInput`; when they name another map, select
+`FpsStarterInput` there or add its actions to your map.
 
 ## The blocks a player uses
 

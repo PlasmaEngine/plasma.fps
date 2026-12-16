@@ -1,0 +1,1632 @@
+HeaderV2
+{
+o
+{
+	Uuid %id{u4{5515765862343048368,2496186452072878760}}
+	s %t{"plAssetImportRecord"}
+	u3 %v{1}
+	p
+	{
+		s %GeneratorGroup{""}
+		s %Method{""}
+		s %Preset{""}
+		u4 %PresetHash{0}
+		s %RuleFile{""}
+		u3 %RuleIndex{0}
+	}
+}
+o
+{
+	Uuid %id{u4{12850949749094908428,5933478042690382871}}
+	s %t{"plExposedParameters"}
+	u3 %v{4}
+	p
+	{
+		VarArray %Parameters{}
+		Uuid %SubAssetGuid{u4{0,0}}
+	}
+}
+o
+{
+	Uuid %id{u4{6770735140204374035,9986110331448035071}}
+	s %t{"plAssetDocumentInfo"}
+	u3 %v{3}
+	s %n{"Header"}
+	p
+	{
+		s %AssetType{"Prefab"}
+		VarArray %Dependencies{}
+		Uuid %DocumentID{u4{6770735140204374035,9986110331448035071}}
+		u4 %Hash{5131220874617630309}
+		Uuid %ImportRecord{u4{5515765862343048368,2496186452072878760}}
+		VarArray %MetaInfo
+		{
+			Uuid{u4{12850949749094908428,5933478042690382871}}
+		}
+		VarArray %Outputs{}
+		VarArray %PackageDeps
+		{
+			s{"{ 40601c02-c3c0-12ea-1c3e-087fe10d0f00 }"}
+		}
+		VarArray %References
+		{
+			s{"{ 40601c02-c3c0-12ea-1c3e-087fe10d0f00 }"}
+		}
+	}
+}
+}
+Objects
+{
+o
+{
+	Uuid %id{u4{11885808978039250093,4714913979482985264}}
+	s %t{"plFpsCharacterComponent"}
+	u3 %v{2}
+	p
+	{
+		b %Active{1}
+		f %AirFriction{0x0000003F}
+		f %AirSpeed{0x00002040}
+		u1 %CollisionLayer{0}
+		f %CrouchHeight{0xCDCC4C3E}
+		b %DebugDraw{0}
+		s %DebugFlags{""}
+		b %ExternallyDriven{0}
+		s %FallbackWalkSurface{""}
+		f %FootRadius{0x9A99193E}
+		f %FootstepDistance{0x9A99D93F}
+		s %FootstepPrefab{""}
+		s %HeadObject{"{ 0dfbac0b-46eb-419f-b4f9-2bc82fccdecc }"}
+		f %JumpImpulse{0x0000A040}
+		s %JumpPrefab{""}
+		s %LandPrefab{""}
+		f %Mass{0x00004842}
+		Angle %MaxClimbingSlope{f{0xC2B8323F}}
+		f %MaxStepDown{0x0000803E}
+		f %MaxStepUp{0x0000803E}
+		s %MovementProfile{"{ 40601c02-c3c0-12ea-1c3e-087fe10d0f00 }"}
+		u1 %PresenceCollisionLayer{0}
+		Angle %RotateSpeed{f{0xDB0FC93F}}
+		f %RunInteractionDistance{0x00004040}
+		f %ShapeRadius{0x0000803E}
+		f %StandHeight{0x0000803F}
+		f %Strength{0x0000FA43}
+		f %WalkInteractionDistance{0x0000803F}
+		f %WalkSpeedCrouching{0x0000803F}
+		f %WalkSpeedRunning{0x0000A040}
+		f %WalkSpeedStanding{0x00002040}
+		s %WalkSurfaceInteraction{"Footstep"}
+		u1 %WeightCategory{0}
+		f %WeightScale{0x0000803F}
+	}
+}
+o
+{
+	Uuid %id{u4{14762461134160918964,4728576109128166411}}
+	s %t{"plGameObject"}
+	u3 %v{1}
+	p
+	{
+		b %Active{1}
+		VarArray %Children
+		{
+			Uuid{u4{12914309930856506800,5155665089051752663}}
+		}
+		VarArray %Components{}
+		s %GlobalKey{""}
+		Vec3 %LocalPosition{f{0,0,0x3333D33F}}
+		Quat %LocalRotation{f{0,0,0,0x0000803F}}
+		Vec3 %LocalScaling{f{0x0000803F,0x0000803F,0x0000803F}}
+		f %LocalUniformScaling{0x0000803F}
+		s %Mode{"plObjectMode::Automatic"}
+		s %Name{"Head"}
+		VarArray %Tags
+		{
+			s{"CastShadow"}
+		}
+	}
+}
+o
+{
+	Uuid %id{u4{15036261698900948121,4756392343283400436}}
+	s %t{"plCameraLandingModifier"}
+	u3 %v{1}
+	p
+	{
+		b %AllowInXR{0}
+		f %Damping{0x00006041}
+		f %DipPerSpeed{0x8FC2F53C}
+		b %Enabled{1}
+		f %MaxDip{0x3333B33E}
+		f %MinSpeed{0x00004040}
+		s %Name{""}
+		Angle %PitchPerMeter{f{0x5077563E}}
+		f %Stiffness{0x0000F042}
+		s %Views{"plCameraViewKind::FirstPerson|plCameraViewKind::ThirdPerson"}
+		f %Weight{0x0000803F}
+	}
+}
+o
+{
+	Uuid %id{u4{17402120355596263098,4781273969942941793}}
+	s %t{"plFpsActorComponent"}
+	u3 %v{1}
+	p
+	{
+		b %Active{1}
+		b %LocalPlayer{1}
+		b %LockMouse{1}
+		u1 %PlayerIndex{0}
+		s %ViewObject{"{ 8bc48500-325f-44ef-8086-920306f57fa6 }"}
+	}
+}
+o
+{
+	Uuid %id{u4{3262018044211612573,4886461004427970016}}
+	s %t{"plFpsSlideAbilityComponent"}
+	u3 %v{1}
+	p
+	{
+		b %Active{1}
+	}
+}
+o
+{
+	Uuid %id{u4{11997577338516833920,4967244299961140480}}
+	s %t{"plGameObject"}
+	u3 %v{1}
+	p
+	{
+		b %Active{1}
+		VarArray %Children{}
+		VarArray %Components
+		{
+			Uuid{u4{4776965204788376460,5651004730257148209}}
+		}
+		s %GlobalKey{""}
+		Vec3 %LocalPosition{f{0,0,0x3333D33F}}
+		Quat %LocalRotation{f{0,0,0,0x0000803F}}
+		Vec3 %LocalScaling{f{0x0000803F,0x0000803F,0x0000803F}}
+		f %LocalUniformScaling{0x0000803F}
+		s %Mode{"plObjectMode::Automatic"}
+		s %Name{"Camera"}
+		VarArray %Tags
+		{
+			s{"CastShadow"}
+		}
+	}
+}
+o
+{
+	Uuid %id{u4{12631493630271210679,4999996173819752181}}
+	s %t{"plFpsLeanAbilityComponent"}
+	u3 %v{1}
+	p
+	{
+		b %Active{1}
+	}
+}
+o
+{
+	Uuid %id{u4{5108522792089400987,5006389397355994747}}
+	s %t{"plFpsEquipmentComponent"}
+	u3 %v{1}
+	p
+	{
+		b %Active{1}
+		f %MeleeCooldown{0x6666263F}
+		f %MeleeDamage{0x00003442}
+		s %MeleeDamageType{"Melee"}
+		f %MeleeRange{0x00000040}
+		s %ThrowAmmoItem{""}
+		f %ThrowCooldown{0x0000403F}
+		f %ThrowDamage{0x0000DC42}
+		s %ThrowDamageType{"Explosive"}
+		f %ThrowFuseSeconds{0x00004040}
+		s %ThrowProjectilePrefab{""}
+		f %ThrowRadius{0x0000B040}
+		f %ThrowSpeed{0x00009041}
+	}
+}
+o
+{
+	Uuid %id{u4{12914309930856506800,5155665089051752663}}
+	s %t{"plGameObject"}
+	u3 %v{1}
+	p
+	{
+		b %Active{1}
+		VarArray %Children{}
+		VarArray %Components
+		{
+			Uuid{u4{11811476630414502589,5233604944997767272}}
+		}
+		s %GlobalKey{""}
+		Vec3 %LocalPosition{f{0,0,0}}
+		Quat %LocalRotation{f{0,0,0,0x0000803F}}
+		Vec3 %LocalScaling{f{0x0000803F,0x0000803F,0x0000803F}}
+		f %LocalUniformScaling{0x0000803F}
+		s %Mode{"plObjectMode::Automatic"}
+		s %Name{"FirstPersonView"}
+		VarArray %Tags
+		{
+			s{"CastShadow"}
+		}
+	}
+}
+o
+{
+	Uuid %id{u4{1714508547584545974,5204869643378856377}}
+	s %t{"plFpsAimAssistComponent"}
+	u3 %v{1}
+	p
+	{
+		b %Active{1}
+		f %ConeDegrees{0x00000041}
+		f %Magnetism{0x00000C42}
+		f %Range{0x00000C42}
+		f %Slowdown{0xCDCC0C3F}
+		f %TargetHeight{0xCDCC8C3F}
+	}
+}
+o
+{
+	Uuid %id{u4{2967722987900576647,5227873722294312071}}
+	s %t{"plCameraDirectorComponent"}
+	u3 %v{1}
+	p
+	{
+		b %Active{1}
+		s %BlendCurve{"plCameraBlendCurve::EaseInOut"}
+		Time %BlendTime{d{0x333333333333E33F}}
+		s %DefaultView{"{ 25cff8d7-9a15-478c-b065-008c75d838b3 }"}
+		VarArray %Modifiers
+		{
+			Uuid{u4{12057555600914181782,5362826220319979283}}
+			Uuid{u4{15036261698900948121,4756392343283400436}}
+			Uuid{u4{5270341015837908374,5706188910895576593}}
+		}
+		u1 %Player{0}
+		b %WriteFocus{1}
+	}
+}
+o
+{
+	Uuid %id{u4{11811476630414502589,5233604944997767272}}
+	s %t{"plFirstPersonViewComponent"}
+	u3 %v{1}
+	p
+	{
+		b %Active{1}
+		s %BlendCurve{"plCameraBlendCurve::EaseInOut"}
+		Time %BlendTime{d{0}}
+		Time %EyeHeightSmoothing{d{0xB81E85EB51B8BE3F}}
+		s %EyeObject{""}
+		Vec3 %EyeOffset{f{0,0,0}}
+		f %FieldOfView{0}
+		Uuid %LookInput{u4{1123965615374462959,11038937459130481372}}
+		Angle %MaxPitch{f{0x4EE4BD3F}}
+		VarArray %Modifiers{}
+		f %NearPlane{0x8FC2F53C}
+		i3 %Priority{50}
+		b %YawFromEyeObject{1}
+	}
+}
+o
+{
+	Uuid %id{u4{4467896564361680534,5256690154198374988}}
+	s %t{"plFpsLadderAbilityComponent"}
+	u3 %v{1}
+	p
+	{
+		b %Active{1}
+	}
+}
+o
+{
+	Uuid %id{u4{7952112792876575144,5258326666849262500}}
+	s %t{"plFpsSwimAbilityComponent"}
+	u3 %v{1}
+	p
+	{
+		b %Active{1}
+	}
+}
+o
+{
+	Uuid %id{u4{6503763455466478488,5326431233240638770}}
+	s %t{"plFpsInteractorComponent"}
+	u3 %v{1}
+	p
+	{
+		b %Active{1}
+		u1 %InteractionLayer{0}
+	}
+}
+o
+{
+	Uuid %id{u4{12057555600914181782,5362826220319979283}}
+	s %t{"plCameraHeadBobModifier"}
+	u3 %v{1}
+	p
+	{
+		b %AllowInXR{0}
+		b %Enabled{1}
+		f %FullSpeed{0x0000A040}
+		f %LateralAmplitude{0x8FC2F53C}
+		s %Name{""}
+		Angle %PitchNod{f{0x88C3E43B}}
+		f %StepsPerMeter{0x9A99193F}
+		f %VerticalAmplitude{0x0AD7233D}
+		s %Views{"plCameraViewKind::FirstPerson"}
+		f %Weight{0x0000803F}
+	}
+}
+o
+{
+	Uuid %id{u4{14217397078583419806,5390888498099725281}}
+	s %t{"plFpsHealthComponent"}
+	u3 %v{4}
+	p
+	{
+		b %Active{1}
+		s %DamagedPrefab{""}
+		s %DeathPrefab{""}
+		f %DefaultArmorAbsorb{0x9A99193F}
+		Time %DeleteAfterDeath{d{0}}
+		b %HandleGlobalEvents{0}
+		f %MaxArmor{0x0000C842}
+		f %MaxHealth{0x0000C842}
+		b %PassThroughUnhandledEvents{0}
+		s %Profile{""}
+		b %RagdollOnDeath{0}
+		Time %RegenDelay{d{0x0000000000001040}}
+		f %RegenLimit{0x0000803F}
+		f %RegenRate{0}
+		VarArray %Resistances{}
+		Time %SpawnInvulnerability{d{0}}
+		f %StartArmor{0}
+		f %StartHealth{0x0000C842}
+	}
+}
+o
+{
+	Uuid %id{u4{9412032983217445519,5408749137179373642}}
+	s %t{"plInputComponent"}
+	u3 %v{4}
+	p
+	{
+		b %Active{1}
+		b %ForwardToBlackboard{0}
+		s %Granularity{"plInputMessageGranularity::PressOnly"}
+		s %InputContext{"Gameplay"}
+		s %InputSet{""}
+		u1 %Player{0}
+	}
+}
+o
+{
+	Uuid %id{u4{10897634610964346550,5414786166627165685}}
+	s %t{"plFpsInventoryComponent"}
+	u3 %v{2}
+	p
+	{
+		b %Active{1}
+		u1 %MaxWeapons{0}
+		VarArray %StartAmmo{}
+		VarArray %StartItems{}
+		VarArray %StartWeapons{}
+	}
+}
+o
+{
+	Uuid %id{u4{7951853977168109177,5497967748304861361}}
+	s %t{"plGameObject"}
+	u3 %v{1}
+	p
+	{
+		b %Active{1}
+		VarArray %Children
+		{
+			Uuid{u4{14762461134160918964,4728576109128166411}}
+			Uuid{u4{11997577338516833920,4967244299961140480}}
+		}
+		VarArray %Components
+		{
+			Uuid{u4{9412032983217445519,5408749137179373642}}
+			Uuid{u4{17402120355596263098,4781273969942941793}}
+			Uuid{u4{11885808978039250093,4714913979482985264}}
+			Uuid{u4{3262018044211612573,4886461004427970016}}
+			Uuid{u4{11061523269090476423,5593149124196387139}}
+			Uuid{u4{4467896564361680534,5256690154198374988}}
+			Uuid{u4{7952112792876575144,5258326666849262500}}
+			Uuid{u4{12631493630271210679,4999996173819752181}}
+			Uuid{u4{14217397078583419806,5390888498099725281}}
+			Uuid{u4{10897634610964346550,5414786166627165685}}
+			Uuid{u4{5108522792089400987,5006389397355994747}}
+			Uuid{u4{6503763455466478488,5326431233240638770}}
+			Uuid{u4{1714508547584545974,5204869643378856377}}
+			Uuid{u4{2269401505688562833,5570838479020204804}}
+			Uuid{u4{2967722987900576647,5227873722294312071}}
+		}
+		s %GlobalKey{""}
+		Vec3 %LocalPosition{f{0,0,0}}
+		Quat %LocalRotation{f{0,0,0,0x0000803F}}
+		Vec3 %LocalScaling{f{0x0000803F,0x0000803F,0x0000803F}}
+		f %LocalUniformScaling{0x0000803F}
+		s %Mode{"plObjectMode::Automatic"}
+		s %Name{"FpsStarterPlayer"}
+		VarArray %Tags
+		{
+			s{"CastShadow"}
+			s{"AutoColMesh"}
+		}
+	}
+}
+o
+{
+	Uuid %id{u4{2269401505688562833,5570838479020204804}}
+	s %t{"plFpsViewFeedbackComponent"}
+	u3 %v{1}
+	p
+	{
+		b %Active{1}
+		b %ApplyLanding{1}
+		b %ApplyLean{1}
+		b %ApplyShake{1}
+		b %ApplyZoom{1}
+		f %ImpulseScale{0x0000803F}
+	}
+}
+o
+{
+	Uuid %id{u4{11061523269090476423,5593149124196387139}}
+	s %t{"plFpsMantleAbilityComponent"}
+	u3 %v{1}
+	p
+	{
+		b %Active{1}
+	}
+}
+o
+{
+	Uuid %id{u4{4776965204788376460,5651004730257148209}}
+	s %t{"plCameraComponent"}
+	u3 %v{16}
+	p
+	{
+		b %Active{1}
+		f %AnamorphicSqueeze{0x0000803F}
+		f %Aperture{0x00000041}
+		u1 %ApertureBlades{0}
+		f %ApertureRotation{0}
+		f %AutoMaxEV100{0x00009041}
+		s %AutoMetering{"plCameraExposureMetering::Average"}
+		f %AutoMinEV100{0x000080C0}
+		f %AutoSpeedDown{0x0000803F}
+		f %AutoSpeedUp{0x00004040}
+		f %BladeCurvature{0x0000003F}
+		f %BokehScale{0x0000803F}
+		s %BokehShape{""}
+		s %CameraRenderPipeline{""}
+		b %DepthOfField{1}
+		f %Dimensions{0x00002041}
+		f %EV100{0}
+		i1 %EditorShortcut{-1}
+		f %EffectiveFov{0}
+		VarArray %ExcludeTags{}
+		f %ExposureCompensation{0}
+		s %ExposureMode{"plCameraExposureMode::Auto"}
+		f %FOV{0x00007042}
+		f %FarPlane{0x00007A44}
+		f %FinalExposure{0}
+		f %FocalLength{0x00004842}
+		f %FocusArea{0x0000A040}
+		f %FocusDistance{0}
+		s %FocusMode{"plCameraFocusMode::Auto"}
+		s %FocusObject{""}
+		f %FocusSpeed{0x0000803E}
+		s %FovMode{"plCameraFovMode::FieldOfView"}
+		s %GateFit{"plCameraGateFit::Horizontal"}
+		f %ISO{0x0000C842}
+		VarArray %IncludeTags{}
+		f %ManualEV100{0x00005041}
+		s %Mode{"plCameraMode::PerspectiveFixedFovY"}
+		f %NearPlane{0x0000803E}
+		b %NightCurve{1}
+		f %OpticalVignetting{0x9A99993E}
+		s %RenderTarget{""}
+		Vec2 %RenderTargetOffset{f{0,0}}
+		Vec2 %RenderTargetSize{f{0x0000803F,0x0000803F}}
+		f %SensorHeight{0x0000C041}
+		s %SensorPreset{"plCameraSensorPreset::FullFrame"}
+		f %SensorWidth{0x00001042}
+		b %ShowStats{0}
+		Time %ShutterTime{d{0xFCA9F1D24D62803F}}
+		s %UsageHint{"plCameraUsageHint::MainView"}
+		f %WhiteBalanceKelvin{0x0020CB45}
+		f %WhiteBalanceTint{0}
+	}
+}
+o
+{
+	Uuid %id{u4{5270341015837908374,5706188910895576593}}
+	s %t{"plCameraRecoilModifier"}
+	u3 %v{1}
+	p
+	{
+		b %AllowInXR{0}
+		f %Damping{0x00009041}
+		b %Enabled{1}
+		s %Name{""}
+		Angle %RandomYaw{f{0xA692AB3C}}
+		f %Stiffness{0x00000C43}
+		s %Views{"plCameraViewKind::FirstPerson|plCameraViewKind::ThirdPerson"}
+		f %Weight{0x0000803F}
+	}
+}
+o
+{
+	Uuid %id{u4{18096612296587978288,6449934965513159559}}
+	s %t{"plSceneDocumentRoot"}
+	u3 %v{2}
+	s %n{"ObjectTree"}
+	p
+	{
+		VarArray %Children
+		{
+			Uuid{u4{7951853977168109177,5497967748304861361}}
+		}
+		Uuid %Settings{u4{15712980850217585173,10012385004663521032}}
+	}
+}
+o
+{
+	Uuid %id{u4{15712980850217585173,10012385004663521032}}
+	s %t{"plPrefabDocumentSettings"}
+	u3 %v{1}
+	p
+	{
+		VarArray %ExposedProperties{}
+	}
+}
+o
+{
+	Uuid %id{u4{1123965615374462959,11038937459130481372}}
+	s %t{"plCameraLookInput"}
+	u3 %v{1}
+	p
+	{
+		b %InvertY{0}
+		s %LookAction{""}
+		s %LookDownAction{"LookDown"}
+		s %LookUpAction{"LookUp"}
+		f %Sensitivity{0x0000803F}
+		s %TurnLeftAction{""}
+		s %TurnRightAction{""}
+	}
+}
+}
+Types
+{
+o
+{
+	Uuid %id{u4{11538464635628493600,530491051274225601}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualizerAttribute"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plDirectionVisualizerAttribute"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{7406485225583950219,837462369152821380}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plComponent"}
+		s %PluginName{"plEditorPluginFps"}
+		VarArray %Properties{}
+		s %TypeName{"plFpsEquipmentComponent"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{15858200799249084397,1020464219854223548}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plBitflagsBase"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{7611916830624690963,1130660574983746085}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Bitflags|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plBitflagsBase"}
+		s %PluginName{"plEditorPluginJolt"}
+		VarArray %Properties{}
+		s %TypeName{"plJoltCharacterDebugFlags"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{17745251318600620114,1251400438856119520}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plFpsMovementAbilityComponent"}
+		s %PluginName{"plEditorPluginFps"}
+		VarArray %Properties{}
+		s %TypeName{"plFpsMantleAbilityComponent"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{12972261237177238706,2273336785878297852}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraGateFit"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{5090140418944865950,3172852594581671215}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plDocumentRoot"}
+		s %PluginName{"plEditorPluginScene"}
+		VarArray %Properties{}
+		s %TypeName{"plSceneDocumentRoot"}
+		u3 %TypeVersion{2}
+	}
+}
+o
+{
+	Uuid %id{u4{12223204493048157076,3316158501449178400}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Bitflags|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plBitflagsBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plVisualizerAnchor"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{4166896946117797251,3528888323670374316}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraUsageHint"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{5614963840750912449,3929958014273265656}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plInputMessageGranularity"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{18065365355254646280,4180360834227460741}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Abstract|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plComponent"}
+		s %PluginName{"plEditorPluginCameras"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraViewComponent"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{11777746031120407847,4219627265690888510}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"plEditorPluginCameras"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraBlendCurve"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{9586771258602980555,4225341165545683052}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plComponent"}
+		s %PluginName{"plEditorPluginFps"}
+		VarArray %Properties{}
+		s %TypeName{"plFpsInteractorComponent"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{14128853002616542819,5355442886471614294}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plCameraViewComponent"}
+		s %PluginName{"plEditorPluginCameras"}
+		VarArray %Properties{}
+		s %TypeName{"plFirstPersonViewComponent"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{9404474068241982384,5795997910443256608}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plComponent"}
+		s %PluginName{"plEditorPluginCameras"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraDirectorComponent"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{11270935770026554193,6120276003159940665}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraFovMode"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{6945322718405571890,6195046588510001638}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Bitflags|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plBitflagsBase"}
+		s %PluginName{"plEditorPluginCameras"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraViewKind"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{14187911491586291717,6357927790796962117}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plObjectMode"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{8064250033081781190,8080108618920650428}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plFpsMovementAbilityComponent"}
+		s %PluginName{"plEditorPluginFps"}
+		VarArray %Properties{}
+		s %TypeName{"plFpsLadderAbilityComponent"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{2645749596067999184,8800888164634584941}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"plEditorPluginCameras"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraLookInput"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{13593399947534819651,8810410798093967671}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plPropertyAttribute"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plVisualizerAttribute"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{8990222851859708865,9075561742157409113}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Abstract|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plComponent"}
+		s %PluginName{"plEditorPluginFps"}
+		VarArray %Properties{}
+		s %TypeName{"plFpsMovementAbilityComponent"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{3801765744491338669,9205275731097650032}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plFpsMovementAbilityComponent"}
+		s %PluginName{"plEditorPluginFps"}
+		VarArray %Properties{}
+		s %TypeName{"plFpsLeanAbilityComponent"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{16043175199813018617,9452801602875433521}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraExposureMetering"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{7009381072334277535,9659459603664967231}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plReflectedClass"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plDocumentRoot"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{8399423596297715122,9970706930732107724}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Abstract|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plReflectedClass"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plComponent"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{12585693170815702875,10272600843592742550}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plComponent"}
+		s %PluginName{"plEditorPluginFps"}
+		VarArray %Properties{}
+		s %TypeName{"plFpsActorComponent"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{6362349040811920258,10577917237135170935}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plFpsMovementAbilityComponent"}
+		s %PluginName{"plEditorPluginFps"}
+		VarArray %Properties{}
+		s %TypeName{"plFpsSlideAbilityComponent"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{16819636187740221814,11089501717885464587}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plEnumBase"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{14209585135339028478,11308263336862562356}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plReflectedClass"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plPropertyAttribute"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{2172537035907930635,11450890021300033520}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plComponent"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plInputComponent"}
+		u3 %TypeVersion{4}
+	}
+}
+o
+{
+	Uuid %id{u4{10799938453523757431,11702988725276979427}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plReflectedClass"}
+		s %PluginName{"plEditorPluginScene"}
+		VarArray %Properties{}
+		s %TypeName{"plSceneDocumentSettingsBase"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{13406793341460008066,11963325996898402719}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plComponent"}
+		s %PluginName{"plEditorPluginFps"}
+		VarArray %Properties{}
+		s %TypeName{"plFpsAimAssistComponent"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{4900851974905421724,12108993613154520295}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraExposureMode"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{17344855267500754522,12198870391063964378}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plSceneDocumentSettingsBase"}
+		s %PluginName{"plEditorPluginScene"}
+		VarArray %Properties{}
+		s %TypeName{"plPrefabDocumentSettings"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{16396521635616611660,12232774680110587180}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plJoltDefaultCharacterComponent"}
+		s %PluginName{"plEditorPluginFps"}
+		VarArray %Properties{}
+		s %TypeName{"plFpsCharacterComponent"}
+		u3 %TypeVersion{2}
+	}
+}
+o
+{
+	Uuid %id{u4{7687570413281433908,12415010944715244800}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plCameraModifier"}
+		s %PluginName{"plEditorPluginCameras"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraHeadBobModifier"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{3893432600622521752,12579137180062217049}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Abstract|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plComponent"}
+		s %PluginName{"plEditorPluginJolt"}
+		VarArray %Properties{}
+		s %TypeName{"plJoltCharacterControllerComponent"}
+		u3 %TypeVersion{4}
+	}
+}
+o
+{
+	Uuid %id{u4{4137454862536175709,12801503529553664386}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"plEditorPluginFps"}
+		VarArray %Properties{}
+		s %TypeName{"plFpsDamageResistance"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{8622001682242255330,13132421074065641342}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraFocusMode"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{15563553993183741779,13256651630636886906}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plFpsMovementAbilityComponent"}
+		s %PluginName{"plEditorPluginFps"}
+		VarArray %Properties{}
+		s %TypeName{"plFpsSwimAbilityComponent"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{13985915862957499096,13667540031100479129}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualizerAttribute"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraVisualizerAttribute"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{7804426310003451232,13988376585774020826}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plCameraModifier"}
+		s %PluginName{"plEditorPluginCameras"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraRecoilModifier"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{15754392595733904111,14737324557715388184}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plComponent"}
+		s %PluginName{"plEditorPluginFps"}
+		VarArray %Properties{}
+		s %TypeName{"plFpsInventoryComponent"}
+		u3 %TypeVersion{2}
+	}
+}
+o
+{
+	Uuid %id{u4{3860270202572031893,15170666945435602154}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Abstract|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plReflectedClass"}
+		s %PluginName{"plEditorPluginCameras"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraModifier"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{11329410779208269671,15214768068935402424}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plComponent"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraComponent"}
+		u3 %TypeVersion{16}
+	}
+}
+o
+{
+	Uuid %id{u4{10412835299352727878,15508599155366886518}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Abstract|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plComponent"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plEventMessageHandlerComponent"}
+		u3 %TypeVersion{3}
+	}
+}
+o
+{
+	Uuid %id{u4{12621501544260860891,15719976691117957393}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plReflectedClass"}
+		s %PluginName{"plEditorPluginScene"}
+		VarArray %Properties{}
+		s %TypeName{"plExposedSceneProperty"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{17221434759357851309,15988408643327358265}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plCameraModifier"}
+		s %PluginName{"plEditorPluginCameras"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraLandingModifier"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{4862719181471848392,16023915775579166190}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plGameObject"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{6211917209534675849,16375264540007249430}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plComponent"}
+		s %PluginName{"plEditorPluginFps"}
+		VarArray %Properties{}
+		s %TypeName{"plFpsViewFeedbackComponent"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{6853598190348858983,16453551367257532047}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plPropertyAttribute"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plCategoryAttribute"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{15902986225652390530,16461629939562391074}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraMode"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{11972976077471645691,16745253931469360606}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plJoltCharacterControllerComponent"}
+		s %PluginName{"plEditorPluginJolt"}
+		VarArray %Properties{}
+		s %TypeName{"plJoltDefaultCharacterComponent"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{12184351215870320851,16751225865846185454}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"plEditorPluginFps"}
+		VarArray %Properties{}
+		s %TypeName{"plFpsItemAmount"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{6383785683382471427,17178669087614559037}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plCameraSensorPreset"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{2396020895937527054,17189275590588014591}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plVisualizerAttribute"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plCapsuleVisualizerAttribute"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{13033624727069548121,17368468367984449402}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{""}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plReflectedClass"}
+		u3 %TypeVersion{1}
+	}
+}
+o
+{
+	Uuid %id{u4{2577994698618096281,17392992836788023656}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::Class|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEventMessageHandlerComponent"}
+		s %PluginName{"plEditorPluginFps"}
+		VarArray %Properties{}
+		s %TypeName{"plFpsHealthComponent"}
+		u3 %TypeVersion{4}
+	}
+}
+o
+{
+	Uuid %id{u4{698364993276436088,17804542439804637414}}
+	s %t{"plReflectedTypeDescriptor"}
+	u3 %v{1}
+	p
+	{
+		VarArray %Attributes{}
+		s %Flags{"plTypeFlags::IsEnum|plTypeFlags::Minimal"}
+		VarArray %Functions{}
+		s %ParentTypeName{"plEnumBase"}
+		s %PluginName{"Static"}
+		VarArray %Properties{}
+		s %TypeName{"plBasisAxis"}
+		u3 %TypeVersion{1}
+	}
+}
+}

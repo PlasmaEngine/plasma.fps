@@ -10,7 +10,7 @@
 PackageInfo
 {
 	string %Id{"plasma.fps"}
-	string %Version{"2.0.0"}
+	string %Version{"2.0.1"}
 	string %Publisher{"PlasmaTechnology"}
 	string %License{"MIT"}
 	string %Homepage{"https://plasmagameengine.com"}
