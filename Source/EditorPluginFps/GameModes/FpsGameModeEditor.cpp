@@ -1666,7 +1666,7 @@ void plFpsGameModeView::BuildContent(plUiPanel* pRoot, const plVec2& vSize)
 
 namespace
 {
-  /// How many entries the Play screen of a menu document shows (FpsSample's has four slots).
+  /// How many entries the Play screen of a menu document shows (the usual menu layout has four slots).
   constexpr plUInt32 s_uiPlaySlots = 4;
 } // namespace
 
@@ -1940,7 +1940,7 @@ void plFpsPlaylistView::BuildContent(plUiPanel* pRoot, const plVec2& vSize)
     if (uiCount > s_uiPlaySlots)
     {
       plUiPanel* pNote = BodyRow(pCards, 34.0f);
-      AddLabel(pNote, plRectFloat(s_fPad, 4.0f, fCardW - 2.0f * s_fPad, 26.0f), Fmt("{} entries: check the Play screen has a slot for each (FpsSample's has {}).", uiCount, s_uiPlaySlots), HoldColor(), s_uiSmall);
+      AddLabel(pNote, plRectFloat(s_fPad, 4.0f, fCardW - 2.0f * s_fPad, 26.0f), Fmt("{} entries: check the Play screen has a slot for each (the usual menu layout has {}).", uiCount, s_uiPlaySlots), HoldColor(), s_uiSmall);
     }
 
     for (plUInt32 i = 0; i < uiCount; ++i)
