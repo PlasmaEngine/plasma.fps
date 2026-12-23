@@ -685,9 +685,11 @@ void plFpsMenuNavigation::TakePauseKey(plFpsMenuComponent& host, bool bTake)
     return;
   }
 
-  // back to how the game state set it up: Escape and Start open the pause menu
+  // Back to how the game state set it up: Escape and Start open the pause menu. The press that closed this page may still be
+  // down and must not count for the new action, or it opens the menu again at once.
   plInputActionConfig cfg;
   cfg.m_bApplyTimeScaling = false;
+  cfg.m_OnEnterArea = plInputActionConfig::RequireKeyUp;
   cfg.m_sInputSlotTrigger[0] = plInputSlot_KeyEscape;
   cfg.m_sInputSlotTrigger[1] = plInputSlot_Controller0_ButtonStart;
   plInputManager::SetInputActionConfig("Pause", "Toggle", cfg, false);
@@ -695,7 +697,11 @@ void plFpsMenuNavigation::TakePauseKey(plFpsMenuComponent& host, bool bTake)
 
 void plFpsMenuNavigation::UpdateCursor(plFpsMenuComponent& host)
 {
-  const bool bOpen = host.m_Flow.IsOpen() && !host.m_bHosted;
+  // The scene of this menu can outlive its turn: behind the loading screen of the next scene, and in the editor as long
+  // as its document is open. The mouse pointer and the pause key belong to the scene the game is in.
+  const plGameState* pActiveState = host.GetGameState();
+  const bool bSceneInPlay = pActiveState == nullptr || (!pActiveState->IsLoadingFlowActive() && pActiveState->GetMainWorld() == host.GetWorld());
+  const bool bOpen = host.m_Flow.IsOpen() && !host.m_bHosted && bSceneInPlay;
 
   if (bOpen != host.m_bCountedOpen)
   {
