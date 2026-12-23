@@ -1,6 +1,8 @@
 #pragma once
 
 #include <Core/World/World.h>
+#include <Foundation/Containers/HybridArray.h>
+#include <Foundation/Threading/Mutex.h>
 #include <Foundation/Types/UniquePtr.h>
 #include <FpsGameFramework/GameMode/FpsGameMode.h>
 
@@ -50,6 +52,9 @@ struct PL_FPSGAME_DLL plFpsModeSource
 /// A level joins the session when its plFpsLevelComponent starts. The session then picks the mode (see
 /// plFpsLevelComponent for the order), lets it enter the level's world, updates it with the world and lets it leave
 /// when the level goes. Travel, SetMode, ReturnToMenu and Restart move the game on.
+///
+/// The next level may start while the previous one still exists, for example behind a loading screen. The previous
+/// mode then ends at once, and leaves its world as soon as that world is updated or destroyed.
 ///
 /// The session publishes its state on the global blackboard "FpsSession" (Session_Mode, Session_Phase,
 /// Session_Level, Session_PlayerName, Session_CareerKills, Session_Matches) for menus and the HUD.
@@ -160,6 +165,12 @@ private:
   void StopMode();
   void Publish();
 
+  /// \brief Takes the running mode out of the session without touching the world it runs in.
+  void RetireMode();
+
+  /// \brief Lets the retired modes of \a pWorld leave it. The caller is allowed to write to that world.
+  void LeaveRetiredModes(plWorld* pWorld);
+
   plWorld* m_pWorld = nullptr;
   plGameObjectHandle m_hLevelObject;
   plString m_sScene;
@@ -182,6 +193,20 @@ private:
 
   Config m_Config;
   bool m_bConfigLoaded = false;
+
+  /// A mode whose level was replaced by the next one. Only the update of its own world may let it leave.
+  struct RetiredMode
+  {
+    plWorld* m_pWorld = nullptr;
+    plUniquePtr<plFpsGameMode> m_pMode;
+  };
+
+  // New members go to the end: the getters above are inline, so code built against an older header knows the order.
+
+  /// Guards the change from one world to the next: m_pWorld with m_pMode, and m_RetiredModes. Worlds are updated by
+  /// different threads at the same time. Nothing else is locked and no game mode runs while it is held.
+  mutable plMutex m_WorldChangeMutex;
+  plHybridArray<RetiredMode, 1> m_RetiredModes;
 };
 
 /// \brief Game Mode assets: building the mode instance an asset describes.
