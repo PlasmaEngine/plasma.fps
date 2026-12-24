@@ -375,6 +375,71 @@ namespace
     check(session.Travel("Scenes/Nowhere.plScene", "Test/Deathmatch").Failed(), "Travel needs a running game (none in this test)", 0);
   }
 
+  /// The next level starts while the previous one still exists: behind a loading screen, and in the editor, where the
+  /// open scene stays. Nobody holds the previous world's write marker then.
+  void TestNextLevelBesidePrevious(CheckFunc check)
+  {
+    AssetScope scope;
+
+    plFpsGameModeData waves;
+    SetMode<plFpsWavesMode>(waves);
+    plFpsGameModeData dm;
+    SetMode<plFpsDeathmatchMode>(dm);
+    scope.m_Loader.m_Assets["Test/Waves"] = &waves;
+    scope.m_Loader.m_Assets["Test/Deathmatch"] = &dm;
+
+    plFpsGameSession& session = plFpsGameSession::Get();
+
+    // the previous world goes on after the next level has started
+    {
+      TestWorld previous;
+      previous.AddLevel("Test/Deathmatch");
+      previous.Update();
+
+      plFpsWorldModule* pPreviousModule = previous.m_World.GetModule<plFpsWorldModule>();
+      check(pPreviousModule != nullptr && pPreviousModule->m_CanDamage.IsValid(), "a running mode decides about damage in its world", 0);
+
+      previous.m_World.GetWriteMarker().Unlock();
+
+      {
+        TestWorld next;
+        next.AddLevel("Test/Waves");
+        next.Update();
+
+        check(plDynamicCast<plFpsWavesMode*>(session.GetMode(&next.m_World)) != nullptr, "the next level runs its mode beside the previous level", 0);
+        check(session.GetMode(&previous.m_World) == nullptr, "the previous level has no mode any more", 0);
+        check(pPreviousModule->m_CanDamage.IsValid(), "nothing was written to the previous world", 0);
+
+        previous.m_World.GetWriteMarker().Lock();
+        previous.Update();
+        check(!pPreviousModule->m_CanDamage.IsValid(), "the previous mode leaves in the next update of its own world", 0);
+        check(session.GetMode(&next.m_World) != nullptr, "and the next level's mode stays", 0);
+      }
+
+      check(session.GetActiveMode() == nullptr, "the next level's mode ends with its world", 0);
+    }
+
+    // the previous world is destroyed without another update
+    {
+      TestWorld next;
+
+      {
+        TestWorld previous;
+        previous.AddLevel("Test/Deathmatch");
+        previous.Update();
+        previous.m_World.GetWriteMarker().Unlock();
+
+        next.AddLevel("Test/Waves");
+        next.Update();
+
+        previous.m_World.GetWriteMarker().Lock();
+      }
+
+      next.Update();
+      check(plDynamicCast<plFpsWavesMode*>(session.GetMode(&next.m_World)) != nullptr, "a previous world that goes away takes only its own mode along", 0);
+    }
+  }
+
   void TestMatchRules(CheckFunc check)
   {
     AssetScope scope;
@@ -964,6 +1029,7 @@ void RunGameModeTests(CheckFunc check)
 {
   TestBasedOn(check);
   TestResolution(check);
+  TestNextLevelBesidePrevious(check);
   TestMatchRules(check);
   TestDifficulty(check);
   TestMission(check);

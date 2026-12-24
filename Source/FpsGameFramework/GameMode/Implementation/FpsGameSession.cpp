@@ -93,6 +93,11 @@ void plFpsGameSession::Shutdown()
 void plFpsGameSession::Reset()
 {
   StopMode();
+
+  // a world that is gone has taken its modes along, so the worlds of these still exist
+  while (!m_RetiredModes.IsEmpty())
+    LeaveRetiredModes(m_RetiredModes.PeekBack().m_pWorld);
+
   m_pWorld = nullptr;
   m_hLevelObject.Invalidate();
   m_sScene.Clear();
@@ -159,7 +164,7 @@ void plFpsGameSession::JoinLevel(plWorld* pWorld, plGameObjectHandle hLevelObjec
   if (m_pWorld != nullptr && m_pWorld != pWorld)
   {
     plLog::Dev("FPS session: a level in another world starts; the mode of the previous one stops.");
-    LeaveLevel(m_pWorld);
+    RetireMode();
   }
 
   if (m_pWorld == pWorld && m_pMode != nullptr)
@@ -253,12 +258,58 @@ void plFpsGameSession::JoinLevel(plWorld* pWorld, plGameObjectHandle hLevelObjec
 
 void plFpsGameSession::LeaveLevel(plWorld* pWorld)
 {
-  if (pWorld == nullptr || pWorld != m_pWorld)
+  if (pWorld == nullptr)
+    return;
+
+  LeaveRetiredModes(pWorld);
+
+  if (pWorld != m_pWorld)
     return;
 
   StopMode();
   m_pWorld = nullptr;
   m_hLevelObject.Invalidate();
+}
+
+void plFpsGameSession::RetireMode()
+{
+  // This runs in the update of the next level's world. The mode's own world is not marked for writing here, and another
+  // thread may be updating it right now. So the mode keeps running there until that world lets it leave.
+  PL_LOCK(m_WorldChangeMutex);
+
+  if (m_pMode != nullptr)
+  {
+    RetiredMode& retired = m_RetiredModes.ExpandAndGetRef();
+    retired.m_pWorld = m_pWorld;
+    retired.m_pMode = std::move(m_pMode);
+  }
+
+  m_pWorld = nullptr;
+  m_hLevelObject.Invalidate();
+  m_sModeAsset.Clear();
+  m_ModeSource = plFpsModeSource::None;
+}
+
+void plFpsGameSession::LeaveRetiredModes(plWorld* pWorld)
+{
+  plHybridArray<plUniquePtr<plFpsGameMode>, 1> modes;
+
+  {
+    PL_LOCK(m_WorldChangeMutex);
+
+    for (plUInt32 i = m_RetiredModes.GetCount(); i-- > 0;)
+    {
+      if (m_RetiredModes[i].m_pWorld != pWorld)
+        continue;
+
+      modes.PushBack(std::move(m_RetiredModes[i].m_pMode));
+      m_RetiredModes.RemoveAtAndSwap(i);
+    }
+  }
+
+  // without the lock: a mode may send messages to scripts while it leaves
+  for (plUniquePtr<plFpsGameMode>& pMode : modes)
+    pMode->Leave();
 }
 
 void plFpsGameSession::StartMode(plUniquePtr<plFpsGameMode>&& pMode, plStringView sAsset, plFpsModeSource::Enum source)
@@ -295,13 +346,18 @@ void plFpsGameSession::StopMode()
 
 plFpsGameMode* plFpsGameSession::GetMode(const plWorld* pWorld) const
 {
+  // The mode stays valid for this world's thread after the lock: only this world lets it leave and deletes it.
+  PL_LOCK(m_WorldChangeMutex);
+
   return (pWorld != nullptr && pWorld == m_pWorld) ? m_pMode.Borrow() : nullptr;
 }
 
 void plFpsGameSession::UpdateWorld(plWorld* pWorld)
 {
-  if (pWorld == m_pWorld && m_pMode != nullptr)
-    m_pMode->Update();
+  LeaveRetiredModes(pWorld);
+
+  if (plFpsGameMode* pMode = GetMode(pWorld))
+    pMode->Update();
 }
 
 void plFpsGameSession::OnGameEvent(plWorld* pWorld, const plFpsGameEvent& e)
