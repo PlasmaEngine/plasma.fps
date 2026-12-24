@@ -98,6 +98,10 @@ public:
   /// \a fVerticalFovDegrees.
   static float SpreadToPixels(float fSpreadDegrees, float fVerticalFovDegrees, float fScreenHeight = 1080.0f);
 
+  /// \brief The size of a full-screen canvas in its own units: 1080 lines divided by the interface size \a fUiScale, and as
+  /// wide as a view with \a fAspectRatio (width/height).
+  static plVec2 ComputeCanvasSize(float fAspectRatio, float fUiScale);
+
   /// \brief Returns true when \a uiAmmo / \a uiMagSize is at or below \a fThreshold (percentage-based low-ammo check).
   static bool IsLowAmmo(plUInt32 uiAmmo, plUInt32 uiMagSize, float fThreshold = 0.25f);
 
@@ -121,15 +125,15 @@ private:
 
   bool m_bScoreboardShown = false;
 
-  void DrawCenter(plUiDrawListWriter& w, float fSpreadPx, bool bAiming, bool bDim, float fUiScale) const;
-  void DrawStatus(plUiDrawListWriter& w, float fHealth, float fHealthMax, float fArmor, float fArmorMax, float fUiScale, float fTextScale) const;
-  void DrawAmmo(plUiDrawListWriter& w, plUInt32 uiAmmo, plUInt32 uiMagSize, plUInt32 uiReserve, plStringView sWeapon, plStringView sFireMode, plStringView sReloadGlyph, float fReload, bool bUsesAmmo, plInt32 iActiveSlot, plInt32 iWeaponCount, float fUiScale, float fTextScale) const;
-  void DrawFeed(plUiDrawListWriter& w, float fUiScale, float fTextScale) const;
-  void DrawPrompt(plUiDrawListWriter& w, plStringView sUseGlyph, plStringView sPrompt, float fProgress, float fUiScale, float fTextScale) const;
-  void DrawObjective(plUiDrawListWriter& w, plStringView sText, float fUiScale, float fTextScale) const;
-  void DrawOverlay(plUiDrawListWriter& w, float fDamageVignette, float fUnderwaterAlpha) const;
-  void DrawMarkers(plUiDrawListWriter& w, float fUiScale, float fTextScale) const;
-  void DrawScoreboard(plUiDrawListWriter& w, const plDynamicArray<plFpsScoreboardEntry>& entries, float fUiScale, float fTextScale) const;
+  void DrawCenter(plUiDrawListWriter& w, float fSpreadPx, bool bAiming, bool bDim) const;
+  void DrawStatus(plUiDrawListWriter& w, float fHealth, float fHealthMax, float fArmor, float fArmorMax, float fTextScale) const;
+  void DrawAmmo(plUiDrawListWriter& w, plUInt32 uiAmmo, plUInt32 uiMagSize, plUInt32 uiReserve, plStringView sWeapon, plStringView sFireMode, plStringView sReloadGlyph, float fReload, bool bUsesAmmo, plInt32 iActiveSlot, plInt32 iWeaponCount, float fTextScale) const;
+  void DrawFeed(plUiDrawListWriter& w, float fTextScale) const;
+  void DrawPrompt(plUiDrawListWriter& w, plStringView sUseGlyph, plStringView sPrompt, float fProgress, float fTextScale) const;
+  void DrawObjective(plUiDrawListWriter& w, plStringView sText, float fTextScale) const;
+  void DrawOverlay(plUiDrawListWriter& w, const plVec2& vCanvas, float fDamageVignette, float fUnderwaterAlpha) const;
+  void DrawMarkers(plUiDrawListWriter& w, const plVec2& vCanvas, float fTextScale) const;
+  void DrawScoreboard(plUiDrawListWriter& w, const plDynamicArray<plFpsScoreboardEntry>& entries, float fTextScale) const;
 
   struct HitMarker
   {
