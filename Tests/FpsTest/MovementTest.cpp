@@ -237,6 +237,47 @@ namespace
     check(pWeapon->GetWeaponDataFile() == "FpsTest/WeaponHandleOnly", "a weapon equipping its own data keeps it", 0.0);
     check(pWeapon->GetState() == plFpsWeaponState::Equipping, "and starts equipping", static_cast<double>(pWeapon->GetState()));
   }
+  void TestMuzzleOutlivesItsEffects(CheckFunc check)
+  {
+    // the muzzle of a gun is an empty marker, and effects are deleted together with the empty objects above them
+    plWorldDesc desc("FpsMuzzleTest");
+    plWorld world(desc);
+    PL_LOCK(world.GetWriteMarker());
+
+    world.GetClock().SetFixedTimeStep(plTime::MakeFromSeconds(1.0 / 60.0));
+    world.SetWorldSimulationEnabled(true);
+
+    plGameObjectDesc objDesc;
+    objDesc.m_sName.Assign("Gun");
+    objDesc.m_bDynamic = true;
+    plGameObject* pGun = nullptr;
+    world.CreateObject(objDesc, pGun);
+
+    objDesc.m_sName.Assign("Muzzle");
+    objDesc.m_hParent = pGun->GetHandle();
+    const plGameObjectHandle hMuzzle = world.CreateObject(objDesc);
+
+    plFpsWeaponComponent* pWeapon = nullptr;
+    plFpsWeaponComponent::CreateComponent(pGun, pWeapon);
+    pWeapon->SetMuzzleObject(hMuzzle);
+    pWeapon->SetMuzzleObject(hMuzzle);
+
+    plGameObject* pMuzzle = nullptr;
+    check(world.TryGetObject(hMuzzle, pMuzzle) && pMuzzle->GetChildCount() == 1, "an empty muzzle gets one object that stays", pMuzzle ? pMuzzle->GetChildCount() : -1.0);
+
+    objDesc.m_sName.Assign("Effect");
+    objDesc.m_hParent = hMuzzle;
+    const plGameObjectHandle hEffect = world.CreateObject(objDesc);
+    world.Update();
+
+    // the way plTimedDeathComponent ends an effect
+    world.DeleteObjectDelayed(hEffect);
+    world.Update();
+    world.Update();
+
+    check(!world.IsValidObject(hEffect), "the effect at the muzzle has ended", 0.0);
+    check(world.IsValidObject(hMuzzle), "and the muzzle is still there for the next shot", 0.0);
+  }
   /// Serves every weapon data resource from memory: an automatic weapon without ammo, effects or fire mode, so only
   /// the trigger cadence runs.
   class RateWeaponLoader : public plResourceTypeLoader
@@ -436,6 +477,7 @@ void RunMovementTests(CheckFunc check)
   TestCharacterAnim(check);
   TestReloadPose(check);
   TestWeaponKeepsItsData(check);
+  TestMuzzleOutlivesItsEffects(check);
   TestFireRate(check);
   TestDoor(check);
   TestAimLag(check);

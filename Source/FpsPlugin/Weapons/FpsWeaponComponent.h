@@ -80,7 +80,9 @@ public:
   void SetShooter(plGameObjectHandle hShooter) { m_hShooter = hShooter; }
 
   /// \brief Where muzzle effects and projectiles appear. Set by the viewmodel; default: the aim object.
-  void SetMuzzleObject(plGameObjectHandle hMuzzle) { m_hMuzzle = hMuzzle; }
+  ///
+  /// An object without components gets a child of its own, because an effect that ends also deletes its empty parents.
+  void SetMuzzleObject(plGameObjectHandle hMuzzle);
   plGameObjectHandle GetMuzzleObject() const { return m_hMuzzle; }
 
   plFpsWeaponState::Enum GetState() const { return m_State; } // [ scriptable ]
