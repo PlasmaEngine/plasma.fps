@@ -151,12 +151,31 @@ void plFpsWeaponComponent::OnSimulationStarted()
     if (GetWorld()->TryGetObject(m_hShooter, pShooter))
     {
       if (plGameObject* pMuzzle = pShooter->FindChildByName(plTempHashedString("Muzzle"), true))
-        m_hMuzzle = pMuzzle->GetHandle();
+        SetMuzzleObject(pMuzzle->GetHandle());
     }
   }
 
   if (m_hData.IsValid() && m_State == plFpsWeaponState::Holstered)
     Equip(m_hData);
+}
+
+void plFpsWeaponComponent::SetMuzzleObject(plGameObjectHandle hMuzzle)
+{
+  m_hMuzzle = hMuzzle;
+
+  plGameObject* pMuzzle = nullptr;
+  if (!GetWorld()->TryGetObject(hMuzzle, pMuzzle) || !pMuzzle->GetComponents().IsEmpty())
+    return;
+
+  // Muzzle effects and weapon sounds are children of the muzzle. When one ends, plWorld::DeleteObjectDelayed also deletes
+  // the parents that hold nothing else, and the weapon would go on firing from its aim object.
+  if (pMuzzle->FindChildByName(plTempHashedString("KeepsMuzzle"), false) == nullptr)
+  {
+    plGameObjectDesc desc;
+    desc.m_sName.Assign("KeepsMuzzle");
+    desc.m_hParent = hMuzzle;
+    GetWorld()->CreateObject(desc);
+  }
 }
 
 const plFpsWeaponData* plFpsWeaponComponent::AcquireData() const
