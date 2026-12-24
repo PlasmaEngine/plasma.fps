@@ -401,9 +401,7 @@ void plFpsHitscanFireMode::Fire(const plFpsFireContext& context) const
 
         if (m_hImpactPrefab.IsValid())
         {
-          plTransform t;
-          t.m_vPosition = hit.m_vPosition + hit.m_vNormal * 0.01f;
-          t.m_qRotation = plQuat::MakeShortestRotation(plVec3::MakeAxisX(), hit.m_vNormal);
+          const plTransform t(hit.m_vPosition + hit.m_vNormal * 0.01f, plQuat::MakeShortestRotation(plVec3::MakeAxisX(), hit.m_vNormal));
           plFpsUtils::SpawnEffect(context.m_pWorld, m_hImpactPrefab, t, context.m_pShooter);
         }
       }
@@ -468,11 +466,9 @@ void plFpsHitscanFireMode::Fire(const plFpsFireContext& context) const
 
       if (fDistance > 0.01f)
       {
-        plTransform t;
-        t.m_vPosition = context.m_vMuzzle;
-        t.m_qRotation = plQuat::MakeShortestRotation(plVec3::MakeAxisX(), vToEnd / fDistance);
+        plTransform t(context.m_vMuzzle, plQuat::MakeShortestRotation(plVec3::MakeAxisX(), vToEnd / fDistance));
         if (m_bStretchTracer)
-          t.m_vScale = plVec3(fDistance, 1.0f, 1.0f);
+          t.m_vScale.x = fDistance;
 
         plFpsUtils::SpawnEffect(context.m_pWorld, m_hTracerPrefab, t, context.m_pShooter);
       }
