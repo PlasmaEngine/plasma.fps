@@ -254,6 +254,13 @@ float plFpsHudComponent::SpreadToPixels(float fSpreadDegrees, float fVerticalFov
   return plMath::Tan(plAngle::MakeFromDegree(plMath::Clamp(fSpreadDegrees, 0.0f, 80.0f))) / plMath::Tan(plAngle::MakeFromDegree(fHalfFov)) * (fScreenHeight * 0.5f);
 }
 
+plVec2 plFpsHudComponent::ComputeCanvasSize(float fAspectRatio, float fUiScale)
+{
+  const float fAspect = fAspectRatio > 0.0f ? fAspectRatio : (16.0f / 9.0f);
+  const float fHeight = 1080.0f / plMath::Max(fUiScale, 0.1f);
+  return plVec2(fHeight * fAspect, fHeight);
+}
+
 bool plFpsHudComponent::IsLowAmmo(plUInt32 uiAmmo, plUInt32 uiMagSize, float fThreshold)
 {
   if (uiMagSize == 0)
@@ -452,28 +459,28 @@ void plFpsHudComponent::OnGameEvent(const plFpsGameEvent& e)
   }
 }
 
-void plFpsHudComponent::DrawCenter(plUiDrawListWriter& w, float fSpreadPx, bool bAiming, bool bDim, float fUiScale) const
+void plFpsHudComponent::DrawCenter(plUiDrawListWriter& w, float fSpreadPx, bool bAiming, bool bDim) const
 {
   const plVec2 c(200.0f, 200.0f);
   const plColorGammaUB col = WithAlpha(m_CrosshairColor, bDim ? 0.3f : 1.0f);
 
   if (bAiming)
   {
-    w.Circle(c, 2.5f * fUiScale, col, s_Shadow, 1.0f);
+    w.Circle(c, 2.5f, col, s_Shadow, 1.0f);
   }
   else
   {
-    const float fGap = 5.0f * fUiScale + plMath::Min(fSpreadPx, 150.0f);
-    const float fLen = 9.0f * fUiScale;
+    const float fGap = 5.0f + plMath::Min(fSpreadPx, 150.0f);
+    const float fLen = 9.0f;
     const plVec2 dirs[4] = {plVec2(1, 0), plVec2(-1, 0), plVec2(0, 1), plVec2(0, -1)};
 
     for (const plVec2& d : dirs)
     {
-      w.Line(c + d * fGap, c + d * (fGap + fLen), s_Shadow, 4.0f * fUiScale);
-      w.Line(c + d * fGap, c + d * (fGap + fLen), col, 2.0f * fUiScale);
+      w.Line(c + d * fGap, c + d * (fGap + fLen), s_Shadow, 4.0f);
+      w.Line(c + d * fGap, c + d * (fGap + fLen), col, 2.0f);
     }
 
-    w.Circle(c, 1.2f * fUiScale, col);
+    w.Circle(c, 1.2f, col);
   }
 
   // hit marker
@@ -482,11 +489,11 @@ void plFpsHudComponent::DrawCenter(plUiDrawListWriter& w, float fSpreadPx, bool 
   {
     const float fFade = 1.0f - fHitAge / m_HitMarkerTime.AsFloatInSeconds();
     const plColorGammaUB hit = WithAlpha(m_HitMarker.m_bKill ? s_Kill : (m_HitMarker.m_bHead ? s_Head : s_Text), fFade);
-    const float fSize = (m_HitMarker.m_bKill ? 16.0f : 13.0f) * fUiScale;
+    const float fSize = m_HitMarker.m_bKill ? 16.0f : 13.0f;
     const plVec2 diag[4] = {plVec2(1, 1), plVec2(-1, 1), plVec2(1, -1), plVec2(-1, -1)};
 
     for (const plVec2& d : diag)
-      w.Line(c + d * (6.0f * fUiScale), c + d * fSize, hit, 2.5f * fUiScale);
+      w.Line(c + d * 6.0f, c + d * fSize, hit, 2.5f);
   }
 
   // damage direction: arcs around the centre, pointing at the attacker
@@ -513,80 +520,80 @@ void plFpsHudComponent::DrawCenter(plUiDrawListWriter& w, float fSpreadPx, bool 
       arc.PushBack(c + plVec2(plMath::Sin(plAngle::MakeFromRadian(a)), -plMath::Cos(plAngle::MakeFromRadian(a))) * fRadius);
     }
 
-    w.Polyline(plUiPoints(arc), WithAlpha(s_Kill, 0.85f * fFade), 7.0f * fUiScale);
+    w.Polyline(plUiPoints(arc), WithAlpha(s_Kill, 0.85f * fFade), 7.0f);
   }
 }
 
-void plFpsHudComponent::DrawStatus(plUiDrawListWriter& w, float fHealth, float fHealthMax, float fArmor, float fArmorMax, float fUiScale, float fTextScale) const
+void plFpsHudComponent::DrawStatus(plUiDrawListWriter& w, float fHealth, float fHealthMax, float fArmor, float fArmorMax, float fTextScale) const
 {
   plStringBuilder s;
 
-  w.Rect(plRectFloat(0, 0, 380 * fUiScale, 90 * fUiScale), s_Panel, 6.0f);
+  w.Rect(plRectFloat(0, 0, 380, 90), s_Panel, 6.0f);
 
   const float fH = fHealthMax > 0.0f ? plMath::Clamp(fHealth / fHealthMax, 0.0f, 1.0f) : 0.0f;
   const float fA = fArmorMax > 0.0f ? plMath::Clamp(fArmor / fArmorMax, 0.0f, 1.0f) : 0.0f;
 
-  w.Text(plRectFloat(16 * fUiScale, 8 * fUiScale, 120 * fUiScale, 40 * fUiScale), "HEALTH", s_Dim, FontPx(13.0f, fTextScale));
+  w.Text(plRectFloat(16, 8, 120, 40), "HEALTH", s_Dim, FontPx(13.0f, fTextScale));
   s.SetFormat("{}", (plInt32)plMath::Ceil(fHealth));
-  w.Text(plRectFloat(250 * fUiScale, 4 * fUiScale, 114 * fUiScale, 40 * fUiScale), s, fH < 0.35f ? s_HealthLow : s_Text, FontPx(30.0f, fTextScale), plUiTextHAlign::Right);
+  w.Text(plRectFloat(250, 4, 114, 40), s, fH < 0.35f ? s_HealthLow : s_Text, FontPx(30.0f, fTextScale), plUiTextHAlign::Right);
 
-  w.Rect(plRectFloat(16 * fUiScale, 46 * fUiScale, 348 * fUiScale, 12 * fUiScale), s_Track, 3.0f);
-  w.Rect(plRectFloat(16 * fUiScale, 46 * fUiScale, 348 * fUiScale * fH, 12 * fUiScale), fH < 0.35f ? s_HealthLow : s_Health, 3.0f);
+  w.Rect(plRectFloat(16, 46, 348, 12), s_Track, 3.0f);
+  w.Rect(plRectFloat(16, 46, 348 * fH, 12), fH < 0.35f ? s_HealthLow : s_Health, 3.0f);
 
-  w.Rect(plRectFloat(16 * fUiScale, 66 * fUiScale, 348 * fUiScale, 7 * fUiScale), s_Track, 2.0f);
+  w.Rect(plRectFloat(16, 66, 348, 7), s_Track, 2.0f);
   if (fA > 0.0f)
-    w.Rect(plRectFloat(16 * fUiScale, 66 * fUiScale, 348 * fUiScale * fA, 7 * fUiScale), s_Armor, 2.0f);
+    w.Rect(plRectFloat(16, 66, 348 * fA, 7), s_Armor, 2.0f);
 }
 
-void plFpsHudComponent::DrawAmmo(plUiDrawListWriter& w, plUInt32 uiAmmo, plUInt32 uiMagSize, plUInt32 uiReserve, plStringView sWeapon, plStringView sFireMode, plStringView sReloadGlyph, float fReload, bool bUsesAmmo, plInt32 iActiveSlot, plInt32 iWeaponCount, float fUiScale, float fTextScale) const
+void plFpsHudComponent::DrawAmmo(plUiDrawListWriter& w, plUInt32 uiAmmo, plUInt32 uiMagSize, plUInt32 uiReserve, plStringView sWeapon, plStringView sFireMode, plStringView sReloadGlyph, float fReload, bool bUsesAmmo, plInt32 iActiveSlot, plInt32 iWeaponCount, float fTextScale) const
 {
   plStringBuilder s;
   const bool bLowAmmo = bUsesAmmo && IsLowAmmo(uiAmmo, uiMagSize, m_fLowAmmoThreshold);
 
-  w.Rect(plRectFloat(0, 0, 300 * fUiScale, 108 * fUiScale), s_Panel, 6.0f);
+  w.Rect(plRectFloat(0, 0, 300, 108), s_Panel, 6.0f);
 
   if (!sFireMode.IsEmpty())
   {
-    w.Rect(plRectFloat(14 * fUiScale, 8 * fUiScale, 54 * fUiScale, 20 * fUiScale), s_Track, 3.0f);
-    w.Text(plRectFloat(14 * fUiScale, 8 * fUiScale, 54 * fUiScale, 20 * fUiScale), sFireMode, m_AccentColor, FontPx(11.0f, fTextScale), plUiTextHAlign::Center);
+    w.Rect(plRectFloat(14, 8, 54, 20), s_Track, 3.0f);
+    w.Text(plRectFloat(14, 8, 54, 20), sFireMode, m_AccentColor, FontPx(11.0f, fTextScale), plUiTextHAlign::Center);
   }
 
-  w.Text(plRectFloat(74 * fUiScale, 6 * fUiScale, 210 * fUiScale, 28 * fUiScale), sWeapon, s_Dim, FontPx(14.0f, fTextScale), plUiTextHAlign::Right);
+  w.Text(plRectFloat(74, 6, 210, 28), sWeapon, s_Dim, FontPx(14.0f, fTextScale), plUiTextHAlign::Right);
 
   if (bUsesAmmo)
   {
     s.SetFormat("{}", uiAmmo);
-    w.Text(plRectFloat(16 * fUiScale, 30 * fUiScale, 190 * fUiScale, 52 * fUiScale), s, bLowAmmo ? s_HealthLow : s_Text, FontPx(42.0f, fTextScale), plUiTextHAlign::Right);
+    w.Text(plRectFloat(16, 30, 190, 52), s, bLowAmmo ? s_HealthLow : s_Text, FontPx(42.0f, fTextScale), plUiTextHAlign::Right);
     s.SetFormat("/ {}", uiReserve);
-    w.Text(plRectFloat(212 * fUiScale, 42 * fUiScale, 76 * fUiScale, 36 * fUiScale), s, s_Dim, FontPx(20.0f, fTextScale));
+    w.Text(plRectFloat(212, 42, 76, 36), s, s_Dim, FontPx(20.0f, fTextScale));
 
     if (bLowAmmo && uiReserve > 0 && fReload <= 0.0f)
     {
       s.SetFormat("[{}] RELOAD", sReloadGlyph.IsEmpty() ? plStringView("R") : sReloadGlyph);
-      w.Text(plRectFloat(16 * fUiScale, 60 * fUiScale, 130 * fUiScale, 22 * fUiScale), s, s_HealthLow, FontPx(12.0f, fTextScale));
+      w.Text(plRectFloat(16, 60, 130, 22), s, s_HealthLow, FontPx(12.0f, fTextScale));
     }
   }
 
   if (fReload > 0.0f)
   {
-    w.Rect(plRectFloat(16 * fUiScale, 86 * fUiScale, 268 * fUiScale, 4 * fUiScale), s_Track, 2.0f);
-    w.Rect(plRectFloat(16 * fUiScale, 86 * fUiScale, 268 * fUiScale * fReload, 4 * fUiScale), m_AccentColor, 2.0f);
+    w.Rect(plRectFloat(16, 86, 268, 4), s_Track, 2.0f);
+    w.Rect(plRectFloat(16, 86, 268 * fReload, 4), m_AccentColor, 2.0f);
   }
 
   // Weapon slot strip along the bottom edge of the ammo card.
   if (iWeaponCount > 1)
   {
     const plInt32 iClampedCount = plMath::Min(iWeaponCount, 8);
-    const float fSlotW = (268.0f * fUiScale - (iClampedCount - 1) * 4.0f) / (float)iClampedCount;
+    const float fSlotW = (268.0f - (iClampedCount - 1) * 4.0f) / (float)iClampedCount;
     for (plInt32 i = 0; i < iClampedCount; ++i)
     {
-      const float x = 16.0f * fUiScale + i * (fSlotW + 4.0f);
-      w.Rect(plRectFloat(x, 96 * fUiScale, fSlotW, 5 * fUiScale), i == iActiveSlot ? m_AccentColor : s_Track, 2.0f);
+      const float x = 16.0f + i * (fSlotW + 4.0f);
+      w.Rect(plRectFloat(x, 96, fSlotW, 5), i == iActiveSlot ? m_AccentColor : s_Track, 2.0f);
     }
   }
 }
 
-void plFpsHudComponent::DrawFeed(plUiDrawListWriter& w, float fUiScale, float fTextScale) const
+void plFpsHudComponent::DrawFeed(plUiDrawListWriter& w, float fTextScale) const
 {
   float y = 0.0f;
 
@@ -598,16 +605,16 @@ void plFpsHudComponent::DrawFeed(plUiDrawListWriter& w, float fUiScale, float fT
       continue;
 
     const float fFade = plMath::Min(1.0f, (m_KillFeedTime.AsFloatInSeconds() - fAge) * 2.0f);
-    w.Rect(plRectFloat(0, y, 460 * fUiScale, 28 * fUiScale), WithAlpha(f.m_bMine ? plColorGammaUB(60, 20, 20, 150) : s_Panel, fFade), 4.0f);
-    w.Text(plRectFloat(10 * fUiScale, y, 440 * fUiScale, 28 * fUiScale), f.m_sText, WithAlpha(s_Text, fFade), FontPx(15.0f, fTextScale), plUiTextHAlign::Right);
-    y += 32.0f * fUiScale;
+    w.Rect(plRectFloat(0, y, 460, 28), WithAlpha(f.m_bMine ? plColorGammaUB(60, 20, 20, 150) : s_Panel, fFade), 4.0f);
+    w.Text(plRectFloat(10, y, 440, 28), f.m_sText, WithAlpha(s_Text, fFade), FontPx(15.0f, fTextScale), plUiTextHAlign::Right);
+    y += 32.0f;
 
-    if (y > 130.0f * fUiScale)
+    if (y > 130.0f)
       break;
   }
 }
 
-void plFpsHudComponent::DrawPrompt(plUiDrawListWriter& w, plStringView sUseGlyph, plStringView sPrompt, float fProgress, float fUiScale, float fTextScale) const
+void plFpsHudComponent::DrawPrompt(plUiDrawListWriter& w, plStringView sUseGlyph, plStringView sPrompt, float fProgress, float fTextScale) const
 {
   if (sPrompt.IsEmpty())
     return;
@@ -615,102 +622,102 @@ void plFpsHudComponent::DrawPrompt(plUiDrawListWriter& w, plStringView sUseGlyph
   plStringBuilder s;
   s.SetFormat("[{}]  {}", sUseGlyph.IsEmpty() ? m_sUseKey.GetView() : sUseGlyph, sPrompt);
 
-  w.Rect(plRectFloat(120 * fUiScale, 4 * fUiScale, 400 * fUiScale, 40 * fUiScale), s_Panel, 6.0f);
-  w.Text(plRectFloat(120 * fUiScale, 4 * fUiScale, 400 * fUiScale, 40 * fUiScale), s, s_Text, FontPx(18.0f, fTextScale), plUiTextHAlign::Center);
+  w.Rect(plRectFloat(120, 4, 400, 40), s_Panel, 6.0f);
+  w.Text(plRectFloat(120, 4, 400, 40), s, s_Text, FontPx(18.0f, fTextScale), plUiTextHAlign::Center);
 
   if (fProgress > 0.0f)
   {
-    w.Rect(plRectFloat(140 * fUiScale, 46 * fUiScale, 360 * fUiScale, 4 * fUiScale), s_Track, 2.0f);
-    w.Rect(plRectFloat(140 * fUiScale, 46 * fUiScale, 360 * fUiScale * fProgress, 4 * fUiScale), m_AccentColor, 2.0f);
+    w.Rect(plRectFloat(140, 46, 360, 4), s_Track, 2.0f);
+    w.Rect(plRectFloat(140, 46, 360 * fProgress, 4), m_AccentColor, 2.0f);
   }
 }
 
-void plFpsHudComponent::DrawObjective(plUiDrawListWriter& w, plStringView sText, float fUiScale, float fTextScale) const
+void plFpsHudComponent::DrawObjective(plUiDrawListWriter& w, plStringView sText, float fTextScale) const
 {
   if (sText.IsEmpty())
     return;
 
-  w.Rect(plRectFloat(0, 0, 460 * fUiScale, 36 * fUiScale), s_Panel, 4.0f);
-  w.Rect(plRectFloat(0, 0, 4 * fUiScale, 36 * fUiScale), m_AccentColor);
-  w.Text(plRectFloat(16 * fUiScale, 0, 436 * fUiScale, 36 * fUiScale), sText, s_Text, FontPx(16.0f, fTextScale));
+  w.Rect(plRectFloat(0, 0, 460, 36), s_Panel, 4.0f);
+  w.Rect(plRectFloat(0, 0, 4, 36), m_AccentColor);
+  w.Text(plRectFloat(16, 0, 436, 36), sText, s_Text, FontPx(16.0f, fTextScale));
 }
 
-void plFpsHudComponent::DrawOverlay(plUiDrawListWriter& w, float fDamageVignette, float fUnderwaterAlpha) const
+void plFpsHudComponent::DrawOverlay(plUiDrawListWriter& w, const plVec2& vCanvas, float fDamageVignette, float fUnderwaterAlpha) const
 {
-  // Full-screen 1920x1080 virtual overlay for underwater tint & damage edge vignette.
+  // Underwater tint & damage edge vignette over the whole canvas.
   if (fUnderwaterAlpha > 0.01f)
   {
-    w.Rect(plRectFloat(0, 0, 1920, 1080), WithAlpha(s_Underwater, fUnderwaterAlpha));
+    w.Rect(plRectFloat(0, 0, vCanvas.x, vCanvas.y), WithAlpha(s_Underwater, fUnderwaterAlpha));
   }
 
   if (fDamageVignette > 0.01f)
   {
     const plColorGammaUB edge = WithAlpha(s_VignetteRed, fDamageVignette);
     const float fBand = 46.0f;
-    w.Rect(plRectFloat(0, 0, 1920, fBand), edge);
-    w.Rect(plRectFloat(0, 1080 - fBand, 1920, fBand), edge);
-    w.Rect(plRectFloat(0, fBand, fBand, 1080 - 2.0f * fBand), edge);
-    w.Rect(plRectFloat(1920 - fBand, fBand, fBand, 1080 - 2.0f * fBand), edge);
+    w.Rect(plRectFloat(0, 0, vCanvas.x, fBand), edge);
+    w.Rect(plRectFloat(0, vCanvas.y - fBand, vCanvas.x, fBand), edge);
+    w.Rect(plRectFloat(0, fBand, fBand, vCanvas.y - 2.0f * fBand), edge);
+    w.Rect(plRectFloat(vCanvas.x - fBand, fBand, fBand, vCanvas.y - 2.0f * fBand), edge);
   }
 }
 
-void plFpsHudComponent::DrawMarkers(plUiDrawListWriter& w, float fUiScale, float fTextScale) const
+void plFpsHudComponent::DrawMarkers(plUiDrawListWriter& w, const plVec2& vCanvas, float fTextScale) const
 {
   plStringBuilder s;
   for (const plFpsHudMarker& m : m_WorldMarkers)
   {
-    const float px = m.m_vScreenNormalized.x * 1920.0f;
-    const float py = m.m_vScreenNormalized.y * 1080.0f;
-    const float r = (m.m_bOffscreen ? 10.0f : 14.0f) * fUiScale;
+    const float px = m.m_vScreenNormalized.x * vCanvas.x;
+    const float py = m.m_vScreenNormalized.y * vCanvas.y;
+    const float r = m.m_bOffscreen ? 10.0f : 14.0f;
     w.Circle(plVec2(px, py), r, WithAlpha(m.m_Color, m.m_bOffscreen ? 0.65f : 0.92f), s_Shadow, 2.0f);
     s.SetFormat("{} ({}m)", m.m_sLabel, (plInt32)plMath::Round(m.m_fDistance));
-    w.Text(plRectFloat(px - 70.0f * fUiScale, py + r + 2.0f, 140.0f * fUiScale, 20.0f * fUiScale), s, s_Text, FontPx(12.0f, fTextScale), plUiTextHAlign::Center);
+    w.Text(plRectFloat(px - 70.0f, py + r + 2.0f, 140.0f, 20.0f), s, s_Text, FontPx(12.0f, fTextScale), plUiTextHAlign::Center);
   }
 }
 
-void plFpsHudComponent::DrawScoreboard(plUiDrawListWriter& w, const plDynamicArray<plFpsScoreboardEntry>& entries, float fUiScale, float fTextScale) const
+void plFpsHudComponent::DrawScoreboard(plUiDrawListWriter& w, const plDynamicArray<plFpsScoreboardEntry>& entries, float fTextScale) const
 {
-  const float fW = 680.0f * fUiScale;
-  const float fRowH = 30.0f * fUiScale;
-  const float fH = (44.0f + entries.GetCount() * 32.0f) * fUiScale;
+  const float fW = 680.0f;
+  const float fRowH = 30.0f;
+  const float fH = 44.0f + entries.GetCount() * 32.0f;
 
   w.Rect(plRectFloat(0, 0, fW, fH), plColorGammaUB(10, 12, 16, 210), 8.0f);
-  w.Text(plRectFloat(16 * fUiScale, 8 * fUiScale, 220 * fUiScale, 28 * fUiScale), "PLAYER", s_Dim, FontPx(13.0f, fTextScale));
-  w.Text(plRectFloat(260 * fUiScale, 8 * fUiScale, 70 * fUiScale, 28 * fUiScale), "TEAM", s_Dim, FontPx(13.0f, fTextScale), plUiTextHAlign::Right);
-  w.Text(plRectFloat(340 * fUiScale, 8 * fUiScale, 70 * fUiScale, 28 * fUiScale), "K", s_Dim, FontPx(13.0f, fTextScale), plUiTextHAlign::Right);
-  w.Text(plRectFloat(420 * fUiScale, 8 * fUiScale, 70 * fUiScale, 28 * fUiScale), "D", s_Dim, FontPx(13.0f, fTextScale), plUiTextHAlign::Right);
-  w.Text(plRectFloat(500 * fUiScale, 8 * fUiScale, 70 * fUiScale, 28 * fUiScale), "A", s_Dim, FontPx(13.0f, fTextScale), plUiTextHAlign::Right);
-  w.Text(plRectFloat(580 * fUiScale, 8 * fUiScale, 84 * fUiScale, 28 * fUiScale), "SCORE", s_Dim, FontPx(13.0f, fTextScale), plUiTextHAlign::Right);
+  w.Text(plRectFloat(16, 8, 220, 28), "PLAYER", s_Dim, FontPx(13.0f, fTextScale));
+  w.Text(plRectFloat(260, 8, 70, 28), "TEAM", s_Dim, FontPx(13.0f, fTextScale), plUiTextHAlign::Right);
+  w.Text(plRectFloat(340, 8, 70, 28), "K", s_Dim, FontPx(13.0f, fTextScale), plUiTextHAlign::Right);
+  w.Text(plRectFloat(420, 8, 70, 28), "D", s_Dim, FontPx(13.0f, fTextScale), plUiTextHAlign::Right);
+  w.Text(plRectFloat(500, 8, 70, 28), "A", s_Dim, FontPx(13.0f, fTextScale), plUiTextHAlign::Right);
+  w.Text(plRectFloat(580, 8, 84, 28), "SCORE", s_Dim, FontPx(13.0f, fTextScale), plUiTextHAlign::Right);
 
   plStringBuilder s;
   for (plUInt32 i = 0; i < entries.GetCount(); ++i)
   {
     const plFpsScoreboardEntry& e = entries[i];
-    const float y = (40.0f + i * 32.0f) * fUiScale;
+    const float y = 40.0f + i * 32.0f;
     const plColorGammaUB rowCol = e.m_bAlive ? s_Text : s_Dim;
 
-    w.Rect(plRectFloat(8 * fUiScale, y, fW - 16.0f * fUiScale, fRowH), s_Panel, 4.0f);
-    w.Text(plRectFloat(16 * fUiScale, y, 220 * fUiScale, fRowH), e.m_sName, rowCol, FontPx(15.0f, fTextScale));
+    w.Rect(plRectFloat(8, y, fW - 16.0f, fRowH), s_Panel, 4.0f);
+    w.Text(plRectFloat(16, y, 220, fRowH), e.m_sName, rowCol, FontPx(15.0f, fTextScale));
     s.SetFormat("{}", e.m_uiTeam);
-    w.Text(plRectFloat(260 * fUiScale, y, 70 * fUiScale, fRowH), s, rowCol, FontPx(15.0f, fTextScale), plUiTextHAlign::Right);
+    w.Text(plRectFloat(260, y, 70, fRowH), s, rowCol, FontPx(15.0f, fTextScale), plUiTextHAlign::Right);
     s.SetFormat("{}", e.m_iKills);
-    w.Text(plRectFloat(340 * fUiScale, y, 70 * fUiScale, fRowH), s, rowCol, FontPx(15.0f, fTextScale), plUiTextHAlign::Right);
+    w.Text(plRectFloat(340, y, 70, fRowH), s, rowCol, FontPx(15.0f, fTextScale), plUiTextHAlign::Right);
     s.SetFormat("{}", e.m_iDeaths);
-    w.Text(plRectFloat(420 * fUiScale, y, 70 * fUiScale, fRowH), s, rowCol, FontPx(15.0f, fTextScale), plUiTextHAlign::Right);
+    w.Text(plRectFloat(420, y, 70, fRowH), s, rowCol, FontPx(15.0f, fTextScale), plUiTextHAlign::Right);
     s.SetFormat("{}", e.m_iAssists);
-    w.Text(plRectFloat(500 * fUiScale, y, 70 * fUiScale, fRowH), s, rowCol, FontPx(15.0f, fTextScale), plUiTextHAlign::Right);
+    w.Text(plRectFloat(500, y, 70, fRowH), s, rowCol, FontPx(15.0f, fTextScale), plUiTextHAlign::Right);
     s.SetFormat("{}", e.m_iScore);
-    w.Text(plRectFloat(580 * fUiScale, y, 84 * fUiScale, fRowH), s, m_AccentColor, FontPx(15.0f, fTextScale), plUiTextHAlign::Right);
+    w.Text(plRectFloat(580, y, 84, fRowH), s, m_AccentColor, FontPx(15.0f, fTextScale), plUiTextHAlign::Right);
   }
 }
 
 namespace
 {
   /// The mission's current objective, in the Objective list (top left): the objective done last fades out above it.
-  void DrawMissionTracker(plUiDrawListWriter& w, const plFpsMissionComponent& mission, const plFpsObjectiveContext& ctx, plColorGammaUB accent, float fUiScale, float fTextScale)
+  void DrawMissionTracker(plUiDrawListWriter& w, const plFpsMissionComponent& mission, const plFpsObjectiveContext& ctx, plColorGammaUB accent, float fTextScale)
   {
     float y = 0.0f;
-    const float fW = 460.0f * fUiScale;
+    const float fW = 460.0f;
 
     if (const plFpsObjective* pPrevious = mission.GetPreviousObjective())
     {
@@ -718,10 +725,10 @@ namespace
       if (fAge >= 0.0f && fAge < 3.0f)
       {
         const float fFade = plMath::Min(1.0f, (3.0f - fAge) * 1.5f);
-        w.Rect(plRectFloat(0, y, fW, 28 * fUiScale), WithAlpha(s_Panel, fFade * 0.8f), 4.0f);
-        w.Text(plRectFloat(14 * fUiScale, y, fW - 20 * fUiScale, 28 * fUiScale), pPrevious->m_sTitle, WithAlpha(s_Dim, fFade), FontPx(15.0f, fTextScale));
-        w.Rect(plRectFloat(14 * fUiScale, y + 14 * fUiScale, plMath::Min(fW - 28 * fUiScale, (12.0f + pPrevious->m_sTitle.GetCharacterCount() * 7.5f) * fUiScale), 1.5f * fUiScale), WithAlpha(s_Dim, fFade));
-        y += 34.0f * fUiScale;
+        w.Rect(plRectFloat(0, y, fW, 28), WithAlpha(s_Panel, fFade * 0.8f), 4.0f);
+        w.Text(plRectFloat(14, y, fW - 20, 28), pPrevious->m_sTitle, WithAlpha(s_Dim, fFade), FontPx(15.0f, fTextScale));
+        w.Rect(plRectFloat(14, y + 14, plMath::Min(fW - 28, 12.0f + pPrevious->m_sTitle.GetCharacterCount() * 7.5f), 1.5f), WithAlpha(s_Dim, fFade));
+        y += 34.0f;
       }
     }
 
@@ -736,45 +743,44 @@ namespace
     const plString sProgress = pObjective->GetProgressText(ctx);
     const float fProgress = pObjective->GetProgress(ctx);
 
-    float fH = 58.0f * fUiScale;
+    float fH = 58.0f;
     if (!sProgress.IsEmpty())
-      fH += 22.0f * fUiScale;
-    fH += lines.GetCount() * 22.0f * fUiScale;
+      fH += 22.0f;
+    fH += lines.GetCount() * 22.0f;
     if (fProgress >= 0.0f)
-      fH += 10.0f * fUiScale;
+      fH += 10.0f;
 
     w.Rect(plRectFloat(0, y, fW, fH), s_Panel, 4.0f);
-    w.Rect(plRectFloat(0, y, 4 * fUiScale, fH), accent);
+    w.Rect(plRectFloat(0, y, 4, fH), accent);
 
     plStringBuilder s;
     s.SetFormat("OBJECTIVE {} / {}", mission.GetCurrentIndex() + 1, mission.GetObjectiveCount());
-    w.Text(plRectFloat(16 * fUiScale, y + 6 * fUiScale, fW - 24 * fUiScale, 18 * fUiScale), s, accent, FontPx(12.0f, fTextScale));
-    w.Text(plRectFloat(16 * fUiScale, y + 24 * fUiScale, fW - 24 * fUiScale, 30 * fUiScale), pObjective->m_sTitle, s_Text, FontPx(22.0f, fTextScale));
+    w.Text(plRectFloat(16, y + 6, fW - 24, 18), s, accent, FontPx(12.0f, fTextScale));
+    w.Text(plRectFloat(16, y + 24, fW - 24, 30), pObjective->m_sTitle, s_Text, FontPx(22.0f, fTextScale));
 
-    float yy = y + 56.0f * fUiScale;
+    float yy = y + 56.0f;
     if (!sProgress.IsEmpty())
     {
-      w.Text(plRectFloat(16 * fUiScale, yy, fW - 24 * fUiScale, 20 * fUiScale), sProgress, s_Dim, FontPx(14.0f, fTextScale));
-      yy += 22.0f * fUiScale;
+      w.Text(plRectFloat(16, yy, fW - 24, 20), sProgress, s_Dim, FontPx(14.0f, fTextScale));
+      yy += 22.0f;
     }
 
     for (plUInt32 i = 0; i < lines.GetCount(); ++i)
     {
-      const float fBox = 11.0f * fUiScale;
-      w.Rect(plRectFloat(18 * fUiScale, yy + 5 * fUiScale, fBox, fBox), done[i] ? accent : s_Track, 2.0f);
-      w.Text(plRectFloat(38 * fUiScale, yy, fW - 46 * fUiScale, 20 * fUiScale), lines[i], done[i] ? s_Dim : s_Text, FontPx(14.0f, fTextScale));
-      yy += 22.0f * fUiScale;
+      w.Rect(plRectFloat(18, yy + 5, 11, 11), done[i] ? accent : s_Track, 2.0f);
+      w.Text(plRectFloat(38, yy, fW - 46, 20), lines[i], done[i] ? s_Dim : s_Text, FontPx(14.0f, fTextScale));
+      yy += 22.0f;
     }
 
     if (fProgress >= 0.0f)
     {
-      w.Rect(plRectFloat(16 * fUiScale, yy + 2 * fUiScale, fW - 32 * fUiScale, 4 * fUiScale), s_Track, 2.0f);
-      w.Rect(plRectFloat(16 * fUiScale, yy + 2 * fUiScale, (fW - 32 * fUiScale) * plMath::Clamp(fProgress, 0.0f, 1.0f), 4 * fUiScale), accent, 2.0f);
+      w.Rect(plRectFloat(16, yy + 2, fW - 32, 4), s_Track, 2.0f);
+      w.Rect(plRectFloat(16, yy + 2, (fW - 32) * plMath::Clamp(fProgress, 0.0f, 1.0f), 4), accent, 2.0f);
     }
   }
 
-  /// Radio subtitles (bottom centre) and the checkpoint toast (top right), in the 1920x1080 overlay.
-  void DrawMissionOverlay(plUiDrawListWriter& w, const plFpsMissionComponent& mission, plColorGammaUB accent, float fTextScale)
+  /// Radio subtitles (bottom centre) and the checkpoint toast (top right), in the overlay over the whole canvas.
+  void DrawMissionOverlay(plUiDrawListWriter& w, const plFpsMissionComponent& mission, const plVec2& vCanvas, plColorGammaUB accent, float fTextScale)
   {
     plString sSpeaker, sLine;
     if (mission.GetSubtitle(sSpeaker, sLine))
@@ -785,14 +791,17 @@ namespace
       else
         s.SetFormat("{}:  {}", sSpeaker, sLine);
 
-      w.Rect(plRectFloat(360, 930, 1200, 46), plColorGammaUB(0, 0, 0, 150), 4.0f);
-      w.Text(plRectFloat(380, 930, 1160, 46), s, s_Text, FontPx(19.0f, fTextScale), plUiTextHAlign::Center);
+      const float fWidth = plMath::Min(1200.0f, vCanvas.x - 80.0f);
+      const plRectFloat box((vCanvas.x - fWidth) * 0.5f, vCanvas.y - 150.0f, fWidth, 46.0f);
+      w.Rect(box, plColorGammaUB(0, 0, 0, 150), 4.0f);
+      w.Text(plRectFloat(box.x + 20.0f, box.y, box.width - 40.0f, box.height), s, s_Text, FontPx(19.0f, fTextScale), plUiTextHAlign::Center);
     }
 
     if (mission.IsCheckpointToastShown())
     {
-      w.Rect(plRectFloat(1920 - 280, 40, 240, 44), accent, 4.0f);
-      w.Text(plRectFloat(1920 - 280, 40, 240, 44), "CHECKPOINT", plColorGammaUB(6, 18, 16, 255), FontPx(20.0f, fTextScale), plUiTextHAlign::Center);
+      const plRectFloat box(vCanvas.x - 280.0f, 40.0f, 240.0f, 44.0f);
+      w.Rect(box, accent, 4.0f);
+      w.Text(box, "CHECKPOINT", plColorGammaUB(6, 18, 16, 255), FontPx(20.0f, fTextScale), plUiTextHAlign::Center);
     }
   }
 } // namespace
@@ -843,6 +852,9 @@ void plFpsHudComponent::Update()
       }
     }
   }
+
+  // The canvas scales its whole page by the interface size, so everything is drawn in its plain units.
+  const plVec2 vCanvas = ComputeCanvasSize(fAspectRatio, fUiScale);
 
   // View direction and true vertical FOV from the camera + real viewport aspect ratio.
   float fVerticalFov = 60.0f;
@@ -1041,57 +1053,57 @@ void plFpsHudComponent::Update()
   {
     const bool bAiming = pWeapon && pWeapon->GetAimAmount() > 0.6f;
     const bool bDim = weaponState != plFpsWeaponState::Ready;
-    DrawCenter(w, SpreadToPixels(fSpread, fVerticalFov), bAiming, bDim, fUiScale);
+    DrawCenter(w, SpreadToPixels(fSpread, fVerticalFov, vCanvas.y), bAiming, bDim);
   }
   Publish(w, *pBoard, "FpsHud.Center");
 
   if (bShown)
-    DrawStatus(w, fHealth, fHealthMax, fArmor, fArmorMax, fUiScale, fTextScale);
+    DrawStatus(w, fHealth, fHealthMax, fArmor, fArmorMax, fTextScale);
   Publish(w, *pBoard, "FpsHud.Status");
 
   if (bShown && pData != nullptr)
-    DrawAmmo(w, uiAmmo, uiMagSize, uiReserve, sWeapon, sFireMode, sReloadGlyph, pWeapon->GetReloadProgress(), bUsesAmmo, iActiveSlot, iWeaponCount, fUiScale, fTextScale);
+    DrawAmmo(w, uiAmmo, uiMagSize, uiReserve, sWeapon, sFireMode, sReloadGlyph, pWeapon->GetReloadProgress(), bUsesAmmo, iActiveSlot, iWeaponCount, fTextScale);
   Publish(w, *pBoard, "FpsHud.Ammo");
 
   if (bShown)
-    DrawFeed(w, fUiScale, fTextScale);
+    DrawFeed(w, fTextScale);
   Publish(w, *pBoard, "FpsHud.Feed");
 
   if (bShown)
-    DrawPrompt(w, sUseGlyph, sPrompt, fUseProgress, fUiScale, fTextScale);
+    DrawPrompt(w, sUseGlyph, sPrompt, fUseProgress, fTextScale);
 
   if (bShown && fBreath < 0.999f)
   {
-    const float y = (sPrompt.IsEmpty() ? 4.0f : 56.0f) * fUiScale;
-    w.Rect(plRectFloat(220 * fUiScale, y, 200 * fUiScale, 26 * fUiScale), s_Panel, 4.0f);
-    w.Text(plRectFloat(228 * fUiScale, y, 40 * fUiScale, 26 * fUiScale), "AIR", s_Dim, FontPx(12.0f, fTextScale));
-    w.Rect(plRectFloat(266 * fUiScale, y + 10 * fUiScale, 146 * fUiScale, 6 * fUiScale), s_Track, 2.0f);
-    w.Rect(plRectFloat(266 * fUiScale, y + 10 * fUiScale, 146 * fUiScale * fBreath, 6 * fUiScale), fBreath < 0.3f ? s_HealthLow : m_AccentColor, 2.0f);
+    const float y = sPrompt.IsEmpty() ? 4.0f : 56.0f;
+    w.Rect(plRectFloat(220, y, 200, 26), s_Panel, 4.0f);
+    w.Text(plRectFloat(228, y, 40, 26), "AIR", s_Dim, FontPx(12.0f, fTextScale));
+    w.Rect(plRectFloat(266, y + 10, 146, 6), s_Track, 2.0f);
+    w.Rect(plRectFloat(266, y + 10, 146 * fBreath, 6), fBreath < 0.3f ? s_HealthLow : m_AccentColor, 2.0f);
   }
   Publish(w, *pBoard, "FpsHud.Prompt");
 
   if (bShown)
   {
     if (pMission != nullptr && !pMission->IsComplete())
-      DrawMissionTracker(w, *pMission, missionCtx, m_AccentColor, fUiScale, fTextScale);
+      DrawMissionTracker(w, *pMission, missionCtx, m_AccentColor, fTextScale);
     else
-      DrawObjective(w, sObjective, fUiScale, fTextScale);
+      DrawObjective(w, sObjective, fTextScale);
   }
   Publish(w, *pBoard, "FpsHud.Objective");
 
   if (bShown)
   {
-    DrawOverlay(w, fDamageVignette, m_fUnderwaterAlpha);
+    DrawOverlay(w, vCanvas, fDamageVignette, m_fUnderwaterAlpha);
     if (pMission != nullptr)
-      DrawMissionOverlay(w, *pMission, m_AccentColor, fTextScale);
+      DrawMissionOverlay(w, *pMission, vCanvas, m_AccentColor, fTextScale);
   }
   Publish(w, *pBoard, "FpsHud.Overlay");
 
   if (bShown)
-    DrawMarkers(w, fUiScale, fTextScale);
+    DrawMarkers(w, vCanvas, fTextScale);
   Publish(w, *pBoard, "FpsHud.Markers");
 
   if (bShown && bShowScoreboard)
-    DrawScoreboard(w, scoreboard, fUiScale, fTextScale);
+    DrawScoreboard(w, scoreboard, fTextScale);
   Publish(w, *pBoard, "FpsHud.Scoreboard");
 }

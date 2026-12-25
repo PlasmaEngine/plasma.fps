@@ -999,6 +999,19 @@ namespace
     check(plMath::IsEqual(fVFallback, fV169, 0.05f),
       "P4A D-11: non-positive aspect safely falls back to 16:9", fVFallback);
 
+    // The canvas the HUD draws on: as wide as the view, and smaller in its own units when the interface is larger
+    const plVec2 vCanvas169 = plFpsHudComponent::ComputeCanvasSize(16.0f / 9.0f, 1.0f);
+    check(plMath::IsEqual(vCanvas169.x, 1920.0f, 0.01f) && plMath::IsEqual(vCanvas169.y, 1080.0f, 0.01f),
+      "the HUD canvas of a 16:9 view has 1920x1080 units", vCanvas169.x);
+    const plVec2 vCanvasNarrow = plFpsHudComponent::ComputeCanvasSize(1438.0f / 1172.0f, 1.0f);
+    check(plMath::IsEqual(vCanvasNarrow.x, 1325.12f, 0.01f) && plMath::IsEqual(vCanvasNarrow.y, 1080.0f, 0.01f),
+      "the HUD canvas of a narrow view keeps its height and is as wide as the view", vCanvasNarrow.x);
+    const plVec2 vCanvasLarge = plFpsHudComponent::ComputeCanvasSize(16.0f / 9.0f, 1.25f);
+    check(plMath::IsEqual(vCanvasLarge.x, 1536.0f, 0.01f) && plMath::IsEqual(vCanvasLarge.y, 864.0f, 0.01f),
+      "an interface size of 125 % leaves the HUD canvas fewer units", vCanvasLarge.y);
+    check(plMath::IsEqual(plFpsHudComponent::SpreadToPixels(3.0f, 60.0f, vCanvasLarge.y) * 1.25f, plFpsHudComponent::SpreadToPixels(3.0f, 60.0f), 0.01f),
+      "the crosshair shows the same spread at every interface size", plFpsHudComponent::SpreadToPixels(3.0f, 60.0f, vCanvasLarge.y));
+
     // 4A.2: Percentage-based low-ammo warning (D-11)
     check(plFpsHudComponent::IsLowAmmo(7, 30, 0.25f),
       "P4A D-11: 7/30 rounds triggers 25% low-ammo threshold", 7.0 / 30.0);
