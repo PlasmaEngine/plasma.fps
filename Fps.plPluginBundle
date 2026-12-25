@@ -5,7 +5,7 @@ PluginInfo
 {
 	string %DisplayName{"FPS Framework"}
 	string %Category{"Gameplay"}
-	string %MinEngineVersion{"0.14.1"}
+	string %MinEngineVersion{"0.14.5"}
 	string %MaxEngineVersion{""}
 	string %Description{"Building blocks for first-person shooters, driven by your own controller in C++, C#, AngelScript or Visual Script: actor, character and movement abilities, health and damage, weapons, equipment, inventory, interaction, view feedback, aim assist and viewmodel. An optional game layer adds game modes, AI shooters, the HUD and menus."}
 	string %EditorPlugins{"plEditorPluginFps"}

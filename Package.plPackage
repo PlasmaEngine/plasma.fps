@@ -10,14 +10,14 @@
 PackageInfo
 {
 	string %Id{"plasma.fps"}
-	string %Version{"2.0.3"}
+	string %Version{"2.0.4"}
 	string %Publisher{"PlasmaTechnology"}
 	string %License{"MIT"}
 	string %Homepage{"https://plasmagameengine.com"}
 
-	string %MinEngineVersion{"0.14.1"}
+	string %MinEngineVersion{"0.14.5"}
 	string %MaxEngineVersion{""}
-	string %AbiTag{"win64-msvc19-0.14.1-abi21-dev"}
+	string %AbiTag{"win64-msvc19-0.14.5-abi22-dev"}
 
 	string %DisplayName{"FPS Framework"}
 	string %Category{"Gameplay"}
