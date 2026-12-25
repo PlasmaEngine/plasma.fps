@@ -74,7 +74,7 @@ struct PL_FPS_DLL plMsgFpsDied : public plEventMessage
   plString m_sSourceName;
 };
 
-/// \brief Raised by plFpsHealthComponent on its own object when it is brought back (respawn, revive).
+/// \brief Raised by plFpsHealthComponent on its own object when it is brought back (respawn, revive), dead or alive.
 struct PL_FPS_DLL plMsgFpsRevived : public plEventMessage
 {
   PL_DECLARE_MESSAGE_TYPE(plMsgFpsRevived, plEventMessage);
