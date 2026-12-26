@@ -256,12 +256,10 @@ void plFpsHealthComponent::Revive()
   m_InvulnerableUntil = now + m_SpawnInvulnerability;
   m_LastDamageTime = now;
 
-  if (!m_bDead)
-    return;
-
+  const bool bWasDead = m_bDead;
   m_bDead = false;
 
-  if (m_bRagdollOnDeath)
+  if (bWasDead && m_bRagdollOnDeath)
   {
     if (plJoltDefaultCharacterComponent* pCC = nullptr; GetOwner()->TryGetComponentOfBaseType(pCC))
       pCC->SetActiveFlag(true);
@@ -271,8 +269,12 @@ void plFpsHealthComponent::Revive()
       pRagdoll->SetActiveFlag(false);
   }
 
+  // also for a character that is still alive: it may have been hurt in ways that health doesn't show
   plMsgFpsRevived msg;
   GetOwner()->SendMessage(msg);
+
+  if (!bWasDead)
+    return;
 
   plFpsGameEvent e;
   e.m_Type = plFpsGameEvent::Type::Revived;
